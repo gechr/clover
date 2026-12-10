@@ -138,8 +138,8 @@ func TestFindRejects(t *testing.T) {
 func TestFindMultiple(t *testing.T) {
 	t.Parallel()
 
-	// The smart rewriter uses the count to decide; here Find surfaces both so an
-	// ambiguous line can be rejected upstream.
+	// The smart rewriter uses the count to decide; here Find surfaces both so
+	// an ambiguous line can be rejected upstream.
 	got := match.Find("from 1.2.3 to 1.3.0")
 	require.Len(t, got, 2)
 	require.Equal(t, "1.2.3", got[0].Core)

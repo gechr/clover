@@ -22,8 +22,8 @@ func (p *Provider) Discover(ctx context.Context, r provider.Resource) ([]model.C
 	return p.discoverIndex(ctx, ref)
 }
 
-// discoverRegistry lists a chart's versions from an OCI registry's tags via
-// the shared client.
+// discoverRegistry lists a chart's versions from an OCI registry's tags via the
+// shared client.
 func (p *Provider) discoverRegistry(ctx context.Context, ref reference) ([]model.Candidate, error) {
 	return provider.DiscoverOCITags(ctx, p.client, ref.repo, ref.String(), ref.url())
 }

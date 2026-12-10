@@ -45,10 +45,11 @@ type Marker struct {
 	Sidecar   bool     // the directive came from a YAML sidecar
 	Inferred  bool     // synthesized by run --infer; no written directive exists
 
-	// WrittenID and WrittenFrom record whether the user wrote the key, as opposed
-	// to auto-detection appending it at bind time. Collision handling turns on the
-	// distinction: a duplicated id a human wrote is an ambiguity only they can
-	// resolve, while one Clover manufactured is Clover's to take back.
+	// WrittenID and WrittenFrom record whether the user wrote the key, as
+	// opposed to auto-detection appending it at bind time. Collision handling
+	// turns on the distinction: a duplicated id a human wrote is an ambiguity
+	// only they can resolve, while one Clover manufactured is Clover's to take
+	// back.
 	WrittenID   bool
 	WrittenFrom bool
 }
@@ -57,8 +58,8 @@ type Marker struct {
 // than resolving from an upstream provider.
 func (m Marker) IsFollower() bool { return m.Provider == constant.ProviderFollow }
 
-// Markers binds every directive found in file to its target line, classifies it,
-// and namespaces its id and from by the file's repository root.
+// Markers binds every directive found in file to its target line, classifies
+// it, and namespaces its id and from by the file's repository root.
 func Markers(file scan.File, resolver *vcs.Resolver) []Marker {
 	root := resolver.Root(file.Path)
 	return xslices.Map(file.Found, func(found scan.Located) Marker {
@@ -127,11 +128,12 @@ func effective(file scan.File, target int, d directive.Directive) (string, direc
 // provider, lifting the keys the pipeline reads off the directive rather than
 // re-fetching them at each use.
 //
-// It is shared with the synthetic markers --infer builds, which is not a tidiness
-// point: a marker whose fields were filled in by hand missed the follow edge
-// entirely, so an inferred follower carried `from=go` in its directive and an
-// empty [Marker.From], and failed with `producer "" has not resolved`. Any future
-// key the pipeline promotes to a field is now promoted for both paths at once.
+// It is shared with the synthetic markers --infer builds, which is not a
+// tidiness point: a marker whose fields were filled in by hand missed the
+// follow edge entirely, so an inferred follower carried `from=go` in its
+// directive and an empty [Marker.From], and failed with
+// `producer "" has not resolved`. Any future key the pipeline promotes to a
+// field is now promoted for both paths at once.
 func marker(
 	file scan.File,
 	root string,
@@ -174,10 +176,10 @@ func inferParams(file scan.File, target int, d directive.Directive) (string, dir
 	d = appendParam(d, constant.DirectiveSource, inferred.Source)
 	d = appendParam(d, constant.RuleTagPrefix, inferred.TagPrefix)
 	d = appendParam(d, constant.DirectiveTrack, inferred.Track)
-	// The follow edge a shape carries instead of an upstream of its own, plus the
-	// id its producer publishes under. Both halves are inferred from the same
-	// pairing, so a `@clover` written by hand over either line resolves as the
-	// annotation Clover would have written there itself.
+	// The follow edge a shape carries instead of an upstream of its own, plus
+	// the id its producer publishes under. Both halves are inferred from the
+	// same pairing, so a `@clover` written by hand over either line resolves as
+	// the annotation Clover would have written there itself.
 	d = appendParam(d, constant.DirectiveID, inferred.ID)
 	d = appendParam(d, constant.DirectiveFrom, inferred.From)
 	d = appendParam(d, constant.DirectiveValue, inferred.Value)
@@ -186,7 +188,8 @@ func inferParams(file scan.File, target int, d directive.Directive) (string, dir
 }
 
 // appendParam returns d with key=value appended, unless the value is empty or
-// the key is already present - an explicit value always wins over an inferred one.
+// the key is already present - an explicit value always wins over an inferred
+// one.
 func appendParam(d directive.Directive, key, value string) directive.Directive {
 	if value == "" || d.Has(key) {
 		return d
@@ -205,9 +208,10 @@ func appendParam(d directive.Directive, key, value string) directive.Directive {
 func InferredMarkers(file scan.File, governed map[int]bool, resolver *vcs.Resolver) []Marker {
 	root := resolver.Root(file.Path)
 	syntax := comment.For(file.Path)
-	// A wholly commented line is a commented-out field or prose, not a live pin,
-	// so it is skipped - unless the file's shape puts its pin in a comment (see
-	// [match.CommentPin]), where the route table claims the one line that counts.
+	// A wholly commented line is a commented-out field or prose, not a live
+	// pin, so it is skipped - unless the file's shape puts its pin in a comment
+	// (see [match.CommentPin]), where the route table claims the one line that
+	// counts.
 	skipComments := !match.CommentPin(file.Path)
 	recognizer := infer.NewRecognizer(file.Path)
 	var markers []Marker

@@ -18,8 +18,8 @@ const (
 	// host is the web origin for Swift, used as the Describe label and the
 	// Identify home page.
 	host = "swift.org"
-	// releasesURL is the public release index: every Swift release, oldest-first,
-	// in one JSON response.
+	// releasesURL is the public release index: every Swift release,
+	// oldest-first, in one JSON response.
 	releasesURL = constant.SchemeHTTPS + "www." + host + "/api/v1/install/releases.json"
 )
 
@@ -34,9 +34,9 @@ type release struct {
 	Platforms []platform        `json:"platforms"`
 }
 
-// platform is one platform entry of a release. Only the SDK entries (static-sdk,
-// wasm-sdk, android-sdk) carry a checksum; the toolchain entries list installable
-// targets with no digest and yield no asset.
+// platform is one platform entry of a release. Only the SDK entries
+// (static-sdk, wasm-sdk, android-sdk) carry a checksum; the toolchain entries
+// list installable targets with no digest and yield no asset.
 type platform struct {
 	Platform string `json:"platform"`
 	Checksum string `json:"checksum"`
@@ -44,8 +44,8 @@ type platform struct {
 
 // Discover lists candidate Swift versions, reading the release index in one
 // fetch. The index holds the whole release history in a single response, so
-// there is no pagination and nothing is ever left unread - --deep has no work to
-// do here.
+// there is no pagination and nothing is ever left unread - --deep has no work
+// to do here.
 func (p *Provider) Discover(ctx context.Context, r provider.Resource) ([]model.Candidate, error) {
 	if _, ok := r.(resource); !ok {
 		return nil, fmt.Errorf("swift: invalid resource %T", r)
@@ -90,10 +90,11 @@ func (p *Provider) fetch(ctx context.Context) ([]release, error) {
 }
 
 // candidate builds a model.Candidate from a release: the bare name is the
-// version (a two-component name like 5.10 still parses), the tag is the upstream
-// ref, Date feeds cooldown, and each SDK platform entry with a checksum becomes
-// an asset carrying the inline sha256 so a follower can source its digest for
-// free with no download. The asset Name is the stable platform key (static-sdk).
+// version (a two-component name like 5.10 still parses), the tag is the
+// upstream ref, Date feeds cooldown, and each SDK platform entry with a
+// checksum becomes an asset carrying the inline sha256 so a follower can source
+// its digest for free with no download. The asset Name is the stable platform
+// key (static-sdk).
 func candidate(rel release) model.Candidate {
 	semver, _ := version.Parse(rel.Name)
 	c := model.Candidate{

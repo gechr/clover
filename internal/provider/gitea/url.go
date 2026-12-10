@@ -18,8 +18,8 @@ func webURL(res resource) string {
 }
 
 // URL builds the web page for a resolved candidate: the source-at-tag page for
-// the candidate's ref, which exists for every tag whether or not it has a release.
-// Empty when the ref is unknown.
+// the candidate's ref, which exists for every tag whether or not it has a
+// release. Empty when the ref is unknown.
 func (p *Provider) URL(r provider.Resource, c model.Candidate) string {
 	res, ok := r.(resource)
 	if !ok || c.Ref == "" {

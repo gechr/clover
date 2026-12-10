@@ -53,10 +53,11 @@ var commonKeys = set.New(
 	constant.RuleTagPrefix,
 )
 
-// CommonKeys returns the provider-agnostic directive vocabulary in sorted order -
-// every key valid on any marker regardless of provider. It exposes the same set
-// [CheckKeys] validates against, so a caller (the sidecar schema's drift guard)
-// can enumerate the vocabulary without reaching into the unexported map.
+// CommonKeys returns the provider-agnostic directive vocabulary in sorted
+// order - every key valid on any marker regardless of provider. It exposes the
+// same set [CheckKeys] validates against, so a caller (the sidecar schema's
+// drift guard) can enumerate the vocabulary without reaching into the
+// unexported map.
 func CommonKeys() []string {
 	keys := commonKeys.Slice()
 	xslices.SortNatural(keys)
@@ -86,9 +87,9 @@ var inlineOnlyKeys = []string{constant.DirectiveOffset, constant.DirectiveTarget
 
 // CheckKeysSidecar validates a sidecar entry's keys, permitting jq in addition
 // to the common vocabulary and providerKeys. jq is a locator key that only a
-// sidecar may carry (an inline directive still rejects it via [Directive.CheckKeys]),
-// and the comment-relative anchors offset and target are the inverse - inline
-// only.
+// sidecar may carry (an inline directive still rejects it via
+// [Directive.CheckKeys]), and the comment-relative anchors offset and target
+// are the inverse - inline only.
 func (d Directive) CheckKeysSidecar(providerKeys []string) error {
 	for _, key := range inlineOnlyKeys {
 		if d.Has(key) {
@@ -128,10 +129,10 @@ func (d Directive) PruneUnknownKeys(providerKeys []string) (Directive, []string)
 }
 
 // FirstUnknownKey returns the first directive key that is neither in the common
-// vocabulary nor among providerKeys (the resolved provider's own keys), together
-// with the closest known key as a suggestion (empty when none is near enough)
-// and found true. When every key is known it returns "", "", false. Keys are
-// checked in written order so the reported one is stable.
+// vocabulary nor among providerKeys (the resolved provider's own keys),
+// together with the closest known key as a suggestion (empty when none is near
+// enough) and found true. When every key is known it returns "", "", false.
+// Keys are checked in written order so the reported one is stable.
 func (d Directive) FirstUnknownKey(providerKeys []string) (string, string, bool) {
 	for _, kv := range d.Pairs {
 		if commonKeys.Contains(kv.Key) || slices.Contains(providerKeys, kv.Key) {

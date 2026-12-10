@@ -10,10 +10,10 @@ import (
 )
 
 // TestDaterCoversDatedProviders is the drift guard for the cooldown
-// short-circuit: a provider must declare the [provider.Dater] capability exactly
-// when its listing can carry publication dates for some resource. A provider that
-// gains or loses dating without updating its Dater membership fails here, keeping
-// the pre-discovery skip honest.
+// short-circuit: a provider must declare the [provider.Dater] capability
+// exactly when its listing can carry publication dates for some resource. A
+// provider that gains or loses dating without updating its Dater membership
+// fails here, keeping the pre-discovery skip honest.
 func TestDaterCoversDatedProviders(t *testing.T) {
 	dater := map[string]bool{
 		constant.ProviderCrates:    true,
@@ -48,9 +48,9 @@ func TestDaterCoversDatedProviders(t *testing.T) {
 // TestBareMajorers is the drift guard for the scheme guard's bare-pin
 // exemption: a provider must declare [provider.BareMajorer] exactly when its
 // upstream versions are always semver-shaped and never calendar stamps. A
-// provider that wrongly claims it would let a dotted candidate replace a calendar
-// tag; one that wrongly omits it leaves a bare major pin (node-version: 20)
-// matching no candidate at all.
+// provider that wrongly claims it would let a dotted candidate replace a
+// calendar tag; one that wrongly omits it leaves a bare major pin
+// (node-version: 20) matching no candidate at all.
 func TestBareMajorers(t *testing.T) {
 	bareMajor := map[string]bool{
 		// Toolchains and products with a guaranteed semver scheme.
@@ -61,7 +61,8 @@ func TestBareMajorers(t *testing.T) {
 		constant.ProviderRust:      true,
 		constant.ProviderSwift:     true,
 		constant.ProviderZig:       true,
-		// Registries and forges, whose tags and versions may be calendar stamps.
+		// Registries and forges, whose tags and versions may be calendar
+		// stamps.
 		constant.ProviderCrates:    false,
 		constant.ProviderDocker:    false,
 		constant.ProviderGitea:     false,

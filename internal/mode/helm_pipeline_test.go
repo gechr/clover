@@ -42,11 +42,11 @@ entries:
       urls: [https://charts.example.com/nginx-18.2.0.tgz]
 `
 
-// TestRunResolvesHelmCharts drives the real helm provider end-to-end through the
-// pipeline: a classic index.yaml and an OCI tags listing are served by a mock
-// transport, and mode.Run rewrites both versions in place. This exercises the
-// real index parsing, OCI bearer-token challenge, version selection, and file
-// rewrite together - hermetically, with no network.
+// TestRunResolvesHelmCharts drives the real helm provider end-to-end through
+// the pipeline: a classic index.yaml and an OCI tags listing are served by a
+// mock transport, and mode.Run rewrites both versions in place. This exercises
+// the real index parsing, OCI bearer-token challenge, version selection, and
+// file rewrite together - hermetically, with no network.
 func TestRunResolvesHelmCharts(t *testing.T) {
 	transport := helmRT(func(req *http.Request) (*http.Response, error) {
 		switch {

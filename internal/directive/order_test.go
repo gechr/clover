@@ -72,9 +72,9 @@ func TestReorder(t *testing.T) {
 	}
 }
 
-// TestReorderLocatorZone confirms the locator keys sort after the provider's own
-// keys and before the trailing selection rules, so an entry reads
-// source -> locator -> selection.
+// TestReorderLocatorZone confirms the locator keys sort after the provider's
+// own keys and before the trailing selection rules, so an entry reads source ->
+// locator -> selection.
 func TestReorderLocatorZone(t *testing.T) {
 	d, found, err := directive.Parse(
 		"clover: constraint=minor find=x replace=y jq=.v repository=a/b provider=github",

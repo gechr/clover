@@ -20,10 +20,10 @@ import (
 	xslices "github.com/gechr/x/slices"
 )
 
-// perPage is the page size, GitHub's ceiling for both the REST tags endpoint and
-// a GraphQL refs connection. A shallow lookup reads only the first page - enough
-// for selection and respectful of the rate limit - so a tag marker costs one
-// request. A deep lookup pages to exhaustion instead.
+// perPage is the page size, GitHub's ceiling for both the REST tags endpoint
+// and a GraphQL refs connection. A shallow lookup reads only the first page -
+// enough for selection and respectful of the rate limit - so a tag marker costs
+// one request. A deep lookup pages to exhaustion instead.
 const perPage = 100
 
 const gqlCacheFreshness = time.Minute
@@ -86,7 +86,8 @@ type gqlTarget struct {
 }
 
 // commit peels the target to its commit SHA, dereferencing an annotated tag
-// (whose own target is the commit) and reading a lightweight tag's oid directly.
+// (whose own target is the commit) and reading a lightweight tag's oid
+// directly.
 func (t gqlTarget) commit() string {
 	if t.Typename == "Tag" {
 		return t.Target.OID
@@ -130,11 +131,11 @@ func (p *Provider) Discover(ctx context.Context, r provider.Resource) ([]model.C
 // GraphQL path is ordered newest-first, so its shallow first page already holds
 // the latest version. The anonymous REST path is not ordered (the endpoint has
 // no sort, and a repo's legacy tag namespace - e.g. golang/go's weekly.* tags -
-// can bury every real version past page one), so a full shallow page that yields
-// no parsable version escalates to a deep lookup once; a shallow page that did
-// parse but left pages unread reports its truncation, since the unordered
-// listing may hold the newest version - or a constrained marker's older match -
-// on an unread page.
+// can bury every real version past page one), so a full shallow page that
+// yields no parsable version escalates to a deep lookup once; a shallow page
+// that did parse but left pages unread reports its truncation, since the
+// unordered listing may hold the newest version - or a constrained marker's
+// older match - on an unread page.
 func (p *Provider) discoverTags(ctx context.Context, res resource) ([]model.Candidate, error) {
 	tags, truncated, err := p.listTags(ctx, res)
 	if err != nil {
@@ -189,8 +190,8 @@ func (p *Provider) discoverReleases(ctx context.Context, res resource) ([]model.
 	// The tags list returns each tag's commit already peeled (annotated tags
 	// dereferenced to their target commit), so resolve commits by joining on
 	// tag name - one extra request, not one per release. A release whose tag is
-	// older than the newest perPage tags resolves to an empty commit, which only
-	// blocks action-pinning that single marker.
+	// older than the newest perPage tags resolves to an empty commit, which
+	// only blocks action-pinning that single marker.
 	commits, err := p.tagCommits(ctx, res)
 	if err != nil {
 		return nil, err
@@ -274,8 +275,8 @@ func (p *Provider) listTagsGraphQL(ctx context.Context, res resource) ([]tag, er
 		var resp gqlTagsResponse
 		variables := map[string]any{"owner": res.owner, "name": res.name, "cursor": cursor}
 		// Every tag selection can accept contains the hinted tag-prefix or
-		// qualifier, so the substring filter only skips tags that could never be
-		// selected. The prefix wins when both are set, being the stronger
+		// qualifier, so the substring filter only skips tags that could never
+		// be selected. The prefix wins when both are set, being the stronger
 		// constraint.
 		if q := cmp.Or(provider.TagPrefix(ctx), provider.Qualifier(ctx)); q != "" {
 			variables["query"] = q
@@ -303,12 +304,12 @@ func (p *Provider) listTagsGraphQL(ctx context.Context, res resource) ([]tag, er
 }
 
 // listAll fetches the first page at start, or every page when ctx requests a
-// deep lookup, following GitHub's Link header rather than guessing from the item
-// count. The releases endpoint is newest-first, so the shallow first page holds
-// the latest release; tags are listed through listTags (GraphQL-ordered or REST
-// + fallback) rather than here. Deep lookup trades requests for completeness
-// across a repository's whole history. The second return reports a truncated
-// shallow lookup - a first page with more behind it.
+// deep lookup, following GitHub's Link header rather than guessing from the
+// item count. The releases endpoint is newest-first, so the shallow first page
+// holds the latest release; tags are listed through listTags (GraphQL-ordered
+// or REST + fallback) rather than here. Deep lookup trades requests for
+// completeness across a repository's whole history. The second return reports a
+// truncated shallow lookup - a first page with more behind it.
 func listAll[T any](
 	ctx context.Context,
 	rest forge.RESTClient,
@@ -323,8 +324,8 @@ func listAll[T any](
 		}
 		all = append(all, batch...)
 		next := xhttp.NextLink(header)
-		// Never follow a next page to a different origin: the credential must not
-		// leak off the host the lookup started on.
+		// Never follow a next page to a different origin: the credential must
+		// not leak off the host the lookup started on.
 		if next != "" && !forge.SameOrigin(start, next) {
 			next = ""
 		}
@@ -335,12 +336,12 @@ func listAll[T any](
 	}
 }
 
-// Commit resolves a tag to its peeled commit SHA, satisfying provider.Committer,
-// so --verify can check a pin even for a tag off the discovered page. The lookup
-// is namespace-explicit - git/ref/tags/, peeling an annotated tag via git/tags/ -
-// because the commits/{ref} endpoint resolves any ref-like string and prefers a
-// branch over a same-named tag, which would let a crafted tag borrow a benign
-// branch's commit and pass verification.
+// Commit resolves a tag to its peeled commit SHA, satisfying
+// provider.Committer, so --verify can check a pin even for a tag off the
+// discovered page. The lookup is namespace-explicit - git/ref/tags/, peeling an
+// annotated tag via git/tags/ - because the commits/{ref} endpoint resolves any
+// ref-like string and prefers a branch over a same-named tag, which would let a
+// crafted tag borrow a benign branch's commit and pass verification.
 func (p *Provider) Commit(ctx context.Context, r provider.Resource, tag string) (string, error) {
 	res, ok := r.(resource)
 	if !ok {

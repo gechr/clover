@@ -18,16 +18,16 @@ const digestHexLen = 64
 //	FROM repo:1.27@sha256:<64-hex>
 //
 // the tag (restyled from Candidate.Version) and the digest (from
-// Candidate.Digest). The tag is the current-version anchor, so a pin without one
-// is an error; it acts only on already-pinned lines, never adding a digest.
+// Candidate.Digest). The tag is the current-version anchor, so a pin without
+// one is an error; it acts only on already-pinned lines, never adding a digest.
 type DockerPin struct{}
 
 // NewDockerPin returns the docker-pin rewriter (stateless value, like Smart).
 func NewDockerPin() DockerPin { return DockerPin{} }
 
-// Locate finds the version tag and the @sha256 digest, erroring specifically for
-// each way a line can fail to be a digest pin (not pinned, short or non-sha256
-// digest, no tag, non-version tag) so lint can explain it.
+// Locate finds the version tag and the @sha256 digest, erroring specifically
+// for each way a line can fail to be a digest pin (not pinned, short or
+// non-sha256 digest, no tag, non-version tag) so lint can explain it.
 func (DockerPin) Locate(line string) (Location, error) {
 	at, digest, err := digestSpan(line)
 	if err != nil {
@@ -74,8 +74,8 @@ func digestSpan(line string) (int, Span, error) {
 	return at, Span{Start: at + 1, End: hexEnd}, nil
 }
 
-// dockerPinLocated is a digest pin: the version tag plus the @sha256 digest span,
-// both rewritten from one candidate.
+// dockerPinLocated is a digest pin: the version tag plus the @sha256 digest
+// span, both rewritten from one candidate.
 type dockerPinLocated struct {
 	anchored
 	securePin
@@ -91,8 +91,8 @@ func (l dockerPinLocated) Rendered(candidate model.Candidate) string {
 	return restyle(l.token, candidate.Version)
 }
 
-// NeedsDigest is true: a pin always rewrites its content digest, so the pipeline
-// resolves one for the chosen candidate.
+// NeedsDigest is true: a pin always rewrites its content digest, so the
+// pipeline resolves one for the chosen candidate.
 func (dockerPinLocated) NeedsDigest() bool { return true }
 
 // Render replaces the tag with the restyled candidate version and the digest

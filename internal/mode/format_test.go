@@ -91,8 +91,8 @@ func TestFormatHonorsPerRootExclude(t *testing.T) {
 
 func TestFormatSkipsUnsatisfiedRequiredVersion(t *testing.T) {
 	provider.Register(orderedProvider{name: "fmtreq"})
-	// The repo's required-version the running clover does not satisfy is skipped,
-	// so its directive file is dropped before formatting.
+	// The repo's required-version the running clover does not satisfy is
+	// skipped, so its directive file is dropped before formatting.
 	original := "# clover: source=tags repository=a/b provider=fmtreq\nversion: 1.0.0\n"
 	dir, path := formatRepo(t, "required-version: \">=9.0.0\"\n", "app.txt", original)
 
@@ -432,7 +432,8 @@ func TestFormatPruneRemovesUnknownKey(t *testing.T) {
 }
 
 func TestFormatFollowerReordersCommonKeys(t *testing.T) {
-	// No provider= ⇒ a follower; only common keys, reordered (from before value).
+	// No provider= ⇒ a follower; only common keys, reordered (from before
+	// value).
 	dir, path := formatDir(t, "# clover: value=version from=app\nv: 1.0.0\n")
 
 	_, err := mode.Format(
@@ -472,9 +473,9 @@ func (aliasProvider) Discover(context.Context, provider.Resource) ([]model.Candi
 	panic("format must never call Discover")
 }
 
-// TestFormatNormalisesAliases covers format rewriting an aliased key or value to
-// its canonical form in place: a provider value alias (golang -> go) and a key
-// alias (flavour -> flavor).
+// TestFormatNormalisesAliases covers format rewriting an aliased key or value
+// to its canonical form in place: a provider value alias (golang -> go) and a
+// key alias (flavour -> flavor).
 func TestFormatNormalisesAliases(t *testing.T) {
 	provider.Register(orderedProvider{name: "go"})
 	provider.Register(aliasProvider{})

@@ -53,8 +53,8 @@ func TestVersionVariables(t *testing.T) {
 			ok:   true,
 		},
 		{
-			// The whole prefix must place, never a trailing segment of it: this is a
-			// service's API version, not a Node.js pin.
+			// The whole prefix must place, never a trailing segment of it: this
+			// is a service's API version, not a Node.js pin.
 			name: "a trailing segment naming a tool is not a tool",
 			path: "Dockerfile",
 			line: "ARG API_NODE_VERSION=18.0.0",
@@ -80,12 +80,13 @@ func TestVersionVariables(t *testing.T) {
 			ok:   false,
 		},
 		{
-			// A judgment pinned as a test rather than left to a generated file's
-			// omission: docker is absent from the mise registry map today, so this
-			// declines by accident. A DOCKER_VERSION in a Dockerfile more likely
-			// pins the Engine or CLI from a distro package than a GitHub release,
-			// so if a regeneration ever adds docker to the registry, this failing
-			// is the point at which a human decides whether to allow it.
+			// A judgment pinned as a test rather than left to a generated
+			// file's omission: docker is absent from the mise registry map
+			// today, so this declines by accident. A DOCKER_VERSION in a
+			// Dockerfile more likely pins the Engine or CLI from a distro
+			// package than a GitHub release, so if a regeneration ever adds
+			// docker to the registry, this failing is the point at which a
+			// human decides whether to allow it.
 			name: "a docker version is not resolved from the registry",
 			path: "Dockerfile",
 			line: "ARG DOCKER_VERSION=27.3.1",

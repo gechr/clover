@@ -18,12 +18,13 @@ import (
 // name anchors the line and Semver stays nil.
 type ActionTrack struct{}
 
-// NewActionTrack returns the action-track rewriter (stateless value, like Smart).
+// NewActionTrack returns the action-track rewriter (stateless value, like
+// Smart).
 func NewActionTrack() ActionTrack { return ActionTrack{} }
 
 // Locate finds the @<sha> commit and the # comment, reusing the SHA parsing the
-// action-pin rewriter uses and taking the comment verbatim so a branch name like
-// "main" is captured rather than rejected.
+// action-pin rewriter uses and taking the comment verbatim so a branch name
+// like "main" is captured rather than rejected.
 func (ActionTrack) Locate(line string) (Location, error) {
 	commit, end, err := commitSpan(line)
 	if err != nil {
@@ -44,9 +45,9 @@ func (ActionTrack) Locate(line string) (Location, error) {
 	}, nil
 }
 
-// actionComment returns the span of the first whitespace-delimited word of the #
-// comment after the commit SHA - the tracked branch name - erroring when the pin
-// carries no comment to anchor the branch.
+// actionComment returns the span of the first whitespace-delimited word of the
+// # comment after the commit SHA - the tracked branch name - erroring when the
+// pin carries no comment to anchor the branch.
 func actionComment(line string, after int) (Span, error) {
 	hash := strings.IndexByte(line[after:], '#')
 	if hash < 0 {

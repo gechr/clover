@@ -4,10 +4,10 @@ import xstrings "github.com/gechr/x/strings"
 
 // Compare orders a and b, returning -1, 0, or +1. The numeric segments and the
 // semver rule that a release outranks any prerelease are honored as usual, but
-// prerelease identifiers are compared with natural (digit-aware) ordering rather
-// than lexically. That keeps the conventional alpha < beta < rc progression
-// while also ranking multi-digit suffixes correctly (beta9 < beta10), which a
-// lexical compare reverses.
+// prerelease identifiers are compared with natural (digit-aware) ordering
+// rather than lexically. That keeps the conventional alpha < beta < rc
+// progression while also ranking multi-digit suffixes correctly (beta9 <
+// beta10), which a lexical compare reverses.
 func Compare(a, b *Version) int {
 	if c := compareSegments(a, b); c != 0 {
 		return c

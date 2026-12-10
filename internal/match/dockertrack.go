@@ -18,7 +18,8 @@ import (
 // lines, never adding a digest.
 type DockerTrack struct{}
 
-// NewDockerTrack returns the docker-track rewriter (stateless value, like Smart).
+// NewDockerTrack returns the docker-track rewriter (stateless value, like
+// Smart).
 func NewDockerTrack() DockerTrack { return DockerTrack{} }
 
 // Locate finds the literal tag and the @sha256 digest, reusing the digest
@@ -70,10 +71,10 @@ type dockerTrackLocated struct {
 // resolves to, so the pipeline resolves one for the chosen candidate.
 func (dockerTrackLocated) NeedsDigest() bool { return true }
 
-// Render replaces the tag with the candidate version (the tracked ref, unchanged
-// for track=*) and the digest with the candidate's, in one pass. It errors
-// rather than half-update when the candidate lacks a digest or the located spans
-// no longer fit the line.
+// Render replaces the tag with the candidate version (the tracked ref,
+// unchanged for track=*) and the digest with the candidate's, in one pass. It
+// errors rather than half-update when the candidate lacks a digest or the
+// located spans no longer fit the line.
 func (l dockerTrackLocated) Render(line string, candidate model.Candidate) (string, bool, error) {
 	if err := requireDigest(candidate); err != nil {
 		return "", false, err

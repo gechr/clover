@@ -21,9 +21,9 @@ const (
 type Token string
 
 // Token names the grammar recognizes - the keys of matchRegex, the names a find
-// captures, and the keys Expand substitutes. They are the single source of truth
-// for the vocabulary, shared by the match and checksum packages so a token name
-// is never spelled as a literal.
+// captures, and the keys Expand substitutes. They are the single source of
+// truth for the vocabulary, shared by the match and checksum packages so a
+// token name is never spelled as a literal.
 const (
 	TokenCommit          Token = "commit"
 	TokenHex             Token = "hex"
@@ -84,8 +84,8 @@ type Pattern struct {
 
 // Compile parses a pattern value. A value bracketed by / is compiled as an
 // unanchored RE2 regex; every other value is a whole-string glob that may carry
-// <placeholders>. Glob uses no separators, so * spans every character (including
-// /) - a tag filter matches opaque tokens, not filesystem paths.
+// <placeholders>. Glob uses no separators, so * spans every character
+// (including /) - a tag filter matches opaque tokens, not filesystem paths.
 func Compile(raw string) (*Pattern, error) {
 	if expr, ok := regexlit.Body(raw); ok {
 		re, err := regexp.Compile(expr)
@@ -99,8 +99,9 @@ func Compile(raw string) (*Pattern, error) {
 	if err != nil {
 		return nil, err
 	}
-	// The whole-string matcher reads each <token> as a run of any character, so a
-	// token-bearing glob still filters (app-test/<version> matches app-test/v1).
+	// The whole-string matcher reads each <token> as a run of any character, so
+	// a token-bearing glob still filters (app-test/<version> matches
+	// app-test/v1).
 	g, err := glob.Compile(token.ReplaceAllString(raw, "*"))
 	if err != nil {
 		return nil, fmt.Errorf("compile glob pattern %q: %w", raw, err)
@@ -108,10 +109,10 @@ func Compile(raw string) (*Pattern, error) {
 	return &Pattern{kind: KindGlob, raw: raw, glob: g, re: re, tokens: tokens}, nil
 }
 
-// compileGlob turns a glob into an unanchored capture regex plus the token names
-// it captures, one per group in order. A <token> becomes a capturing group of
-// its shape; * matches any run, ? any char, everything else is literal. An
-// unknown <token> is an error.
+// compileGlob turns a glob into an unanchored capture regex plus the token
+// names it captures, one per group in order. A <token> becomes a capturing
+// group of its shape; * matches any run, ? any char, everything else is
+// literal. An unknown <token> is an error.
 func compileGlob(raw string) (*regexp.Regexp, Tokens, error) {
 	var (
 		b      strings.Builder
@@ -139,8 +140,8 @@ func compileGlob(raw string) (*regexp.Regexp, Tokens, error) {
 }
 
 // writeGlob writes a non-token segment as regex: * matches any run (non-greedy,
-// so an adjacent trailing <token> is not starved of characters), ? any char, and
-// everything else is a literal.
+// so an adjacent trailing <token> is not starved of characters), ? any char,
+// and everything else is a literal.
 func writeGlob(b *strings.Builder, s string) {
 	for i := range len(s) {
 		switch s[i] {
@@ -154,8 +155,8 @@ func writeGlob(b *strings.Builder, s string) {
 	}
 }
 
-// Matches reports whether s satisfies the pattern: a whole-string glob match, or
-// an unanchored regex search.
+// Matches reports whether s satisfies the pattern: a whole-string glob match,
+// or an unanchored regex search.
 func (p *Pattern) Matches(s string) bool {
 	switch p.kind {
 	case KindGlob:

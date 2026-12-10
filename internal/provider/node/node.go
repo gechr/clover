@@ -15,18 +15,18 @@ import (
 const keyLTS = constant.DirectiveLTS
 
 // Provider resolves Node.js runtime versions from nodejs.org's public,
-// unauthenticated release index. The index is a single newest-first JSON listing
-// of every release, so the provider fetches it once and lets the framework own
-// selection; it only lists candidates and tags each with the release date the
-// index returns for free.
+// unauthenticated release index. The index is a single newest-first JSON
+// listing of every release, so the provider fetches it once and lets the
+// framework own selection; it only lists candidates and tags each with the
+// release date the index returns for free.
 type Provider struct {
 	transport http.RoundTripper // overridable for tests; nil uses the cached default
 
 	client *http.Client
 }
 
-// New returns the Node.js provider. The release index is public and publishes no
-// rate-limit headers, so the client is a plain cached one with no ratelimit
+// New returns the Node.js provider. The release index is public and publishes
+// no rate-limit headers, so the client is a plain cached one with no ratelimit
 // wrapper or credentials.
 func New(opts ...Option) *Provider {
 	p := &Provider{}

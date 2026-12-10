@@ -11,10 +11,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestReporterSuppressesProgressOffTTY drives every task to a terminal state and
-// confirms that off a TTY the aggregated progress line is suppressed entirely
-// (NonTTYSilent): a progress line that never animates is just noise in CI and
-// pipes, so the rendered output is empty.
+// TestReporterSuppressesProgressOffTTY drives every task to a terminal state
+// and confirms that off a TTY the aggregated progress line is suppressed
+// entirely (NonTTYSilent): a progress line that never animates is just noise in
+// CI and pipes, so the rendered output is empty.
 func TestReporterSuppressesProgressOffTTY(t *testing.T) {
 	var buf bytes.Buffer
 	reporter := console.New(context.Background(), clog.NewWriter(&buf))

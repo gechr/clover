@@ -10,9 +10,9 @@ import (
 )
 
 // Compile turns a directive's rule keys into options for [version.Select].
-// current anchors a keyword constraint. It fails loud on an unparseable value or
-// a value out of its key's range, so a bad rule is surfaced rather than silently
-// ignored.
+// current anchors a keyword constraint. It fails loud on an unparseable value
+// or a value out of its key's range, so a bad rule is surfaced rather than
+// silently ignored.
 func Compile(d directive.Directive, current *version.Version) ([]version.Option, error) {
 	var opts []version.Option
 
@@ -86,7 +86,8 @@ func Compile(d directive.Directive, current *version.Version) ([]version.Option,
 	return opts, nil
 }
 
-// predicates compiles each raw include/exclude value into a selection predicate.
+// predicates compiles each raw include/exclude value into a selection
+// predicate.
 func predicates(raws []string) ([]version.Predicate, error) {
 	preds := make([]version.Predicate, 0, len(raws))
 	for _, raw := range raws {

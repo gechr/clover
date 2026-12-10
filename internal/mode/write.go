@@ -21,9 +21,9 @@ const defaultFileMode = os.FileMode(0o644)
 // link could lead outside the scanned tree (see the scan package).
 
 // writeNew atomically writes data to path, preserving the file's mode when it
-// already exists and defaulting a freshly created one to defaultFileMode. Unlike
-// writeFile it tolerates a missing path, since a sidecar may be created for the
-// first time.
+// already exists and defaulting a freshly created one to defaultFileMode.
+// Unlike writeFile it tolerates a missing path, since a sidecar may be created
+// for the first time.
 func writeNew(path string, data []byte) error {
 	perm := defaultFileMode
 	if info, err := os.Stat(path); err == nil {

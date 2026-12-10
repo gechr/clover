@@ -11,9 +11,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// countingProvider records how many times Discover is called, so a test can prove
-// the cooldown short-circuit skipped the fetch. It embeds fakeProvider and so is
-// not a Dater.
+// countingProvider records how many times Discover is called, so a test can
+// prove the cooldown short-circuit skipped the fetch. It embeds fakeProvider
+// and so is not a Dater.
 type countingProvider struct {
 	fakeProvider
 
@@ -28,16 +28,16 @@ func (p countingProvider) Discover(
 	return p.fakeProvider.Discover(ctx, r)
 }
 
-// datedProvider is a countingProvider that declares the Dater capability, so the
-// cooldown short-circuit lets it through to Discover.
+// datedProvider is a countingProvider that declares the Dater capability, so
+// the cooldown short-circuit lets it through to Discover.
 type datedProvider struct{ countingProvider }
 
 func (datedProvider) Dated() {}
 
-// A cooldown on a source that carries no publication dates can never be honored.
-// An undated provider (no Dater) is skipped before Discover, saving the fetch,
-// while a Dater still fetches and falls to the post-discovery date check - both
-// skip with the same reason.
+// A cooldown on a source that carries no publication dates can never be
+// honored. An undated provider (no Dater) is skipped before Discover, saving
+// the fetch, while a Dater still fetches and falls to the post-discovery date
+// check - both skip with the same reason.
 func TestRunCooldownShortCircuitsUndatedProvider(t *testing.T) {
 	now := time.Date(2026, 1, 31, 0, 0, 0, 0, time.UTC)
 	const reason = "cooldown not supported - source does not provide publication dates"
@@ -81,4 +81,55 @@ func TestRunCooldownShortCircuitsUndatedProvider(t *testing.T) {
 		require.Equal(t, reason, r.Reason)
 		require.Equal(t, 1, calls, "a Dater still fetches and falls to the post-discovery check")
 	})
+}
+
+// An explicit --to pin bypasses the cooldown, so neither undated-source skip
+// applies: a non-Dater is fetched and a Dater's undated listing is used, both
+// resolving the pinned version.
+func TestRunToBypassesCooldownSkip(t *testing.T) {
+	now := time.Date(2026, 1, 31, 0, 0, 0, 0, time.UTC)
+
+	tests := []struct {
+		name string
+		prov provider.Provider
+	}{
+		{
+			name: "undated provider",
+			prov: countingProvider{
+				name:       "pinundated",
+				candidates: []model.Candidate{candidate(t, "1.3.0")},
+				calls:      new(int),
+			},
+		},
+		{
+			name: "dater with undated candidates",
+			prov: datedProvider{countingProvider{
+				name:       "pindated",
+				candidates: []model.Candidate{candidate(t, "1.3.0")},
+				calls:      new(int),
+			}},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			provider.Register(tt.prov)
+
+			dir := write(t, map[string]string{
+				"app.txt": "# clover: provider=" + tt.prov.Name() +
+					" repository=x/y cooldown=7d\nversion: 1.2.0\n",
+			})
+			files, err := pipeline.Run(
+				context.Background(),
+				[]string{dir},
+				pipeline.WithNow(now),
+				pipeline.WithTo("1.3.0"),
+			)
+			require.NoError(t, err)
+
+			r := files[0].Results[0]
+			require.False(t, r.Skipped)
+			require.NoError(t, r.Err)
+			require.Equal(t, "1.3.0", r.Resolved)
+		})
+	}
 }

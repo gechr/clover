@@ -184,7 +184,7 @@ func readBody(body io.Reader, src string, limit int64) ([]byte, error) {
 	return data, nil
 }
 
-// parse reads checksum lines in the common shapes - "<hash>  <file>" (with an
+// parse reads checksum lines in the common shapes - "<hash> <file>" (with an
 // optional binary-mode "*" before the file), "<file> <hash>", or a bare
 // "<hash>" - keeping only sha256-shaped hashes.
 func parse(data string) []entry {
@@ -216,8 +216,8 @@ func parseLine(fields []string) (entry, bool) {
 	return entry{}, false
 }
 
-// choose returns the hash for the entry matching pat, or the sole entry when pat
-// is empty. Anything ambiguous is an error.
+// choose returns the hash for the entry matching pat, or the sole entry when
+// pat is empty. Anything ambiguous is an error.
 func choose(entries []entry, pat string) (string, error) {
 	if pat == "" {
 		if len(entries) == 1 {

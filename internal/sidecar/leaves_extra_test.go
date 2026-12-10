@@ -10,8 +10,8 @@ import (
 // TestLeavesShadowedAncestorDropped confirms a leaf under a duplicated ancestor
 // key is dropped when the resolver would descend the surviving (last-wins)
 // member, whose value at the earlier path type-mismatches on re-resolution. The
-// first "a" is an object, the second a string, so the path .["a"]["b"] no longer
-// resolves to a string and that leaf is not emitted.
+// first "a" is an object, the second a string, so the path .["a"]["b"] no
+// longer resolves to a string and that leaf is not emitted.
 func TestLeavesShadowedAncestorDropped(t *testing.T) {
 	t.Parallel()
 
@@ -51,8 +51,8 @@ func TestLeavesTrailingContent(t *testing.T) {
 }
 
 // TestLeavesRootScalar confirms a JSON document that is a bare string scalar
-// yields a single leaf with an empty key (the path has no final key segment) and
-// the identity locator.
+// yields a single leaf with an empty key (the path has no final key segment)
+// and the identity locator.
 func TestLeavesRootScalar(t *testing.T) {
 	t.Parallel()
 

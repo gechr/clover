@@ -19,11 +19,12 @@ import (
 	xslices "github.com/gechr/x/slices"
 )
 
-// cmdAnnotate adds clover: directives to lines Clover can already track but that
-// carry none. It previews by default - a tool that inserts new lines should not
-// rewrite the tree unasked - and writes only with --write. --check is the CI gate:
-// it previews and exits non-zero when anything would change. --force additionally
-// rewrites an existing annotation into its canonical minimal form.
+// cmdAnnotate adds clover: directives to lines Clover can already track but
+// that carry none. It previews by default - a tool that inserts new lines
+// should not rewrite the tree unasked - and writes only with --write. --check
+// is the CI gate: it previews and exits non-zero when anything would change.
+// --force additionally rewrites an existing annotation into its canonical
+// minimal form.
 type cmdAnnotate struct {
 	Paths    []string `name:"path" help:"Files or directories to scan"                                            arg:"" optional:"" clib:"terse='Paths to scan'"                                predictor:"path"`
 	DryRun   *bool    `            help:"Preview the proposed annotations without writing (default)"                                 clib:"terse='Dry run',group='Options/Mode'"                                  short:"n" aliases:"dry" xor:"write"`

@@ -23,8 +23,8 @@ func fixtureProvider(t *testing.T) *golang.Provider {
 }
 
 // TestFixtureDiscover covers discovery against the real index shape: every
-// release surfaces newest-first with its "go" prefix stripped to clean semver, a
-// parsed semver, and its per-file checksums captured as assets.
+// release surfaces newest-first with its "go" prefix stripped to clean semver,
+// a parsed semver, and its per-file checksums captured as assets.
 func TestFixtureDiscover(t *testing.T) {
 	t.Parallel()
 

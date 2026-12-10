@@ -50,8 +50,8 @@ var errCooldownUnsupported = errors.New(
 )
 
 // ErrNoCandidate reports that no discovered version satisfied the marker's rule
-// (constraint, include/exclude, prerelease). The edge checks for it to suggest a
-// deep lookup, since a shallow lookup may have paged past a matching version.
+// (constraint, include/exclude, prerelease). The edge checks for it to suggest
+// a deep lookup, since a shallow lookup may have paged past a matching version.
 var ErrNoCandidate = errors.New("no candidate satisfies the rule")
 
 // errVerifyFailed marks a producer whose resolved pin failed verification. The
@@ -95,10 +95,11 @@ type Result struct {
 	Verify   error  // a secure pin failed verification: the write is withheld and the run fails
 	Moved    string // the upstream commit a held pin's tag moved to; empty when unmoved
 
-	// Truncated reports that a shallow lookup against a recency-ordered provider
-	// stopped with more pages available. Paired with an ErrNoCandidate failure it
-	// drives the gated --deep hint; it stays false for a lexically ordered
-	// provider, whose truncation feeds the run-wide blanket hint instead.
+	// Truncated reports that a shallow lookup against a recency-ordered
+	// provider stopped with more pages available. Paired with an ErrNoCandidate
+	// failure it drives the gated --deep hint; it stays false for a lexically
+	// ordered provider, whose truncation feeds the run-wide blanket hint
+	// instead.
 	Truncated bool
 
 	// ResolvedURL is the upstream web page for the resolved candidate (e.g. a
@@ -106,8 +107,8 @@ type Result struct {
 	// hyperlinks the reported version to it; empty when unavailable.
 	ResolvedURL string
 
-	// CurrentURL is the upstream web page for the version currently on the line,
-	// with its ref inferred from the resolved ref's format. The report
+	// CurrentURL is the upstream web page for the version currently on the
+	// line, with its ref inferred from the resolved ref's format. The report
 	// hyperlinks the from value to it; empty when unavailable.
 	CurrentURL string
 
@@ -117,9 +118,9 @@ type Result struct {
 	// producer it follows. Empty for providers without the capability.
 	Resource string
 
-	// ResourceURL is the upstream landing page for Resource (e.g. a repository's
-	// home page). The report hyperlinks the resource to it; empty when
-	// unavailable.
+	// ResourceURL is the upstream landing page for Resource (e.g. a
+	// repository's home page). The report hyperlinks the resource to it; empty
+	// when unavailable.
 	ResourceURL string
 }
 
@@ -187,8 +188,8 @@ func Validate(ctx context.Context, roots []string, opts ...Option) ([]FileResult
 // Scan walks roots offline - honoring ignore files, never resolving - and
 // returns the files that carry a directive, alongside the total number of files
 // examined. It is the front half Run and Validate build on, exposed for format
-// and annotate, which rewrite directive comments without ever binding markers or
-// touching the network.
+// and annotate, which rewrite directive comments without ever binding markers
+// or touching the network.
 func Scan(ctx context.Context, roots []string, opts ...Option) ([]scan.File, int, error) {
 	_, files, scanned, err := scanRoots(ctx, roots, newSettings(opts...))
 	return files, scanned, err
@@ -215,10 +216,10 @@ func scanRoots(
 	}
 	matcher := ignore.New(resolver, ignoreOpts...)
 
-	// A transient progress line reports files examined as the walk proceeds; the
-	// walk's size is unknown up front, so it shows an open scanned= counter. It is
-	// erased when scanning ends, so the caller's next log (the discovery counts)
-	// supplants it.
+	// A transient progress line reports files examined as the walk proceeds;
+	// the walk's size is unknown up front, so it shows an open scanned=
+	// counter. It is erased when scanning ends, so the caller's next log (the
+	// discovery counts) supplants it.
 	tracker := set.reporter.Track(set.scanLabel, field.Scanned, 0)
 	defer tracker.Stop()
 
@@ -237,9 +238,9 @@ func scanRoots(
 	}
 	// The walk visits every directory and file - including a repo carrying only
 	// .git and a malformed .clover.yaml - so a bad config is seen even when no
-	// directive file survives. excludedByConfig swallowed its load error to keep
-	// scanning; surface it now as the hard error it is, before the version gate
-	// (which would otherwise drop every file and exit 0).
+	// directive file survives. excludedByConfig swallowed its load error to
+	// keep scanning; surface it now as the hard error it is, before the version
+	// gate (which would otherwise drop every file and exit 0).
 	if err = set.configs.Err(); err != nil {
 		return resolver, files, scanned, err
 	}
@@ -261,9 +262,9 @@ func ignoreFunc(matcher *ignore.Matcher, configs *config.Resolver) scan.IgnoreFu
 
 // excludedByConfig reports whether path matches a paths.exclude glob in the
 // config governing its repository root. The globs are matched relative to that
-// root, so a repo's "vendor/**" excludes its own vendored tree wherever the scan
-// was launched from. A malformed config is treated as no excludes here and left
-// for the version gate to surface.
+// root, so a repo's "vendor/**" excludes its own vendored tree wherever the
+// scan was launched from. A malformed config is treated as no excludes here and
+// left for the version gate to surface.
 func excludedByConfig(configs *config.Resolver, path string, isDir bool) bool {
 	if configs == nil {
 		return false
@@ -423,7 +424,8 @@ func newPlan(files []scan.File, resolver *vcs.Resolver, set settings) *plan {
 		ms := Markers(f, resolver)
 		if set.infer {
 			// A written directive's target is governed; every other recognized
-			// line earns a synthetic marker, resolved exactly like provider=auto.
+			// line earns a synthetic marker, resolved exactly like
+			// provider=auto.
 			governed := make(map[int]bool, len(ms))
 			for _, m := range ms {
 				governed[m.Target] = true
@@ -466,9 +468,10 @@ func newPlan(files []scan.File, resolver *vcs.Resolver, set settings) *plan {
 	markers = filterProviders(markers, set.providerFilter)
 
 	// Settled before the result slots copy each marker, so a degraded marker's
-	// cleared id is what every later reader sees. It runs after filterProviders,
-	// so a --provider filter that excludes one written duplicate hides the hard
-	// error for that run - accepted, since an unfiltered lint still reports it.
+	// cleared id is what every later reader sees. It runs after
+	// filterProviders, so a --provider filter that excludes one written
+	// duplicate hides the hard error for that run - accepted, since an
+	// unfiltered lint still reports it.
 	verdicts := resolveIDCollisions(markers)
 
 	results := xslices.Map(markers, func(m Marker) Result {
@@ -543,8 +546,8 @@ func terminalProvider(m Marker, lookup func(id string) (Marker, bool)) string {
 }
 
 // terminalMarker walks a marker's follow chain, looking each hop's from= up by
-// id, to the producer that resolves from an upstream provider. A producer is its
-// own terminal; ok is false for a broken or cyclic chain.
+// id, to the producer that resolves from an upstream provider. A producer is
+// its own terminal; ok is false for a broken or cyclic chain.
 func terminalMarker(m Marker, lookup func(id string) (Marker, bool)) (Marker, bool) {
 	seen := map[string]bool{}
 	for m.IsFollower() {
@@ -562,8 +565,8 @@ func terminalMarker(m Marker, lookup func(id string) (Marker, bool)) (Marker, bo
 }
 
 // followedResource returns the compact id and landing page of the resource at
-// the end of follower m's chain. A follower tracks no upstream of its own, so it
-// reports the producer's - the sum line beside a version pin names the same
+// the end of follower m's chain. A follower tracks no upstream of its own, so
+// it reports the producer's - the sum line beside a version pin names the same
 // repository the pin does. Empty when the chain cannot be walked or the
 // producer's resource cannot be identified.
 //
@@ -586,10 +589,10 @@ func (p *plan) followedResource(m Marker) (string, string) {
 	return identifyResource(prov, resource)
 }
 
-// disabledState interprets a directive's disabled key: disabled=false (or absent)
-// leaves the marker enabled; disabled=true disables it with no reason; any other
-// non-empty value disables it and is the reason reported. An empty disabled value
-// is malformed - directives never carry an empty value.
+// disabledState interprets a directive's disabled key: disabled=false (or
+// absent) leaves the marker enabled; disabled=true disables it with no reason;
+// any other non-empty value disables it and is the reason reported. An empty
+// disabled value is malformed - directives never carry an empty value.
 func disabledState(d directive.Directive) (bool, string, error) {
 	v, ok := d.Get(constant.DirectiveDisabled)
 	switch {
@@ -635,9 +638,9 @@ func lineAt(lines []string, i int) string {
 
 // resolve schedules every marker through the follow-edge executor, reporting
 // each one's progress, then folds the executor's per-task verdict
-// (skipped/errored) back onto each result. The closures report Done/Fail as each
-// marker finishes; skipped markers never run a closure, so resolve reports their
-// Skip here.
+// (skipped/errored) back onto each result. The closures report Done/Fail as
+// each marker finishes; skipped markers never run a closure, so resolve reports
+// their Skip here.
 func (p *plan) resolve(ctx context.Context) {
 	ctx = provider.WithTruncationSink(ctx, p.truncationSink)
 
@@ -652,7 +655,8 @@ func (p *plan) resolve(ctx context.Context) {
 		switch {
 		case p.idVerdicts.Skips[i] != "":
 			// A follower degraded with its manufactured id neither resolves nor
-			// fails: its line is held as-is and the reason says how to opt back in.
+			// fails: its line is held as-is and the reason says how to opt back
+			// in.
 			task.From = "" // its producer degraded; do not wait on that edge
 			task.Run = p.skipper(i, p.idVerdicts.Skips[i])
 		case m.IsFollower():
@@ -671,14 +675,14 @@ func (p *plan) resolve(ctx context.Context) {
 			p.tasks[i].Skip(r.Reason)
 		case r.Err != nil && errors.Is(r.Err, directive.ErrUnknownKey):
 			// An unknown key is a config-hygiene problem lint rejects, but run
-			// stays resilient: warn, leave the line untouched, and carry on with
-			// the other markers rather than failing the whole run.
+			// stays resilient: warn, leave the line untouched, and carry on
+			// with the other markers rather than failing the whole run.
 			p.results[i].Skipped = true
 			p.results[i].Reason = r.Err.Error()
 			p.tasks[i].Skip(r.Err.Error())
 		case r.Err != nil && errors.Is(r.Err, errVerifyFailed):
-			// The verify outcome is already on the result; the error only exists
-			// to withhold the write and skip the marker's followers.
+			// The verify outcome is already on the result; the error only
+			// exists to withhold the write and skip the marker's followers.
 		case r.Err != nil && errors.Is(r.Err, errCooldownUnsupported):
 			// The source cannot honor the cooldown, so hold the line and warn
 			// rather than fail: this is a source limitation, not a run error.
@@ -704,9 +708,9 @@ func (p *plan) producer(i int) func(context.Context) error {
 }
 
 // skipper is the task for a marker the collision pre-pass already settled: it
-// records the reason and succeeds, leaving the line untouched. Succeeding (rather
-// than erroring) is what keeps a degraded follower from failing the run over an
-// ambiguity Clover manufactured itself.
+// records the reason and succeeds, leaving the line untouched. Succeeding
+// (rather than erroring) is what keeps a degraded follower from failing the run
+// over an ambiguity Clover manufactured itself.
 //
 // A skipped follower publishes nothing, so a follower that carried a written id
 // of its own (a chain republish whose pairing was left to inference) leaves its
@@ -723,9 +727,9 @@ func (p *plan) skipper(i int, reason string) func(context.Context) error {
 	}
 }
 
-// configFor returns the config governing marker file's repository root, nil-safe.
-// A load error degrades to no config here; the version gate surfaces a malformed
-// config authoritatively before any marker resolves.
+// configFor returns the config governing marker file's repository root,
+// nil-safe. A load error degrades to no config here; the version gate surfaces
+// a malformed config authoritatively before any marker resolves.
 func (p *plan) configFor(file string) *config.Config {
 	if p.configs == nil {
 		return nil
@@ -734,9 +738,9 @@ func (p *plan) configFor(file string) *config.Config {
 	return cfg
 }
 
-// deepFor reports whether marker m does a deep lookup: the --deep override, else
-// its root's run.deep, and always on when verify is in force (verification needs
-// the complete history).
+// deepFor reports whether marker m does a deep lookup: the --deep override,
+// else its root's run.deep, and always on when verify is in force (verification
+// needs the complete history).
 func (p *plan) deepFor(m Marker) bool {
 	cfg := p.configFor(m.File)
 	scope := p.scopeFor(m)
@@ -821,8 +825,8 @@ func (p *plan) resolveProducer(ctx context.Context, i int) error {
 		return err
 	}
 
-	// A track= marker follows a floating ref directly, skipping the discover and
-	// select stages that only make sense for a semver candidate set.
+	// A track= marker follows a floating ref directly, skipping the discover
+	// and select stages that only make sense for a semver candidate set.
 	if m.Directive.Has(constant.DirectiveTrack) {
 		return p.resolveTrack(ctx, i, m, prov, resource, line, located)
 	}
@@ -833,17 +837,20 @@ func (p *plan) resolveProducer(ctx context.Context, i int) error {
 		return p.anchor(i, m, line, located)
 	}
 
-	// A recency-ordered provider lists newest-first, so a truncated shallow lookup
-	// only matters when selection finds nothing. Capture truncation per-marker for
-	// the gated --deep hint instead of letting it feed the run-wide blanket hint.
+	// A recency-ordered provider lists newest-first, so a truncated shallow
+	// lookup only matters when selection finds nothing. Capture truncation
+	// per-marker for the gated --deep hint instead of letting it feed the
+	// run-wide blanket hint.
 	var truncated atomic.Bool
 	if _, ok := prov.(provider.RecencyOrderer); ok {
 		ctx = provider.WithTruncationSink(ctx, func(provider.Truncation) { truncated.Store(true) })
 	}
 
 	// Selection is pinned to the located tag's own suffix (see variantInclude),
-	// so tell the provider, which may then skip tags that could never match.
-	if q := qualifierHint(located.Current(), m.Directive); q != "" {
+	// so tell the provider, which may then skip tags that could never match. An
+	// explicit --to pin bypasses that scoping and may name another suffix, so
+	// it sends no hint.
+	if q := qualifierHint(located.Current(), m.Directive); q != "" && p.to == "" {
 		ctx = provider.WithQualifier(ctx, q)
 	}
 	// Likewise a tag without the marker's tag-prefix can never be selected (see
@@ -852,9 +859,9 @@ func (p *plan) resolveProducer(ctx context.Context, i int) error {
 	if prefix != "" {
 		ctx = provider.WithTagPrefix(ctx, prefix)
 	}
-	// With downgrades off, selection cannot pick below the current version, so a
-	// version-ordered provider may stop paging once its listing passes it. The
-	// gate mirrors the downgrade precedence below: a CLI/config override
+	// With downgrades off, selection cannot pick below the current version, so
+	// a version-ordered provider may stop paging once its listing passes it.
+	// The gate mirrors the downgrade precedence below: a CLI/config override
 	// decides, and otherwise any directive-level rule is assumed live. A
 	// tag-prefix suppresses the floor - the provider sees raw tags whose
 	// version-ordering the prefix may break.
@@ -869,12 +876,15 @@ func (p *plan) resolveProducer(ctx context.Context, i int) error {
 		ctx = provider.WithVersionFloor(ctx, located.Semver().String())
 	}
 
-	// A provider whose listing never carries publication dates can never honor a
-	// cooldown, so skip the fetch and warn up front rather than discover a listing
-	// clover could only skip. Providers that date some resources are Daters and
-	// fall to the post-discovery date check below.
-	if _, ok := prov.(provider.Dater); !ok &&
-		p.effectiveCooldown(m, cfg) > 0 && !p.now.IsZero() {
+	// An explicit --to pin bypasses the cooldown along with every other
+	// selection rule, so only an unpinned marker needs a dated source.
+	cooldownApplies := p.to == "" && p.effectiveCooldown(m, cfg) > 0 && !p.now.IsZero()
+
+	// A provider whose listing never carries publication dates can never honor
+	// a cooldown, so skip the fetch and warn up front rather than discover a
+	// listing clover could only skip. Providers that date some resources are
+	// Daters and fall to the post-discovery date check below.
+	if _, ok := prov.(provider.Dater); !ok && cooldownApplies {
 		return errCooldownUnsupported
 	}
 
@@ -886,9 +896,9 @@ func (p *plan) resolveProducer(ctx context.Context, i int) error {
 
 	// A cooldown needs a publication date to measure age. When one is in force
 	// but the source dates nothing it returned, honoring it is impossible, so
-	// clover skips the marker with a warning instead of silently updating past a
-	// cooldown that cannot apply.
-	if cd := p.effectiveCooldown(m, cfg); cd > 0 && !p.now.IsZero() && !anyDated(candidates) {
+	// clover skips the marker with a warning instead of silently updating past
+	// a cooldown that cannot apply.
+	if cooldownApplies && !anyDated(candidates) {
 		return errCooldownUnsupported
 	}
 
@@ -905,18 +915,20 @@ func (p *plan) resolveProducer(ctx context.Context, i int) error {
 	opts = append(opts, version.WithNow(p.now))
 	// A bare single-number pin is a major-precision pin, not a calendar tag, so
 	// dotted candidates stay eligible against it. Two independent things can
-	// establish that: the file shape, where a mise tool pin (node = "24") carries
-	// that meaning whatever provider resolves it, and the provider, whose upstream
-	// may never publish a calendar tag at all (see [provider.BareMajorer]). Either
-	// alone is enough, so a bare pin resolves both in a mise file and in the
-	// workflow input or CI variable that spells the same thing.
+	// establish that: the file shape, where a mise tool pin (node = "24")
+	// carries that meaning whatever provider resolves it, and the provider,
+	// whose upstream may never publish a calendar tag at all (see
+	// [provider.BareMajorer]). Either alone is enough, so a bare pin resolves
+	// both in a mise file and in the workflow input or CI variable that spells
+	// the same thing.
 	_, bareMajor := prov.(provider.BareMajorer)
 	if match.MiseFile(m.File) || bareMajor {
 		opts = append(opts, version.WithBareMajor(true))
 	}
 	// A CLI override wins over the root's config default, which wins over the
 	// directive's own rule; appended after the directive options so a set value
-	// takes precedence. nil at both levels leaves the per-directive rule in force.
+	// takes precedence. nil at both levels leaves the per-directive rule in
+	// force.
 	if downgrade != nil {
 		opts = append(opts, version.WithDowngrade(*downgrade))
 	}
@@ -960,8 +972,8 @@ func (p *plan) resolveProducer(ctx context.Context, i int) error {
 	if prefix != "" {
 		extract = prefixedAttrs(prefix)
 	}
-	// A restyling rewriter re-dresses the winner onto the current token's shape,
-	// and a tag the shape scanner rejects (a leading-zero 19.0614, a
+	// A restyling rewriter re-dresses the winner onto the current token's
+	// shape, and a tag the shape scanner rejects (a leading-zero 19.0614, a
 	// four-component 1.2.3.4) has no shape to re-dress - rendering it would put
 	// a version on the line that does not exist upstream and that a later
 	// Locate cannot re-read. Dropping its parse leaves it unorderable, so
@@ -981,11 +993,11 @@ func (p *plan) resolveProducer(ctx context.Context, i int) error {
 		chosen.Version = strings.TrimPrefix(chosen.Version, prefix)
 	}
 
-	// A secure pin (e.g. an image @sha256 digest) needs the chosen tag's digest,
-	// resolved here for the winner only so discovery stays cheap. Resolve it for
-	// the tag actually rendered (restyle can strip a variant or re-precision the
-	// core), so the pinned digest always describes the tag written, not the raw
-	// candidate.
+	// A secure pin (e.g. an image @sha256 digest) needs the chosen tag's
+	// digest, resolved here for the winner only so discovery stays cheap.
+	// Resolve it for the tag actually rendered (restyle can strip a variant or
+	// re-precision the core), so the pinned digest always describes the tag
+	// written, not the raw candidate.
 	if located.NeedsDigest() {
 		digester, isDigester := prov.(provider.Digester)
 		if !isDigester {
@@ -1060,8 +1072,9 @@ func (p *plan) resolveTrack(
 
 // trackCooldown rejects a tracked ref whose current target is younger than the
 // marker's cooldown=, so a too-fresh digest or commit is not adopted yet. It is
-// inert without a cooldown, and where the provider lists no publish time for the
-// ref (an OCI registry, a github branch), matching selection's best-effort rule.
+// inert without a cooldown, and where the provider lists no publish time for
+// the ref (an OCI registry, a github branch), matching selection's best-effort
+// rule.
 func (p *plan) trackCooldown(
 	ctx context.Context,
 	m Marker,
@@ -1079,9 +1092,29 @@ func (p *plan) trackCooldown(
 	if cooldown <= 0 {
 		return nil
 	}
+	// Narrow the lookup to the ref by name: a provider honoring the qualifier
+	// hint lists only tags containing it, so the ref usually lands on the first
+	// page. The lookup keeps its truncation to itself, as a tracked ref has no
+	// newer versions a --deep hint could surface.
+	var truncated atomic.Bool
+	ctx = provider.WithTruncationSink(
+		provider.WithQualifier(ctx, ref),
+		func(provider.Truncation) { truncated.Store(true) },
+	)
 	candidates, err := p.discover(ctx, prov, resource)
 	if err != nil {
 		return err
+	}
+	// A listing cut short may still hold the ref on an unread page, so read
+	// every page before treating the ref as undated. Only a provider that can
+	// date candidates needs to: no page of the others could age the ref.
+	_, dater := prov.(provider.Dater)
+	isRef := func(c model.Candidate) bool { return c.Version == ref }
+	if dater && truncated.Load() && !slices.ContainsFunc(candidates, isRef) {
+		candidates, err = p.discover(provider.WithDeep(ctx, true), prov, resource)
+		if err != nil {
+			return err
+		}
 	}
 	for _, c := range candidates {
 		if c.Version == ref && version.TooFresh(p.now, c.PublishedAt, cooldown) {
@@ -1151,8 +1184,8 @@ func (p *plan) finalize(
 	// Verification gates the write: a pin that fails is recorded on the result
 	// and blocks the render, the registry publish (so followers skip), and the
 	// run's exit status. The strict allowed-branch tier runs when asked for;
-	// otherwise every credentialed secure pin gets the impostor check unless the
-	// marker opts out.
+	// otherwise every credentialed secure pin gets the impostor check unless
+	// the marker opts out.
 	verify := verifyPin(located, chosen)
 	if verify == nil {
 		verify = p.verifyAttestation(ctx, prov, resource, located, chosen, m)
@@ -1181,8 +1214,8 @@ func (p *plan) finalize(
 	return p.render(i, line, located, chosen)
 }
 
-// currentCandidate builds a candidate for the version currently on the line so a
-// linker can resolve its upstream page. The current value carries no upstream
+// currentCandidate builds a candidate for the version currently on the line so
+// a linker can resolve its upstream page. The current value carries no upstream
 // ref of its own, so it is inferred from the resolved ref's prefix - e.g. a
 // resolved ref of "v7.0.0" yields prefix "v" and a current ref of "v6.0.3". It
 // is empty when the current value is not a parseable version, leaving the from
@@ -1203,8 +1236,8 @@ func currentCandidate(located match.Location, chosen model.Candidate) model.Cand
 // anchor resolves a line-anchored provider (manual): the value is whatever the
 // target line already carries, published under the marker's id so followers and
 // side values can track it. The line is never rewritten - a person owns the
-// value - so this skips discovery, selection, digest resolution, render, and pin
-// verification, and reports the marker as up to date.
+// value - so this skips discovery, selection, digest resolution, render, and
+// pin verification, and reports the marker as up to date.
 func (p *plan) anchor(i int, m Marker, line string, located match.Location) error {
 	current := model.Candidate{Version: located.Current(), Semver: located.Semver()}
 	if m.ID != "" {
@@ -1251,8 +1284,8 @@ func credentialed(prov provider.Provider, resource provider.Resource) bool {
 	return ok && checker.Credentialed(resource)
 }
 
-// verifyBranch confirms the commit clover resolved for a secure pin is reachable
-// from an allowed branch (default: the repo's default branch; or the
+// verifyBranch confirms the commit clover resolved for a secure pin is
+// reachable from an allowed branch (default: the repo's default branch; or the
 // verify-branch= regex), guarding against a tag that points at an off-trunk
 // commit. It fails closed. Digest pins and providers without branch provenance
 // are skipped, as is a marker whose target is not a secure pin.
@@ -1521,11 +1554,12 @@ func branchDescription(m Marker) string {
 }
 
 // verifyPin cross-checks an up-to-date secure pin against the resolved tag: the
-// committed commit SHA (action pin) or content digest (image pin) must equal the
-// one upstream reports for that version. It returns nil - the cheap, always-on
-// check does nothing - when the target is not a secure pin, when the version is
-// being bumped (the new pin is correct by construction, and the old version's tag
-// may be off the fetched page), or when there is no upstream value to compare.
+// committed commit SHA (action pin) or content digest (image pin) must equal
+// the one upstream reports for that version. It returns nil - the cheap,
+// always-on check does nothing - when the target is not a secure pin, when the
+// version is being bumped (the new pin is correct by construction, and the old
+// version's tag may be off the fetched page), or when there is no upstream
+// value to compare.
 func verifyPin(located match.Location, chosen model.Candidate) error {
 	pin, ok := located.(match.SecurePin)
 	if !ok {
@@ -1592,15 +1626,15 @@ func (p *plan) resolveFollower(ctx context.Context, i int) error {
 	}
 
 	// Security guard: a followed digest is held in place while the version it
-	// follows is unchanged, so a re-published artifact can never move a pin on its
-	// own. --force (or run.force) re-pins deliberately.
+	// follows is unchanged, so a re-published artifact can never move a pin on
+	// its own. --force (or run.force) re-pins deliberately.
 	if p.heldDigest(m, located) && !p.forceFor(m) {
 		return p.holdFollower(i, m, line, located)
 	}
 
-	// Refused here as well as in validate, as for a producer's value: a run does
-	// not call validate, and the fetch would otherwise fail with only "no asset
-	// matched".
+	// Refused here as well as in validate, as for a producer's value: a run
+	// does not call validate, and the fetch would otherwise fail with only "no
+	// asset matched".
 	if err = p.checkAssetSource(m); err != nil {
 		return err
 	}
@@ -1647,8 +1681,8 @@ func (p *plan) heldDigest(m Marker, located match.Location) bool {
 }
 
 // holdFollower records follower m as up to date without re-fetching: the line
-// keeps its current digest, the producer entry is republished so any chain stays
-// consistent, and the result reports the held value as a clean no-op.
+// keeps its current digest, the producer entry is republished so any chain
+// stays consistent, and the result reports the held value as a clean no-op.
 func (p *plan) holdFollower(i int, m Marker, line string, located match.Location) error {
 	if m.ID != "" {
 		if entry, ok := p.registry.Get(m.From); ok {
@@ -1671,8 +1705,9 @@ func (p *plan) holdFollower(i int, m Marker, line string, located match.Location
 // movedCommit reports the upstream commit a held commit pin's tag moved to, or
 // "" when it is unchanged. A force-moved tag is unexpected for a pinned semver
 // version (the supply-chain signal worth warning on), but expected for a
-// floating producer (track=), which is exempted. The producer already peeled the
-// tag to its commit during discovery, so the comparison costs no extra fetch.
+// floating producer (track=), which is exempted. The producer already peeled
+// the tag to its commit during discovery, so the comparison costs no extra
+// fetch.
 func (p *plan) movedCommit(m Marker, current string) string {
 	if m.Value != constant.ValueCommit {
 		return ""
@@ -1702,9 +1737,10 @@ func unpinnedDigest(s string) bool {
 	return s == "" || strings.Trim(s, "0") == ""
 }
 
-// producerAnchored reports whether the producer named by from is a line-anchored
-// (manual) provider. Such a producer publishes Old==New unconditionally, so the
-// held-digest guard must skip it or a manual version bump would never re-pin.
+// producerAnchored reports whether the producer named by from is a
+// line-anchored (manual) provider. Such a producer publishes Old==New
+// unconditionally, so the held-digest guard must skip it or a manual version
+// bump would never re-pin.
 func (p *plan) producerAnchored(from string) bool {
 	m, ok := p.markerByID(from)
 	return ok && m.Provider == constant.ProviderManual
@@ -1734,15 +1770,15 @@ func (p *plan) markerByID(id string) (Marker, bool) {
 	return Marker{}, false
 }
 
-// forceFor reports whether followed digests are re-pinned for marker m even when
-// their version is unchanged: the --force override wins, else the root's
+// forceFor reports whether followed digests are re-pinned for marker m even
+// when their version is unchanged: the --force override wins, else the root's
 // run.force. The default holds an unchanged version's digest.
 func (p *plan) forceFor(m Marker) bool {
 	return ptr.Deref(cmp.Or(p.force, p.configFor(m.File).ForceFor(p.scopeFor(m))))
 }
 
-// followerCandidate wraps a follower's resolved value in a Candidate typed by the
-// projected value kind. Version is always set so the hash rewriter (which
+// followerCandidate wraps a follower's resolved value in a Candidate typed by
+// the projected value kind. Version is always set so the hash rewriter (which
 // splices Candidate.Version) keeps working.
 func followerCandidate(value, resolved string) model.Candidate {
 	c := model.Candidate{Version: resolved}
@@ -1757,9 +1793,10 @@ func followerCandidate(value, resolved string) model.Candidate {
 	return c
 }
 
-// followValue computes a follower's value: version and commit are projected from
-// the producer's candidate, while sha256 is fetched from the producer version's
-// checksum file (tier one: an explicit sha256-url, templated with <version>).
+// followValue computes a follower's value: version and commit are projected
+// from the producer's candidate, while sha256 is fetched from the producer
+// version's checksum file (tier one: an explicit sha256-url, templated with
+// <version>).
 func (p *plan) followValue(ctx context.Context, m Marker) (string, error) {
 	if m.Value != constant.ValueSha256 {
 		return follow.Resolve(p.registry, m.From, m.Value, m.Select)
@@ -1910,9 +1947,9 @@ func (p *plan) render(
 }
 
 // renderedValue is the version text actually written onto the line, which a
-// restyle can shift from candidate.Version (a stripped variant, a re-precisioned
-// core). A located that cannot report it falls back to the resolved value, so a
-// follower projecting its value verbatim is unaffected.
+// restyle can shift from candidate.Version (a stripped variant, a
+// re-precisioned core). A located that cannot report it falls back to the
+// resolved value, so a follower projecting its value verbatim is unaffected.
 func renderedValue(located match.Location, candidate model.Candidate) string {
 	if r, ok := located.(match.Renderer); ok {
 		return r.Rendered(candidate)
@@ -1977,10 +2014,10 @@ func attrs(c model.Candidate) version.Attrs {
 	}
 }
 
-// prefixedAttrs maps a candidate by stripping a monorepo tag prefix (api/) before
-// parsing, so a component-scoped tag (api/v1.4.0) selects on its version
-// (v1.4.0). A candidate lacking the prefix yields a nil Semver and is dropped, so
-// only the named component's tags are considered.
+// prefixedAttrs maps a candidate by stripping a monorepo tag prefix (api/)
+// before parsing, so a component-scoped tag (api/v1.4.0) selects on its version
+// (v1.4.0). A candidate lacking the prefix yields a nil Semver and is dropped,
+// so only the named component's tags are considered.
 func prefixedAttrs(prefix string) func(model.Candidate) version.Attrs {
 	return func(c model.Candidate) version.Attrs {
 		rest, ok := strings.CutPrefix(c.Version, prefix)
@@ -2041,8 +2078,8 @@ func variantInclude(raw string, d directive.Directive) (version.Option, bool) {
 		}), true
 	}
 	// A plain line keeps only plain tags: a recognized variant is dropped here,
-	// while a genuine prerelease still reaches the prerelease gate so the failure
-	// names prerelease rather than the filter.
+	// while a genuine prerelease still reaches the prerelease gate so the
+	// failure names prerelease rather than the filter.
 	return version.WithInclude(func(tag string) bool {
 		_, got := version.SplitVariant(tag)
 		return got == ""

@@ -9,8 +9,8 @@ import (
 )
 
 // TestSchemaURL confirms the published URL is read straight from the embedded
-// schema's own $id, so the document stays the single source of truth for the URL
-// a docs modeline points at.
+// schema's own $id, so the document stays the single source of truth for the
+// URL a docs modeline points at.
 func TestSchemaURL(t *testing.T) {
 	t.Parallel()
 

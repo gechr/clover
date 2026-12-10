@@ -57,10 +57,10 @@ func Parse(body string) (Directive, bool, error) {
 
 // malformedColon reports whether trimmed opens with a directive keyword whose
 // colon is missing or detached: the bare keyword followed by whitespace and a
-// first token that carries an = (clover foo=bar) or leads with a colon
-// (@clover : foo=bar). Either token betrays directive intent, so the typo
-// surfaces as a malformed directive, while prose that merely leads with the
-// word (clover run updates this, @clover please review) stays inert.
+// first token that carries an = (clover foo=bar) or leads with a colon (@clover
+// : foo=bar). Either token betrays directive intent, so the typo surfaces as a
+// malformed directive, while prose that merely leads with the word (clover run
+// updates this, @clover please review) stays inert.
 func malformedColon(trimmed string) (string, bool) {
 	for _, kw := range []string{constant.DirectiveAutoKeyword, constant.DirectiveStem} {
 		rest, ok := strings.CutPrefix(trimmed, kw)

@@ -57,8 +57,8 @@ func NewResolver(cfgPath string, noConfig bool) (*config.Resolver, error) {
 	return newResolver(root{Config: cfgPath, NoConfig: noConfig})
 }
 
-// Additional re-exports for black-box tests of the command Run methods and their
-// report helpers, which reach unexported functions and command structs.
+// Additional re-exports for black-box tests of the command Run methods and
+// their report helpers, which reach unexported functions and command structs.
 var (
 	AnnotateDiscovered = annotateDiscovered
 	CompleteProviders  = completeProviders

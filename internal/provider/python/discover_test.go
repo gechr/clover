@@ -71,8 +71,9 @@ const withPre = `[
 	{"name": "Python 3.14.5", "slug": "python-3145", "is_published": true, "pre_release": false, "release_date": "2026-05-10T12:24:58Z"}
 ]`
 
-// TestDiscoverStripsPythonPrefix covers the core transform: the "Python " prefix
-// is dropped, Version is the parsed canonical semver, and Ref keeps the bare form.
+// TestDiscoverStripsPythonPrefix covers the core transform: the "Python "
+// prefix is dropped, Version is the parsed canonical semver, and Ref keeps the
+// bare form.
 func TestDiscoverStripsPythonPrefix(t *testing.T) {
 	t.Parallel()
 
@@ -120,9 +121,9 @@ func TestDiscoverNullDate(t *testing.T) {
 	require.True(t, got[0].PublishedAt.IsZero())
 }
 
-// TestDiscoverSkipsUnpublished covers the belt-and-braces guard: the request URL
-// already filters on is_published, but a scheduled release must still be dropped
-// if the endpoint ever stops honoring the query param.
+// TestDiscoverSkipsUnpublished covers the belt-and-braces guard: the request
+// URL already filters on is_published, but a scheduled release must still be
+// dropped if the endpoint ever stops honoring the query param.
 func TestDiscoverSkipsUnpublished(t *testing.T) {
 	t.Parallel()
 
@@ -186,8 +187,9 @@ func TestSelectionPrereleaseOptIn(t *testing.T) {
 	require.Equal(t, "3.15.0-b3", chosen.Version)
 }
 
-// TestSelectionCooldown covers date-driven cooldown: with a cooldown in force the
-// too-fresh newest release is held back and the newest older one is selected.
+// TestSelectionCooldown covers date-driven cooldown: with a cooldown in force
+// the too-fresh newest release is held back and the newest older one is
+// selected.
 func TestSelectionCooldown(t *testing.T) {
 	t.Parallel()
 
@@ -198,8 +200,9 @@ func TestSelectionCooldown(t *testing.T) {
 	current, err := version.Parse("3.13.0")
 	require.NoError(t, err)
 
-	// 3.14.6 published 2026-06-10; a now 5 days later with a 30-day cooldown makes
-	// it too fresh, so 3.13.14 (an older line) is the newest eligible upgrade.
+	// 3.14.6 published 2026-06-10; a now 5 days later with a 30-day cooldown
+	// makes it too fresh, so 3.13.14 (an older line) is the newest eligible
+	// upgrade.
 	now := time.Date(2026, 6, 15, 0, 0, 0, 0, time.UTC)
 	chosen, ok := version.Select(current, got, attrs,
 		version.WithCooldown(30*24*time.Hour), version.WithNow(now))

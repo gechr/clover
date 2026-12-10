@@ -10,12 +10,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// fixtureProvider serves testdata/index.json for every request. The fixture is a
-// real, verbatim slice of ziglang.org/download/index.json - the master nightly
-// pointer, 0.16.0 (a new arch-os filename with version and notes fields), and
-// 0.12.0 (an old os-arch filename with no version field) - each trimmed to a few
-// platforms but kept byte-verbatim, so the tests exercise the actual data shapes
-// the provider must handle.
+// fixtureProvider serves testdata/index.json for every request. The fixture is
+// a real, verbatim slice of ziglang.org/download/index.json - the master
+// nightly pointer, 0.16.0 (a new arch-os filename with version and notes
+// fields), and 0.12.0 (an old os-arch filename with no version field) - each
+// trimmed to a few platforms but kept byte-verbatim, so the tests exercise the
+// actual data shapes the provider must handle.
 func fixtureProvider(t *testing.T) *zig.Provider {
 	t.Helper()
 	body, err := os.ReadFile(filepath.Join("testdata", "index.json"))
@@ -41,8 +41,8 @@ func TestFixtureDiscover(t *testing.T) {
 		require.False(t, c.PublishedAt.IsZero(), c.Version)
 	}
 
-	// 0.16.0 exposes its x86_64-linux archive checksum as a free digest, sourced
-	// without a download.
+	// 0.16.0 exposes its x86_64-linux archive checksum as a free digest,
+	// sourced without a download.
 	require.Equal(t, model.Asset{
 		Name:   "x86_64-linux",
 		Digest: "sha256:70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00",

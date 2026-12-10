@@ -7,8 +7,8 @@ import (
 	"sync/atomic"
 )
 
-// ErrOffline is the failure for a request offline mode cannot serve: nothing
-// in the cache matches it. Callers see it wrapped with the request URL.
+// ErrOffline is the failure for a request offline mode cannot serve: nothing in
+// the cache matches it. Callers see it wrapped with the request URL.
 var ErrOffline = errors.New("offline and not cached")
 
 // offline is the process-wide offline switch. Like the shared disk store it is
@@ -16,8 +16,8 @@ var ErrOffline = errors.New("offline and not cached")
 var offline atomic.Bool
 
 // SetOffline switches every client built by [New] into (or out of) offline
-// mode: requests are answered from the cache alone, stale entries included,
-// and a miss fails with [ErrOffline] instead of touching the network.
+// mode: requests are answered from the cache alone, stale entries included, and
+// a miss fails with [ErrOffline] instead of touching the network.
 func SetOffline(on bool) { offline.Store(on) }
 
 // Offline reports whether offline mode is on.

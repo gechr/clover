@@ -9,8 +9,8 @@ import (
 	xslices "github.com/gechr/x/slices"
 )
 
-// SelectProviders asks which upstream providers the project will use, with every
-// provider selected by default. The returned slice is the chosen subset.
+// SelectProviders asks which upstream providers the project will use, with
+// every provider selected by default. The returned slice is the chosen subset.
 func SelectProviders(names []string) ([]string, error) {
 	selected := make([]string, len(names))
 	copy(selected, names)
@@ -36,8 +36,8 @@ func SelectProviders(names []string) ([]string, error) {
 
 // ConfigureInput seeds the second wizard step.
 type ConfigureInput struct {
-	// AuthSummary is the provider credential summary shown as a note; empty hides
-	// it.
+	// AuthSummary is the provider credential summary shown as a note; empty
+	// hides it.
 	AuthSummary string
 	// Path is where the config will be written, shown in the confirmation.
 	Path string
@@ -63,9 +63,9 @@ type Settings struct {
 	Write bool
 }
 
-// Configure shows the provider authentication summary (when non-empty), asks for
-// an optional (live-validated) required-version constraint, lets the user pick
-// which paths to exclude, and confirms writing the config to in.Path.
+// Configure shows the provider authentication summary (when non-empty), asks
+// for an optional (live-validated) required-version constraint, lets the user
+// pick which paths to exclude, and confirms writing the config to in.Path.
 func Configure(in ConfigureInput) (Settings, error) {
 	settings := Settings{RequiredVersion: in.DefaultVersion, Write: true}
 

@@ -33,8 +33,8 @@ func TestResource(t *testing.T) {
 
 	p := golang.New()
 
-	// go.dev takes no provider-specific keys, so every directive resolves to the
-	// same descriptor with the same label.
+	// go.dev takes no provider-specific keys, so every directive resolves to
+	// the same descriptor with the same label.
 	res, err := p.Resource(directiveOf())
 	require.NoError(t, err)
 	require.Equal(t, "go.dev", p.Describe(res))
@@ -63,7 +63,8 @@ func TestURL(t *testing.T) {
 		p.URL(res, model.Candidate{Version: "1.26.5", Ref: "go1.26.5"}),
 	)
 	// The synthesized current-version candidate arrives bare: the pipeline
-	// reconstructs only a v-style prefix, so URL re-applies the go prefix itself.
+	// reconstructs only a v-style prefix, so URL re-applies the go prefix
+	// itself.
 	require.Equal(t,
 		"https://go.dev/dl/#go1.26.4",
 		p.URL(res, model.Candidate{Version: "1.26.4", Ref: "1.26.4"}),
@@ -73,8 +74,9 @@ func TestURL(t *testing.T) {
 }
 
 // TestNotRecencyOrderer locks the leaner design: the index returns the whole
-// history in one response, so nothing is ever truncated and the provider does not
-// claim the recency-ordered capability that only routes a truncation signal.
+// history in one response, so nothing is ever truncated and the provider does
+// not claim the recency-ordered capability that only routes a truncation
+// signal.
 func TestNotRecencyOrderer(t *testing.T) {
 	t.Parallel()
 

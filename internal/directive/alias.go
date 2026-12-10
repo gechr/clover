@@ -23,8 +23,8 @@ var valueAliases = map[string]map[string]string{
 // CanonicalizeAliases rewrites any aliased key, and any key-scoped aliased
 // value, in d to its canonical form, preserving pair order and leaving every
 // other pair verbatim. It is the single alias-rewrite point: run and lint apply
-// it so an alias is accepted, and format applies it so an alias is normalized in
-// place. A pair's key is canonicalized first, so a value alias is looked up
+// it so an alias is accepted, and format applies it so an alias is normalized
+// in place. A pair's key is canonicalized first, so a value alias is looked up
 // under the already-canonical key.
 func CanonicalizeAliases(d Directive) Directive {
 	pairs := make([]KV, len(d.Pairs))

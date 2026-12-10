@@ -122,10 +122,11 @@ func (p *Provider) Resource(d directive.Directive) (provider.Resource, error) {
 		return nil, p.sourceError(source)
 	}
 	// A fully-qualified provider address (registry.terraform.io/hashicorp/aws)
-	// has three segments too, and Terraform tells the two apart by the block the
-	// source sits in - context a provider never sees. A registry namespace is
-	// alphanumeric and hyphens, so a dot or port colon in the first segment is a
-	// host and nothing else, which resolves the ambiguity without guessing.
+	// has three segments too, and Terraform tells the two apart by the block
+	// the source sits in - context a provider never sees. A registry namespace
+	// is alphanumeric and hyphens, so a dot or port colon in the first segment
+	// is a host and nothing else, which resolves the ambiguity without
+	// guessing.
 	if isModule && strings.ContainsAny(namespace, ".:") {
 		return nil, fmt.Errorf(
 			"%s: %q names the registry host %q, which belongs in %q",
@@ -158,9 +159,9 @@ func (p *Provider) Describe(r provider.Resource) string {
 	return res.host + "/" + res.address()
 }
 
-// resource is a validated registry descriptor: the registry host and the
-// source address it serves versions for. A non-empty target makes it a module
-// address, naming the system the module provisions for.
+// resource is a validated registry descriptor: the registry host and the source
+// address it serves versions for. A non-empty target makes it a module address,
+// naming the system the module provisions for.
 type resource struct {
 	host      string
 	namespace string

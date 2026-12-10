@@ -153,8 +153,8 @@ func TestRunRun(t *testing.T) {
 	})
 }
 
-// TestEnableHTTPCache confirms the disk cache is opened only when enabled, using
-// an isolated XDG cache dir so the run never touches the real cache.
+// TestEnableHTTPCache confirms the disk cache is opened only when enabled,
+// using an isolated XDG cache dir so the run never touches the real cache.
 func TestEnableHTTPCache(t *testing.T) {
 	t.Run("disabled by env creates no dir", func(t *testing.T) {
 		cache := t.TempDir()
@@ -208,8 +208,8 @@ func TestReportDeep(t *testing.T) {
 	}
 }
 
-// TestReportAuth registers an anonymous and an authenticated provider and drives
-// the hint pass over a summary that used both.
+// TestReportAuth registers an anonymous and an authenticated provider and
+// drives the hint pass over a summary that used both.
 func TestReportAuth(t *testing.T) {
 	provider.Register(authedProvider{name: "authreportok"})
 	provider.Register(authedProvider{name: "authreportanon", err: errTest})

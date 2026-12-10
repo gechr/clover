@@ -17,8 +17,8 @@ type Outcome struct {
 	WriteErr error
 }
 
-// Summary is everything a mode produced over its roots, in file order, ready for
-// the reporter to render.
+// Summary is everything a mode produced over its roots, in file order, ready
+// for the reporter to render.
 type Summary struct {
 	Outcomes []Outcome
 	Elapsed  time.Duration // wall-clock time the run took, for the summary line

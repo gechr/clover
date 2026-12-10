@@ -63,10 +63,10 @@ func TestDockerPinRender(t *testing.T) {
 	}
 }
 
-// Rendered must report exactly the tag Render writes, so the pipeline resolves a
-// digest for that tag rather than the raw candidate. It restyles the candidate
-// onto the located shape: a variant is stripped to match a plain line, and the
-// core follows the line's precision.
+// Rendered must report exactly the tag Render writes, so the pipeline resolves
+// a digest for that tag rather than the raw candidate. It restyles the
+// candidate onto the located shape: a variant is stripped to match a plain
+// line, and the core follows the line's precision.
 func TestDockerPinRendered(t *testing.T) {
 	t.Parallel()
 

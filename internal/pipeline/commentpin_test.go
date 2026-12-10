@@ -12,15 +12,15 @@ import (
 )
 
 // --infer skips a wholly commented line, since a version inside one is a
-// commented-out field or prose rather than a live pin. A SwiftPM manifest is the
-// exception: its tools-version declaration is a comment, so the file defers to
-// the route table - which claims that one line and nothing else, leaving the
+// commented-out field or prose rather than a live pin. A SwiftPM manifest is
+// the exception: its tools-version declaration is a comment, so the file defers
+// to the route table - which claims that one line and nothing else, leaving the
 // prose comment beside it and the dependency pin below it alone.
 //
 // The Xcode project is the shape the guard next door protects: SWIFT_VERSION
-// there is the Swift language mode, which accepts 5.0 or 6.0 and nothing between
-// them, so the name matching the <TOOL>_VERSION convention must not be enough to
-// claim it.
+// there is the Swift language mode, which accepts 5.0 or 6.0 and nothing
+// between them, so the name matching the <TOOL>_VERSION convention must not be
+// enough to claim it.
 func TestInferReadsPackageSwiftToolsVersion(t *testing.T) {
 	provider.Register(fakeProvider{
 		name:       "swift",

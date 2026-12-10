@@ -18,7 +18,8 @@ func TestAnnotations(t *testing.T) {
 func TestLocationOmitted(t *testing.T) {
 	t.Parallel()
 
-	// No file drops the whole location; a non-positive line drops just the line.
+	// No file drops the whole location; a non-positive line drops just the
+	// line.
 	require.Equal(t, "::error::boom", github.Error("", 0, "boom"))
 	require.Equal(t, "::error file=main.go::boom", github.Error("main.go", 0, "boom"))
 }

@@ -18,11 +18,12 @@ const (
 	// URL root.
 	host = "go.dev"
 	// indexURL is the public download index: every Go release, newest-first, in
-	// one JSON response. include=all keeps release candidates and betas, which the
-	// prerelease gate filters unless they are opted in.
+	// one JSON response. include=all keeps release candidates and betas, which
+	// the prerelease gate filters unless they are opted in.
 	indexURL = "https://go.dev/dl/?mode=json&include=all"
-	// downloadBase is the directory every release file is served from; the index
-	// gives filenames, not full URLs, so the download URL is derived from it.
+	// downloadBase is the directory every release file is served from; the
+	// index gives filenames, not full URLs, so the download URL is derived from
+	// it.
 	downloadBase = "https://go.dev/dl/"
 	// versionPrefix is the "go" prefix every go.dev version carries (e.g.
 	// "go1.26.5"). It is stripped so the resolved value is clean semver.
@@ -43,10 +44,10 @@ type release struct {
 	Files   []file `json:"files"`
 }
 
-// Discover lists candidate Go versions, reading the download index in one fetch.
-// The index holds the whole release history newest-first in a single response,
-// so there is no pagination and nothing is ever left unread - --deep has no work
-// to do here.
+// Discover lists candidate Go versions, reading the download index in one
+// fetch. The index holds the whole release history newest-first in a single
+// response, so there is no pagination and nothing is ever left unread - --deep
+// has no work to do here.
 func (p *Provider) Discover(ctx context.Context, r provider.Resource) ([]model.Candidate, error) {
 	if _, ok := r.(resource); !ok {
 		return nil, fmt.Errorf("go: invalid resource %T", r)
@@ -64,8 +65,9 @@ func (p *Provider) Discover(ctx context.Context, r provider.Resource) ([]model.C
 		}
 		c := candidate(rel)
 		// The index's stable flag is authoritative. An unstable release whose
-		// version parses as stable semver would slip past the prerelease gate and
-		// could be selected as newest, so it is dropped rather than trusted.
+		// version parses as stable semver would slip past the prerelease gate
+		// and could be selected as newest, so it is dropped rather than
+		// trusted.
 		if !rel.Stable && c.Semver != nil && c.Semver.Prerelease() == "" {
 			continue
 		}

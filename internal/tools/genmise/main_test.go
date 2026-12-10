@@ -338,7 +338,8 @@ func TestRead(t *testing.T) {
 	)
 }
 
-// TestReadOutputRenders confirms read output feeds render without a format error.
+// TestReadOutputRenders confirms read output feeds render without a format
+// error.
 func TestReadOutputRenders(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()

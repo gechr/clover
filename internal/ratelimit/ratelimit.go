@@ -18,8 +18,8 @@ const (
 
 // Headers names the rate-limit headers for a provider. The parsing logic is the
 // same everywhere; only the names - and whether the reset is an absolute epoch
-// or a delta - differ, so a provider configures those and nothing more. An empty
-// RetryAfter disables Retry-After handling.
+// or a delta - differ, so a provider configures those and nothing more. An
+// empty RetryAfter disables Retry-After handling.
 type Headers struct {
 	Remaining  string
 	Reset      string
@@ -67,9 +67,10 @@ func New(base http.RoundTripper, headers Headers, opts ...Option) *Transport {
 	return t
 }
 
-// RoundTrip implements http.RoundTripper. It refuses a request up front when the
-// quota is known to be spent, otherwise forwards it, records the limit state the
-// response reports, and converts a rate-limited response into an [Error].
+// RoundTrip implements http.RoundTripper. It refuses a request up front when
+// the quota is known to be spent, otherwise forwards it, records the limit
+// state the response reports, and converts a rate-limited response into an
+// [Error].
 func (t *Transport) RoundTrip(req *http.Request) (*http.Response, error) {
 	if reset, blocked := t.blocked(); blocked {
 		return nil, &Error{Reset: reset}

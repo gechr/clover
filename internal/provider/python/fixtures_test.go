@@ -25,8 +25,9 @@ func fixtureProvider(t *testing.T) *python.Provider {
 // TestFixtureDiscover covers discovery against the real API shape: each
 // interpreter release surfaces in the API's order with its "Python " prefix
 // stripped to canonical semver, the prerelease flag, and the publication date
-// cooldown consumes. The "Python install manager" row, whose name has no version
-// after the prefix, is dropped rather than surfaced as an unparseable candidate.
+// cooldown consumes. The "Python install manager" row, whose name has no
+// version after the prefix, is dropped rather than surfaced as an unparseable
+// candidate.
 func TestFixtureDiscover(t *testing.T) {
 	t.Parallel()
 

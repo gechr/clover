@@ -11,17 +11,17 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// degradeReason is the skip a follower carries when the id its pairing needed is
-// held by holder (a file:line).
+// degradeReason is the skip a follower carries when the id its pairing needed
+// is held by holder (a file:line).
 func degradeReason(holder string) string {
 	return `id "go" is claimed by ` + holder +
 		` - write id=/from= by hand to follow this file's pin`
 }
 
 // A duplicated id the user wrote is a hard error on every written publisher:
-// which one a follower binds to is unknowable, and resolving either would guess.
-// This is the property the degrade branch is one mis-ordered condition away from
-// swallowing, so it is pinned on its own.
+// which one a follower binds to is unknowable, and resolving either would
+// guess. This is the property the degrade branch is one mis-ordered condition
+// away from swallowing, so it is pinned on its own.
 func TestValidateWrittenDuplicateIDIsAHardError(t *testing.T) {
 	provider.Register(fakeProvider{name: "dupwritten"})
 

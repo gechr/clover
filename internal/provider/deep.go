@@ -33,8 +33,8 @@ type truncationSinkKey struct{}
 
 // WithTruncationSink returns a context carrying a callback a provider invokes
 // (via NoteTruncated) when a shallow lookup stopped with more results still
-// available - so the edge can suggest --deep without the provider depending on a
-// logger. The sink may be called from multiple goroutines, so it must be safe
+// available - so the edge can suggest --deep without the provider depending on
+// a logger. The sink may be called from multiple goroutines, so it must be safe
 // for concurrent use. A nil sink disables the notification.
 func WithTruncationSink(ctx context.Context, sink func(Truncation)) context.Context {
 	return context.WithValue(ctx, truncationSinkKey{}, sink)

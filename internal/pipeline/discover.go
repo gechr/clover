@@ -31,11 +31,12 @@ type discovery struct {
 }
 
 // discover memoizes prov.Discover by effective lookup key for the run, so
-// duplicate markers cost one upstream fetch (and one response parse) instead
-// of one each. Errors are memoized too - a failed lookup fails every duplicate
-// without retrying. The shared candidates are immutable per the [provider.Provider]
-// contract; selection copies survivors rather than reordering its input. A
-// resource that cannot serve as a map key resolves directly.
+// duplicate markers cost one upstream fetch (and one response parse) instead of
+// one each. Errors are memoized too - a failed lookup fails every duplicate
+// without retrying. The shared candidates are immutable per the
+// [provider.Provider] contract; selection copies survivors rather than
+// reordering its input. A resource that cannot serve as a map key resolves
+// directly.
 func (p *plan) discover(
 	ctx context.Context,
 	prov provider.Provider,

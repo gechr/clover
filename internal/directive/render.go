@@ -35,13 +35,13 @@ func canonicalTags(value string) string {
 
 // Render serializes a directive to its canonical text: the keyword, then each
 // pair as key=value separated by single spaces. A value is quoted only when it
-// must be - when it contains whitespace, or when its first character (a quote or
-// a slash) would otherwise re-trigger quoted or /regex/ parsing - and a value
-// that is already a complete /regex/ is left bare because it self-delimits. A
-// directive whose provider is auto renders in the canonical @clover shorthand:
-// the provider=auto pair folds into the sigil, and the colon appears only when
-// other pairs follow. This makes Render the exact inverse of Parse, so format
-// is idempotent.
+// must be - when it contains whitespace, or when its first character (a quote
+// or a slash) would otherwise re-trigger quoted or /regex/ parsing - and a
+// value that is already a complete /regex/ is left bare because it
+// self-delimits. A directive whose provider is auto renders in the canonical
+// @clover shorthand: the provider=auto pair folds into the sigil, and the colon
+// appears only when other pairs follow. This makes Render the exact inverse of
+// Parse, so format is idempotent.
 func Render(d Directive) string {
 	auto := isAuto(d)
 

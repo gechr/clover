@@ -13,8 +13,8 @@ func WithTransport(rt nethttp.RoundTripper) Option {
 }
 
 // WithVersion sets the clover version woven into the default User-Agent. The
-// composition root passes the running binary's version; an empty value keeps the
-// bare product name.
+// composition root passes the running binary's version; an empty value keeps
+// the bare product name.
 func WithVersion(version string) Option {
 	return func(p *Provider) { p.userAgent = userAgentFor(version) }
 }

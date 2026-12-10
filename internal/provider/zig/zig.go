@@ -11,10 +11,11 @@ import (
 )
 
 // Provider resolves Zig toolchain versions from ziglang.org's public,
-// unauthenticated download index. The index is a single JSON object listing every
-// release, so the provider fetches it once and lets the framework own selection;
-// it lists candidates and tags each with the archive checksums and publication
-// date the index returns for free, which followers and cooldown consume.
+// unauthenticated download index. The index is a single JSON object listing
+// every release, so the provider fetches it once and lets the framework own
+// selection; it lists candidates and tags each with the archive checksums and
+// publication date the index returns for free, which followers and cooldown
+// consume.
 type Provider struct {
 	transport http.RoundTripper // overridable for tests; nil uses the cached default
 
@@ -50,12 +51,13 @@ func (p *Provider) Color(dark bool) color.Color {
 // so a dotted candidate may replace one.
 func (p *Provider) BareMajor() {}
 
-// Dated marks the listing as date-bearing: a tagged release carries a publication
-// date. An entry without one falls to the post-discovery date check.
+// Dated marks the listing as date-bearing: a tagged release carries a
+// publication date. An entry without one falls to the post-discovery date
+// check.
 func (p *Provider) Dated() {}
 
-// Keys reports the directive keys the provider accepts. ziglang.org needs none of
-// its own: the whole index arrives in one fetch, and per-platform checksum
+// Keys reports the directive keys the provider accepts. ziglang.org needs none
+// of its own: the whole index arrives in one fetch, and per-platform checksum
 // selection is a follower's job via its pattern, not a provider option.
 func (p *Provider) Keys() []provider.Key { return nil }
 

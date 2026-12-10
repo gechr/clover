@@ -55,17 +55,17 @@ type File struct {
 	Found []Located
 	// Ignored holds the line indices a clover:ignore control suppresses (the
 	// next-line target, or the lines inside an ignore-start/ignore-end block).
-	// It lets annotate honor the same opt-out the directive scan does; it is nil
-	// when the file has no such control.
+	// It lets annotate honor the same opt-out the directive scan does; it is
+	// nil when the file has no such control.
 	Ignored set.Set[int]
 	Errors  []LineError
 }
 
 // scanFile reads path and extracts its directives. ok is false when the file is
 // missing, too large, or binary; when requireDirective is set it is also false
-// for a file carrying no directive at all. With requireDirective off the file is
-// returned even when it has no directive (Found is empty), which is what annotate
-// needs to inspect every line of an as-yet-unannotated file.
+// for a file carrying no directive at all. With requireDirective off the file
+// is returned even when it has no directive (Found is empty), which is what
+// annotate needs to inspect every line of an as-yet-unannotated file.
 func scanFile(path string, size, maxSize int64, requireDirective bool) (File, bool) {
 	if size < 0 {
 		info, err := os.Stat(path)
@@ -128,8 +128,9 @@ func scanFile(path string, size, maxSize int64, requireDirective bool) (File, bo
 	}
 	for i, line := range lines {
 		// A line inside an ignore block, or the target of a clover:ignore, is
-		// suppressed even when it carries no keyword - recorded here, before the
-		// keyword prefilter, so annotate skips it just as the directive scan does.
+		// suppressed even when it carries no keyword - recorded here, before
+		// the keyword prefilter, so annotate skips it just as the directive
+		// scan does.
 		if inBlock || i == ignoreLine {
 			markIgnored(i)
 		}
@@ -184,8 +185,8 @@ func scanFile(path string, size, maxSize int64, requireDirective bool) (File, bo
 // maybeTextWithDirective rejects obvious misses before allocating a whole-file
 // buffer: binary files with a NUL byte, and files with no clover keyword. It
 // returns as soon as the keyword is seen - the whole-file read that follows
-// re-checks for a NUL, so the unread remainder cannot smuggle a binary past
-// the gate.
+// re-checks for a NUL, so the unread remainder cannot smuggle a binary past the
+// gate.
 func maybeTextWithDirective(path string) (bool, string) {
 	file, err := os.Open(path)
 	if err != nil {

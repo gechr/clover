@@ -30,8 +30,8 @@ func fixtureDiscover(t *testing.T, name, pkg string) []model.Candidate {
 }
 
 // TestFixtureUvBuild covers the happy path: every installable version surfaces
-// in natural order, the dashless rc normalized to canonical semver with its
-// raw form on Ref, each dated by its earliest upload and carrying its files as
+// in natural order, the dashless rc normalized to canonical semver with its raw
+// form on Ref, each dated by its earliest upload and carrying its files as
 // digested assets.
 func TestFixtureUvBuild(t *testing.T) {
 	t.Parallel()

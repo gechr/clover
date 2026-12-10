@@ -19,7 +19,8 @@ func TestNopTrack(t *testing.T) {
 	tr.Stop()
 }
 
-// TestNopDiscovered confirms the inert Discovered reports nothing without panic.
+// TestNopDiscovered confirms the inert Discovered reports nothing without
+// panic.
 func TestNopDiscovered(t *testing.T) {
 	t.Parallel()
 	progress.Nop{}.Discovered(1, 2, 3)

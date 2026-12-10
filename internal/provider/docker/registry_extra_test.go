@@ -49,7 +49,8 @@ func TestDigestHubResolvesAuthViaIndexHost(t *testing.T) {
 		}
 		return nil, fmt.Errorf("no route for %s", req.URL)
 	})
-	// Credentials are keyed under Docker's auth host, where docker login stores them.
+	// Credentials are keyed under Docker's auth host, where docker login stores
+	// them.
 	keychain := hostKeychain{
 		host: "index.docker.io",
 		cfg:  authn.AuthConfig{Username: "u", Password: "p"},

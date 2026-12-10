@@ -7,9 +7,9 @@ import (
 	"github.com/gechr/clover/internal/forge"
 )
 
-// oauthClientID is the public Application (client) ID of the clover OAuth app on
-// github.com. The client ID is public - device flow needs no client secret - so
-// it is safe to embed. It is github.com-specific: a GitHub Enterprise Server
+// oauthClientID is the public Application (client) ID of the clover OAuth app
+// on github.com. The client ID is public - device flow needs no client secret -
+// so it is safe to embed. It is github.com-specific: a GitHub Enterprise Server
 // instance has its own per-instance app, supplied via --client-id.
 const oauthClientID = "Ov23liZM0FWwyeh6cWhp"
 

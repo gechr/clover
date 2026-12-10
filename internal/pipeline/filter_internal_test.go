@@ -31,8 +31,8 @@ func (s filterStub) Discover(context.Context, provider.Resource) ([]model.Candid
 	return nil, nil
 }
 
-// A follower is judged by the producer it follows, and the manual provider always
-// survives; the empty filter is a pass-through.
+// A follower is judged by the producer it follows, and the manual provider
+// always survives; the empty filter is a pass-through.
 func TestFilterProviders(t *testing.T) {
 	provider.Register(filterStub{name: constant.ProviderGithub})
 	provider.Register(filterStub{name: constant.ProviderDocker})

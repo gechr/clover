@@ -29,15 +29,15 @@ import (
 // other tools.
 const tokenEnv = "CLOVER_GITHUB_TOKEN" //nolint:gosec // env var name, not a credential
 
-// hostEnv binds the host-independent PAT to a single host. Because a PAT is sent
-// to whichever host a marker names, a marker-controlled host= could otherwise
-// redirect the token to an attacker; the PAT is attached only when the marker's
-// host matches this (default github.com).
+// hostEnv binds the host-independent PAT to a single host. Because a PAT is
+// sent to whichever host a marker names, a marker-controlled host= could
+// otherwise redirect the token to an attacker; the PAT is attached only when
+// the marker's host matches this (default github.com).
 const hostEnv = "CLOVER_GITHUB_HOST"
 
-// defaultHost is the host the provider targets when host is omitted: GitHub.com,
-// whose API lives at api.github.com. A GitHub Enterprise Server host instead
-// serves its API under https://<host>/api/v3 and /api/graphql.
+// defaultHost is the host the provider targets when host is omitted:
+// GitHub.com, whose API lives at api.github.com. A GitHub Enterprise Server
+// host instead serves its API under https://<host>/api/v3 and /api/graphql.
 const defaultHost = "github.com"
 
 // errAnonymous reports that no GitHub credentials were found, so requests fall
@@ -52,7 +52,8 @@ const (
 	keyHost       = constant.DirectiveHost
 )
 
-// rateHeaders describes GitHub's rate-limit headers for the ratelimit transport.
+// rateHeaders describes GitHub's rate-limit headers for the ratelimit
+// transport.
 var rateHeaders = ratelimit.Headers{
 	Remaining:  "X-RateLimit-Remaining",
 	Reset:      "X-RateLimit-Reset",
@@ -92,10 +93,10 @@ type tokenStore interface {
 }
 
 // New returns the GitHub provider, wiring the token store the credential chain
-// reads from. A store that cannot be located (no config dir) is left nil, so the
-// chain simply skips that rung. The default keychain store is wired only on the
-// real transport: a test transport keeps auth explicit (via WithStore), so the
-// machine's stored token never leaks into a test's auth path.
+// reads from. A store that cannot be located (no config dir) is left nil, so
+// the chain simply skips that rung. The default keychain store is wired only on
+// the real transport: a test transport keeps auth explicit (via WithStore), so
+// the machine's stored token never leaks into a test's auth path.
 func New(opts ...Option) *Provider {
 	p := &Provider{}
 	for _, o := range opts {
@@ -163,9 +164,9 @@ func (p *Provider) Resource(d directive.Directive) (provider.Resource, error) {
 	return resource{host: host, owner: owner, name: name, source: source}, nil
 }
 
-// ownerName resolves the tracked repository from the repository key or the
-// tool key, which names a mise registry tool released on GitHub. Exactly one
-// of the two must be set.
+// ownerName resolves the tracked repository from the repository key or the tool
+// key, which names a mise registry tool released on GitHub. Exactly one of the
+// two must be set.
 func ownerName(d directive.Directive) (string, string, error) {
 	tool, hasTool := d.Get(keyTool)
 	switch {
@@ -241,11 +242,11 @@ func (p *Provider) AuthHint() string {
 
 // credential resolves the access token for a host, first non-empty wins: the
 // host-bound CLOVER_GITHUB_TOKEN env var (sent only to the host it is bound to,
-// so a marker-controlled host= cannot redirect it), then the clover-minted token
-// stored under the host, then a gh-compatible token (go-gh resolves these per
-// host, reading the enterprise env vars and gh config for a GHES host). An empty
-// result means anonymous access; cmp.Or skips empty values, so a stale empty
-// stored token never shadows the gh token.
+// so a marker-controlled host= cannot redirect it), then the clover-minted
+// token stored under the host, then a gh-compatible token (go-gh resolves these
+// per host, reading the enterprise env vars and gh config for a GHES host). An
+// empty result means anonymous access; cmp.Or skips empty values, so a stale
+// empty stored token never shadows the gh token.
 func (p *Provider) credential(host string) string {
 	var stored string
 	if p.store != nil {
@@ -253,8 +254,8 @@ func (p *Provider) credential(host string) string {
 	}
 	bound := host == p.patHost()
 	// A test transport pins the environment: only the injected PAT (host-bound)
-	// and the explicit store are read, never ambient gh config or env vars, so a
-	// test stays hermetic and its auth path is deterministic.
+	// and the explicit store are read, never ambient gh config or env vars, so
+	// a test stays hermetic and its auth path is deterministic.
 	if p.transport != nil {
 		if bound && p.tokenOpt != "" {
 			return p.tokenOpt
@@ -286,9 +287,9 @@ type resource struct {
 }
 
 // initClients lazily builds the shared transport and the host-agnostic REST
-// client once per run. The transport is cached and rate-limited; the REST client
-// holds no host or token, attaching both per request, so one client serves every
-// marker whatever host it names.
+// client once per run. The transport is cached and rate-limited; the REST
+// client holds no host or token, attaching both per request, so one client
+// serves every marker whatever host it names.
 func (p *Provider) initClients() {
 	p.once.Do(func() {
 		transport := p.transport
@@ -312,11 +313,11 @@ func (p *Provider) client() forge.RESTClient {
 	return p.rest
 }
 
-// gqlClient returns the GraphQL client for a host, building it once per host over
-// the shared transport. go-gh maps the host to its endpoint - api.github.com for
-// github.com, https://<host>/api/graphql for a GHES host - so the same query
-// shape serves every instance. Used for ordered tag listing on the authenticated
-// path.
+// gqlClient returns the GraphQL client for a host, building it once per host
+// over the shared transport. go-gh maps the host to its endpoint -
+// api.github.com for github.com, https://<host>/api/graphql for a GHES host -
+// so the same query shape serves every instance. Used for ordered tag listing
+// on the authenticated path.
 func (p *Provider) gqlClient(host string) (*api.GraphQLClient, error) {
 	p.initClients()
 	if e, ok := p.gqlCache.Load(host); ok {

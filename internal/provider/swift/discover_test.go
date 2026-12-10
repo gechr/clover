@@ -53,7 +53,8 @@ func versions(candidates []model.Candidate) []string {
 	})
 }
 
-// candidateFor returns the discovered candidate for a version, failing if absent.
+// candidateFor returns the discovered candidate for a version, failing if
+// absent.
 func candidateFor(t *testing.T, candidates []model.Candidate, want string) model.Candidate {
 	t.Helper()
 	for _, c := range candidates {
@@ -112,8 +113,9 @@ func TestDiscoverTwoComponentName(t *testing.T) {
 	require.Equal(t, "5.10.0", c.Semver.String())
 }
 
-// TestDiscoverPublishedAt covers cooldown's input: the date-only value decodes to
-// the last second of that UTC day so a release is not treated as old too early.
+// TestDiscoverPublishedAt covers cooldown's input: the date-only value decodes
+// to the last second of that UTC day so a release is not treated as old too
+// early.
 func TestDiscoverPublishedAt(t *testing.T) {
 	t.Parallel()
 
@@ -152,8 +154,8 @@ func TestDiscoverMissingTag(t *testing.T) {
 }
 
 // TestDiscoverAssets covers asset construction: only the SDK platform entries
-// carry a checksum, each becoming an asset named by its stable platform key with
-// the inline sha256 digest; the toolchain entries yield none.
+// carry a checksum, each becoming an asset named by its stable platform key
+// with the inline sha256 digest; the toolchain entries yield none.
 func TestDiscoverAssets(t *testing.T) {
 	t.Parallel()
 
@@ -187,8 +189,9 @@ func TestFreeDigestResolves(t *testing.T) {
 	require.Equal(t, "87c3eaf908e67c0e13a84367119e12273cec1d2cd3d81f7d74bb36722d6b607b", sum)
 }
 
-// TestSelectionCooldown covers date-driven cooldown: with a cooldown in force the
-// too-fresh newest release is held back and the newest older one is selected.
+// TestSelectionCooldown covers date-driven cooldown: with a cooldown in force
+// the too-fresh newest release is held back and the newest older one is
+// selected.
 func TestSelectionCooldown(t *testing.T) {
 	t.Parallel()
 
@@ -199,8 +202,8 @@ func TestSelectionCooldown(t *testing.T) {
 	current, err := version.Parse("6.3.1")
 	require.NoError(t, err)
 
-	// 6.3.3 published 2026-06-29; a now 2 days later with a 30-day cooldown makes
-	// it too fresh, so 6.3.2 is the newest eligible upgrade.
+	// 6.3.3 published 2026-06-29; a now 2 days later with a 30-day cooldown
+	// makes it too fresh, so 6.3.2 is the newest eligible upgrade.
 	now := time.Date(2026, 7, 1, 0, 0, 0, 0, time.UTC)
 	chosen, ok := version.Select(current, got, attrs,
 		version.WithCooldown(30*24*time.Hour), version.WithNow(now))

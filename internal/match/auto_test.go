@@ -791,10 +791,10 @@ func TestInfer(t *testing.T) {
 
 // TestInferTerraformProviders covers the one context-aware inference: a
 // required_providers version line whose source address lives on a sibling line
-// of its HCL block.
-// TestLookupTool pins the tool-name resolution the github provider's tool key
-// and auto-detection share: curated names carry their tag prefix, generated
-// registry names carry the version_prefix their backend declares.
+// of its HCL block. TestLookupTool pins the tool-name resolution the github
+// provider's tool key and auto-detection share: curated names carry their tag
+// prefix, generated registry names carry the version_prefix their backend
+// declares.
 func TestLookupTool(t *testing.T) {
 	t.Parallel()
 
@@ -945,25 +945,27 @@ func TestInferTerraformProviders(t *testing.T) {
 			ok:     true,
 		},
 		{
-			// A git source carries its own ref, so the registry never served it.
+			// A git source carries its own ref, so the registry never served
+			// it.
 			name:   "a git-sourced module names no registry source",
 			target: 28,
 			want:   match.Inference{Provider: "terraform"},
 			ok:     true,
 		},
 		{
-			// A host-qualified address needs the host key, which inference does not
-			// supply, so the source is left for an explicit annotation.
+			// A host-qualified address needs the host key, which inference does
+			// not supply, so the source is left for an explicit annotation.
 			name:   "a host-qualified module is left explicit",
 			target: 33,
 			want:   match.Inference{Provider: "terraform"},
 			ok:     true,
 		},
 		{
-			// Terraform reads a forge shorthand as a git source. It is three plain
-			// segments like a registry address, so only the dotted first segment
-			// tells them apart - without that it would be annotated and then
-			// rejected by the provider with advice about a marker nobody wrote.
+			// Terraform reads a forge shorthand as a git source. It is three
+			// plain segments like a registry address, so only the dotted first
+			// segment tells them apart - without that it would be annotated and
+			// then rejected by the provider with advice about a marker nobody
+			// wrote.
 			name:   "a forge shorthand is a git source, not a registry address",
 			target: 38,
 			want:   match.Inference{Provider: "terraform"},
@@ -1154,8 +1156,8 @@ func TestPreCommitRevs(t *testing.T) {
 			ok:     false,
 		},
 		{
-			// The frozen form is the secure spelling, routed to the pin rewriter
-			// that moves the SHA and its comment together.
+			// The frozen form is the secure spelling, routed to the pin
+			// rewriter that moves the SHA and its comment together.
 			name:   "a frozen SHA pin resolves like any other rev",
 			target: 20,
 			want:   match.Inference{Provider: "github", Repository: "psf/black"},
@@ -1227,7 +1229,8 @@ func TestSetupInputs(t *testing.T) {
 			ok:   true,
 		},
 		{
-			// The sibling input names a file to read the version from, not a version.
+			// The sibling input names a file to read the version from, not a
+			// version.
 			name: "go-version-file is a different input",
 			line: "          go-version-file: go.mod",
 			ok:   false,
@@ -1238,8 +1241,9 @@ func TestSetupInputs(t *testing.T) {
 			ok:   false,
 		},
 		{
-			// A matrix lists the versions a project supports, so its oldest entry is
-			// deliberate; bumping a single-entry list would silently drop support.
+			// A matrix lists the versions a project supports, so its oldest
+			// entry is deliberate; bumping a single-entry list would silently
+			// drop support.
 			name: "a flow-list matrix is not a pin",
 			line: "        python-version: ['3.14']",
 			ok:   false,
@@ -1270,9 +1274,9 @@ func TestSetupInputs(t *testing.T) {
 
 // A build matrix lists the versions a project supports, so its oldest entry is
 // deliberate and bumping it would silently drop support. The route's line
-// pattern refuses the flow-list spelling, but an include-style matrix spells the
-// same fact as a plain scalar, indistinguishable from a step input on the line
-// alone - so the inference refuses it by context.
+// pattern refuses the flow-list spelling, but an include-style matrix spells
+// the same fact as a plain scalar, indistinguishable from a step input on the
+// line alone - so the inference refuses it by context.
 func TestSetupInputMatrix(t *testing.T) {
 	t.Parallel()
 
@@ -1336,9 +1340,9 @@ func TestSetupInputMatrix(t *testing.T) {
 }
 
 // A setup input may carry a wildcard patch (terraform_version: 1.11.x), whose
-// version-shaped token is the 1.11 prefix. Bumping it re-precisions the resolved
-// version onto that token and leaves the wildcard in place, so the constraint
-// keeps its meaning.
+// version-shaped token is the 1.11 prefix. Bumping it re-precisions the
+// resolved version onto that token and leaves the wildcard in place, so the
+// constraint keeps its meaning.
 func TestSetupInputWildcard(t *testing.T) {
 	t.Parallel()
 
@@ -1360,7 +1364,8 @@ func TestSetupInputWildcard(t *testing.T) {
 }
 
 // A frozen rev is rewritten as a unit: the commit SHA and the version comment
-// move together, so the pin never documents a version its SHA does not point at.
+// move together, so the pin never documents a version its SHA does not point
+// at.
 func TestPreCommitFrozenRewrite(t *testing.T) {
 	t.Parallel()
 

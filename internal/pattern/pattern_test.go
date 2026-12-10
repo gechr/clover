@@ -174,9 +174,9 @@ func TestCapture(t *testing.T) {
 func TestCaptureNonGreedy(t *testing.T) {
 	t.Parallel()
 
-	// A non-greedy * does not starve the trailing <hex>: it captures deadbeef in
-	// full, not a single trailing char. (<major.minor.patch> is used rather than
-	// the greedy <version>, whose own prerelease run would eat the hex.)
+	// A non-greedy * does not starve the trailing <hex>: it captures deadbeef
+	// in full, not a single trailing char. (<major.minor.patch> is used rather
+	// than the greedy <version>, whose own prerelease run would eat the hex.)
 	p, err := pattern.Compile("<major.minor.patch>*<hex>.tgz")
 	require.NoError(t, err)
 	m := p.Regexp().FindStringSubmatch("tool-1.2.3-deadbeef.tgz")
@@ -206,7 +206,8 @@ func TestUnknownToken(t *testing.T) {
 func TestTokenBoundaries(t *testing.T) {
 	t.Parallel()
 
-	// Only the tight inner <version> is a token; the extra brackets are literal.
+	// Only the tight inner <version> is a token; the extra brackets are
+	// literal.
 	p, err := pattern.Compile("<<<<<version>>>>>>")
 	require.NoError(t, err)
 	require.Equal(t, pattern.Tokens{"version"}, p.Tokens())

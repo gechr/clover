@@ -17,14 +17,15 @@ import (
 
 // perPage is the page size, GitLab's ceiling for the list endpoints. A shallow
 // lookup reads only the first page - enough for selection, since the listing is
-// newest-first - so a marker costs one request. A deep lookup pages to exhaustion.
+// newest-first - so a marker costs one request. A deep lookup pages to
+// exhaustion.
 const perPage = 100
 
 // tag is the subset of the /repository/tags response clover reads. CreatedAt is
-// the tag's own creation time (cooldown's basis), not the target commit's date - a
-// tag cut today on an old commit must read as new. GitLab returns null for a
-// lightweight tag, which decodes to the zero time, leaving cooldown inert rather
-// than falsely aged.
+// the tag's own creation time (cooldown's basis), not the target commit's
+// date - a tag cut today on an old commit must read as new. GitLab returns null
+// for a lightweight tag, which decodes to the zero time, leaving cooldown inert
+// rather than falsely aged.
 type tag struct {
 	Name      string            `json:"name"`
 	CreatedAt dates.ReleaseTime `json:"created_at"`
@@ -34,10 +35,10 @@ type tag struct {
 }
 
 // release is the subset of the /releases response clover reads. UpcomingRelease
-// marks a release dated in the future, which is not yet published and so is not a
-// candidate. assets.links are arbitrary URLs GitLab attaches to a release; unlike
-// a GitHub asset they carry no content digest, so a follower cannot source a
-// sha256 without a download.
+// marks a release dated in the future, which is not yet published and so is not
+// a candidate. assets.links are arbitrary URLs GitLab attaches to a release;
+// unlike a GitHub asset they carry no content digest, so a follower cannot
+// source a sha256 without a download.
 type release struct {
 	TagName         string            `json:"tag_name"`
 	ReleasedAt      dates.ReleaseTime `json:"released_at"`
@@ -71,15 +72,15 @@ func (p *Provider) Discover(ctx context.Context, r provider.Resource) ([]model.C
 }
 
 // discoverTags lists a project's tags as candidates, ordered highest-version
-// first by the order_by=version&sort=desc query, so the shallow first page holds
-// the latest version - not the most recently updated tag, which a backport to an
-// old release line would otherwise float to the top.
+// first by the order_by=version&sort=desc query, so the shallow first page
+// holds the latest version - not the most recently updated tag, which a
+// backport to an old release line would otherwise float to the top.
 func (p *Provider) discoverTags(ctx context.Context, res resource) ([]model.Candidate, error) {
-	// search= filters tags server-side (a ^-anchored prefix or a bare substring)
-	// and composes with the version ordering. Every tag selection can accept
-	// carries the hinted tag-prefix or qualifier, so the filter only skips tags
-	// that could never be selected. The prefix wins when both are set, being the
-	// stronger constraint.
+	// search= filters tags server-side (a ^-anchored prefix or a bare
+	// substring) and composes with the version ordering. Every tag selection
+	// can accept carries the hinted tag-prefix or qualifier, so the filter only
+	// skips tags that could never be selected. The prefix wins when both are
+	// set, being the stronger constraint.
 	var search string
 	switch {
 	case provider.TagPrefix(ctx) != "":
@@ -88,8 +89,8 @@ func (p *Provider) discoverTags(ctx context.Context, res resource) ([]model.Cand
 		search = "&search=" + url.QueryEscape(provider.Qualifier(ctx))
 	}
 	// The listing is version-ordered, so a page reaching below the hinted floor
-	// is the last one that can hold a selectable version - later pages are lower
-	// still, and selection cannot pick below the current version.
+	// is the last one that can hold a selectable version - later pages are
+	// lower still, and selection cannot pick below the current version.
 	floor := versionFloor(ctx)
 	tags, truncated, err := listAll(
 		ctx, p.rest, "tags", res.host, p.credential(res.host),
@@ -140,8 +141,8 @@ func (p *Provider) discoverReleases(ctx context.Context, res resource) ([]model.
 
 	candidates := make([]model.Candidate, 0, len(releases))
 	for _, rel := range releases {
-		// An upcoming release is scheduled but not yet published, so it is not a
-		// candidate - mirroring the github provider dropping draft releases.
+		// An upcoming release is scheduled but not yet published, so it is not
+		// a candidate - mirroring the github provider dropping draft releases.
 		if rel.TagName == "" || rel.UpcomingRelease {
 			continue
 		}
@@ -167,11 +168,11 @@ func (p *Provider) discoverReleases(ctx context.Context, res resource) ([]model.
 // listAll fetches the first page of pathFor(page), or every page when ctx
 // requests a deep lookup. It learns whether more pages remain from GitLab's
 // X-Next-Page header rather than guessing from the item count, so a full final
-// page is not mistaken for a truncated one. The second return reports a truncated
-// shallow lookup - a first page with more behind it - so a constrained marker that
-// finds no candidate can be hinted toward --deep. A non-nil stop that reports
-// true for a batch ends the walk there without truncation: nothing selectable
-// remains behind it, so no lookup is deeper.
+// page is not mistaken for a truncated one. The second return reports a
+// truncated shallow lookup - a first page with more behind it - so a
+// constrained marker that finds no candidate can be hinted toward --deep. A
+// non-nil stop that reports true for a batch ends the walk there without
+// truncation: nothing selectable remains behind it, so no lookup is deeper.
 func listAll[T any](
 	ctx context.Context,
 	rest forge.RESTClient,

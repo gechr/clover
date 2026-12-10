@@ -11,8 +11,8 @@ import (
 // rewritten comment spaces exactly like a rendered directive.
 const sep = string(constant.DirectiveSeparator)
 
-// match is the comment delimiter found on a line: where it starts, the length of
-// its opening marker, and its closing delimiter (empty for a line comment).
+// match is the comment delimiter found on a line: where it starts, the length
+// of its opening marker, and its closing delimiter (empty for a line comment).
 type match struct {
 	start    int
 	openLen  int
@@ -44,10 +44,11 @@ func (s Syntax) Render(line, body string) (string, bool) {
 
 // Comment builds a fresh comment line carrying body, prefixed by indent, for a
 // file that does not yet have a comment on the line. It uses the syntax's first
-// line marker, falling back to its first block pair for block-only formats (HTML,
-// CSS). ok is false when the syntax exposes no delimiter at all. Spacing matches
-// [Syntax.Render]: a single space after the opening marker (and before a block's
-// close), so a synthesized comment is byte-identical to a rendered one.
+// line marker, falling back to its first block pair for block-only formats
+// (HTML, CSS). ok is false when the syntax exposes no delimiter at all. Spacing
+// matches [Syntax.Render]: a single space after the opening marker (and before
+// a block's close), so a synthesized comment is byte-identical to a rendered
+// one.
 func (s Syntax) Comment(indent, body string) (string, bool) {
 	switch {
 	case len(s.Line) > 0:
@@ -60,8 +61,8 @@ func (s Syntax) Comment(indent, body string) (string, bool) {
 	}
 }
 
-// afterClose returns the text following the block's closing delimiter, preserved
-// verbatim so trailing content survives a rewrite.
+// afterClose returns the text following the block's closing delimiter,
+// preserved verbatim so trailing content survives a rewrite.
 func (m match) afterClose(line string) string {
 	rest := line[m.start+m.openLen:]
 	if j := strings.Index(rest, m.close); j >= 0 {

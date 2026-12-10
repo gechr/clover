@@ -14,8 +14,8 @@ import (
 // is a real, verbatim slice of swift.org's install/releases.json - 4.1.1 (a
 // linux_only release with no xcode_release flag), 5.10 (a two-component name),
 // and 6.3.3 (the SDK entries carrying inline checksums) - each trimmed to a few
-// platforms but kept byte-verbatim, so the tests exercise the actual data shapes
-// the provider must handle.
+// platforms but kept byte-verbatim, so the tests exercise the actual data
+// shapes the provider must handle.
 func fixtureProvider(t *testing.T) *swift.Provider {
 	t.Helper()
 	body, err := os.ReadFile(filepath.Join("testdata", "releases.json"))

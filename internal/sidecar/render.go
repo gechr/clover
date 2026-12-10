@@ -10,11 +10,11 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// Render serializes directive entries as a canonical YAML sidecar document. Each
-// entry is rendered in canonical key order via the shared codec; keysFor supplies
-// an entry's provider keys, kept a callback so this format-agnostic package never
-// depends on the provider registry. It is the writer annotate generates new
-// sidecars with - and the canonical form format re-emits toward.
+// Render serializes directive entries as a canonical YAML sidecar document.
+// Each entry is rendered in canonical key order via the shared codec; keysFor
+// supplies an entry's provider keys, kept a callback so this format-agnostic
+// package never depends on the provider registry. It is the writer annotate
+// generates new sidecars with - and the canonical form format re-emits toward.
 func Render(entries []directive.Directive, keysFor func(provider string) []string) ([]byte, error) {
 	nodes := xslices.Map(entries, func(d directive.Directive) *yaml.Node {
 		name, _ := d.Get(constant.DirectiveProvider)
@@ -35,10 +35,10 @@ type Canonical struct {
 // reordered and its tags normalized, while every comment survives (the entry
 // node is rebuilt in place and [carryComments] re-homes its own head, line, and
 // foot comments plus any note on an individual key or value, and the document's
-// own comments are kept by re-marshaling the parsed tree). With
-// prune set, an entry's unknown keys are stripped; without it, an unknown key is
-// rejected with an error so a stale key cannot pass a format gate. A structurally
-// broken sidecar - one that does not parse, or whose entry is malformed - is left
+// own comments are kept by re-marshaling the parsed tree). With prune set, an
+// entry's unknown keys are stripped; without it, an unknown key is rejected
+// with an error so a stale key cannot pass a format gate. A structurally broken
+// sidecar - one that does not parse, or whose entry is malformed - is left
 // untouched (Changed false, no error): lint owns those diagnostics, not format.
 func Canonicalize(
 	data []byte,
@@ -73,8 +73,9 @@ func Canonicalize(
 			return Canonical{}, err
 		}
 
-		// Rebuild the entry in canonical order, carrying its comments across so a
-		// note above or beside an entry - or any of its keys - survives the re-emit.
+		// Rebuild the entry in canonical order, carrying its comments across so
+		// a note above or beside an entry - or any of its keys - survives the
+		// re-emit.
 		node := directive.RenderYAML(d, keys)
 		carryComments(item, node)
 		root.Content[i] = node
@@ -92,9 +93,9 @@ func Canonicalize(
 // return a replacement directive (re-rendered in canonical order, carrying the
 // entry's comments across - including any note on its keys). An entry that does
 // not parse or does not locate is kept verbatim - so a force pass never deletes
-// an unresolvable or hand-written entry it cannot reproduce - and the document's
-// comments survive. The fresh entries are appended. lines is the located target's
-// content, the source the locators resolve against.
+// an unresolvable or hand-written entry it cannot reproduce - and the
+// document's comments survive. The fresh entries are appended. lines is the
+// located target's content, the source the locators resolve against.
 func Refresh(
 	data []byte,
 	lines []string,

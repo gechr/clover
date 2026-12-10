@@ -15,10 +15,11 @@ import (
 )
 
 // TestLoginEndToEnd drives the whole loopback flow: the prompt acts as the
-// browser, hitting the real loopback callback with a code and the matching state;
-// the token exchange is mocked. It proves the authorize URL carries PKCE/scope,
-// the redirect URI sent to exchange is the exact one the browser was sent to (the
-// mismatch a regression would introduce), and the minted creds land in the store.
+// browser, hitting the real loopback callback with a code and the matching
+// state; the token exchange is mocked. It proves the authorize URL carries
+// PKCE/scope, the redirect URI sent to exchange is the exact one the browser
+// was sent to (the mismatch a regression would introduce), and the minted creds
+// land in the store.
 func TestLoginEndToEnd(t *testing.T) {
 	t.Parallel()
 
@@ -46,7 +47,8 @@ func TestLoginEndToEnd(t *testing.T) {
 		u, err := url.Parse(authURL)
 		require.NoError(t, err)
 		q := u.Query()
-		// Act as the browser: the buffered callback channel lets this be synchronous.
+		// Act as the browser: the buffered callback channel lets this be
+		// synchronous.
 		resp, err := http.Get(q.Get("redirect_uri") + "?code=thecode&state=" + q.Get("state"))
 		require.NoError(t, err)
 		_ = resp.Body.Close()
@@ -62,7 +64,8 @@ func TestLoginEndToEnd(t *testing.T) {
 	require.Equal(t, "read:repository", u.Query().Get("scope"))
 	require.NotEmpty(t, u.Query().Get("code_challenge"))
 
-	// The redirect URI used for the exchange must equal the one the browser hit.
+	// The redirect URI used for the exchange must equal the one the browser
+	// hit.
 	require.Equal(t, u.Query().Get("redirect_uri"), exchangedRedirect)
 	require.Equal(t, "thecode", exchangedCode)
 	require.NotEmpty(t, exchangedVerifier)
@@ -74,9 +77,9 @@ func TestLoginEndToEnd(t *testing.T) {
 	require.Equal(t, "acc", stored.AccessToken)
 }
 
-// TestCallbackHandler covers the loopback callback: a matching state with a code
-// is captured and answered 200; a mismatched state, an error param, or a missing
-// code is rejected 400 and reported on the error channel.
+// TestCallbackHandler covers the loopback callback: a matching state with a
+// code is captured and answered 200; a mismatched state, an error param, or a
+// missing code is rejected 400 and reported on the error channel.
 func TestCallbackHandler(t *testing.T) {
 	t.Parallel()
 
@@ -121,8 +124,9 @@ type memStore struct{ m map[string]string }
 func (s *memStore) Get(host string) (string, bool) { v, ok := s.m[host]; return v, ok }
 func (s *memStore) Set(host, token string) error   { s.m[host] = token; return nil }
 
-// TestStoredTokenSendsBearer covers a minted login (stored under the host) being
-// sent as an OAuth Bearer credential, distinct from a PAT's `token` scheme.
+// TestStoredTokenSendsBearer covers a minted login (stored under the host)
+// being sent as an OAuth Bearer credential, distinct from a PAT's `token`
+// scheme.
 func TestStoredTokenSendsBearer(t *testing.T) {
 	t.Parallel()
 
@@ -147,9 +151,9 @@ func TestStoredTokenSendsBearer(t *testing.T) {
 	require.Equal(t, "Bearer acc", auth)
 }
 
-// TestExpiredTokenRefreshes covers an expired stored token being refreshed before
-// use: the refresh endpoint mints a new token, discovery uses it, and the rotated
-// credential is written back to the store.
+// TestExpiredTokenRefreshes covers an expired stored token being refreshed
+// before use: the refresh endpoint mints a new token, discovery uses it, and
+// the rotated credential is written back to the store.
 func TestExpiredTokenRefreshes(t *testing.T) {
 	t.Parallel()
 

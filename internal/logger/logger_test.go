@@ -28,8 +28,8 @@ func TestConductorInitLoadsCloverHyperlinkFormat(t *testing.T) {
 		clog.SetFieldFormats(clog.DefaultFieldFormats())
 	})
 
-	// The env prefix now comes from conductor (derived from the app name),
-	// with Clover's own customizations layered on via ConfigureLog.
+	// The env prefix now comes from conductor (derived from the app name), with
+	// Clover's own customizations layered on via ConfigureLog.
 	conductor.New(conductor.App{Name: "clover", ConfigureLog: logger.Configure})
 
 	formats := clog.Default().FieldFormats()

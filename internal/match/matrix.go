@@ -82,7 +82,8 @@ func matrixScoped(node *yaml.Node, line int, inMatrix bool) bool {
 		return false
 	}
 	// A sequence carries no keys of its own, so it passes the matrix scope
-	// through to its items. Any other kind is a leaf the line test above covers.
+	// through to its items. Any other kind is a leaf the line test above
+	// covers.
 	for _, item := range node.Content {
 		if matrixScoped(item, line, inMatrix) {
 			return true

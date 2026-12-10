@@ -26,14 +26,14 @@ func NewVariantCandidate(raw string) Candidate {
 }
 
 // Candidate is one version a provider discovered, enriched with whatever
-// metadata the provider's API returned for free at discovery. clover carries this
-// whole record forward - never collapsing it to a bare version string - so a
-// later stage (rendering a side value, verifying a commit) already has what it
-// needs in hand and no stage has to reach backwards. Providers fill the fields
-// they can; the rest stay zero.
+// metadata the provider's API returned for free at discovery. clover carries
+// this whole record forward - never collapsing it to a bare version string - so
+// a later stage (rendering a side value, verifying a commit) already has what
+// it needs in hand and no stage has to reach backwards. Providers fill the
+// fields they can; the rest stay zero.
 //
-// Typed fields cover the metadata clover expects to use; the open Meta bag holds
-// provider-specific extras without growing the struct.
+// Typed fields cover the metadata clover expects to use; the open Meta bag
+// holds provider-specific extras without growing the struct.
 type Candidate struct {
 	// Version is the raw tag or release name as published, e.g. "v1.27.0" or
 	// "1.27-alpine". It is what include/exclude match against and what style

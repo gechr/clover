@@ -172,7 +172,8 @@ func TestRenderRoundTripsBody(t *testing.T) {
 	}
 }
 
-// trim removes the single leading/trailing space Render adds around a block body.
+// trim removes the single leading/trailing space Render adds around a block
+// body.
 func trim(s string) string {
 	if len(s) > 0 && s[0] == ' ' {
 		s = s[1:]

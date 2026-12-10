@@ -1,8 +1,8 @@
 // Package forge holds provider-agnostic helpers shared by forge providers -
-// Gitea/Forgejo today, GitHub Enterprise and self-managed GitLab in future: host
-// parsing, same-origin checks, and OAuth PKCE/Link primitives. Everything here is
-// pure and stateless; each provider keeps its own endpoints, token store, and
-// auth flow.
+// Gitea/Forgejo today, GitHub Enterprise and self-managed GitLab in future:
+// host parsing, same-origin checks, and OAuth PKCE/Link primitives. Everything
+// here is pure and stateless; each provider keeps its own endpoints, token
+// store, and auth flow.
 package forge
 
 import (

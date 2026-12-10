@@ -19,8 +19,9 @@ const (
 	// indexURL is the public manifest index: one line per channel manifest ever
 	// published, chronological (oldest first), in a single text response.
 	indexURL = "https://static.rust-lang.org/manifests.txt"
-	// releasePath is the rust-lang/rust release-notes directory a stable version
-	// tag hangs off, for the Linker. Only stable releases are tagged there.
+	// releasePath is the rust-lang/rust release-notes directory a stable
+	// version tag hangs off, for the Linker. Only stable releases are tagged
+	// there.
 	releasePath = "https://github.com/rust-lang/rust/releases/tag/"
 )
 
@@ -51,10 +52,10 @@ type entry struct {
 
 // Discover lists candidate Rust versions for the resource's channel, reading
 // the manifest index in one fetch. The index holds the whole release history in
-// a single response, so there is no pagination and nothing is ever left unread -
-// --deep has no work to do here. A version re-published under a later directory
-// (a fixed-up manifest) keeps its first date: that is when the release shipped,
-// which is what cooldown measures.
+// a single response, so there is no pagination and nothing is ever left
+// unread - --deep has no work to do here. A version re-published under a later
+// directory (a fixed-up manifest) keeps its first date: that is when the
+// release shipped, which is what cooldown measures.
 func (p *Provider) Discover(ctx context.Context, r provider.Resource) ([]model.Candidate, error) {
 	res, ok := r.(resource)
 	if !ok {

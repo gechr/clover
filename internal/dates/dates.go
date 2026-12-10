@@ -11,8 +11,8 @@ import (
 const endOfDayOffset = 24*time.Hour - time.Second
 
 // ReleaseTime is provider release metadata decoded for cooldown. Full
-// timestamps are kept exact; date-only values are interpreted as the last second
-// of that UTC day so a release is not treated as old too early.
+// timestamps are kept exact; date-only values are interpreted as the last
+// second of that UTC day so a release is not treated as old too early.
 type ReleaseTime struct {
 	time.Time
 }

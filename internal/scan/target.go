@@ -45,8 +45,8 @@ func (loc Located) Target(lines []string) (int, error) {
 	return 0, fmt.Errorf("%q matched no line below the comment", constant.DirectiveTarget)
 }
 
-// offset returns the directive's offset= value, defaulting to 1 (the next
-// line) when the key is absent.
+// offset returns the directive's offset= value, defaulting to 1 (the next line)
+// when the key is absent.
 func (loc Located) offset() (int, error) {
 	raw, ok := loc.Directive.Get(constant.DirectiveOffset)
 	if !ok {

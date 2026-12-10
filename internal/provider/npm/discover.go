@@ -17,8 +17,8 @@ const (
 	// host is the web origin for npm, used as the Describe label and the Linker
 	// URL root.
 	host = "npmjs.com"
-	// registryURL is the public npm registry: one packument per package, holding
-	// every published version and its publication date.
+	// registryURL is the public npm registry: one packument per package,
+	// holding every published version and its publication date.
 	registryURL = "https://registry.npmjs.org"
 )
 

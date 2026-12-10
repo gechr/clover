@@ -16,12 +16,12 @@ import (
 	"github.com/gechr/x/set"
 )
 
-// scanPath turns one walked file into zero or more Files. A sidecar name resolves
-// its target, yielding the target's File (with the sidecar's resolved entries)
-// and, when the sidecar is broken, a separate diagnostics File keyed on the
-// sidecar path so its problems report against the sidecar, not the target. A
-// file that itself has a sidecar is suppressed once scanned, because its
-// sidecar's job already produces a File for it.
+// scanPath turns one walked file into zero or more Files. A sidecar name
+// resolves its target, yielding the target's File (with the sidecar's resolved
+// entries) and, when the sidecar is broken, a separate diagnostics File keyed
+// on the sidecar path so its problems report against the sidecar, not the
+// target. A file that itself has a sidecar is suppressed once scanned, because
+// its sidecar's job already produces a File for it.
 func scanPath(job scanJob, cfg config) []File {
 	if target, ok := sidecar.Target(filepath.Base(job.path)); ok {
 		return scanSidecar(job.path, target, cfg)
@@ -38,12 +38,12 @@ func scanPath(job scanJob, cfg config) []File {
 	return []File{file}
 }
 
-// scanSidecar resolves a sidecar against its target. It reads the target with all
-// the binary/size/symlink safety gates (so a write later is safe) but no keyword
-// requirement, attaches the sidecar's resolved entries to the target File, and
-// collects any structural problems into a separate diagnostics File. A dangling
-// sidecar (no target sibling) yields only the diagnostics File; a .yml superseded
-// by a .yaml is warned and dropped.
+// scanSidecar resolves a sidecar against its target. It reads the target with
+// all the binary/size/symlink safety gates (so a write later is safe) but no
+// keyword requirement, attaches the sidecar's resolved entries to the target
+// File, and collects any structural problems into a separate diagnostics File.
+// A dangling sidecar (no target sibling) yields only the diagnostics File; a
+// .yml superseded by a .yaml is warned and dropped.
 func scanSidecar(sidecarPath, targetName string, cfg config) []File {
 	dir := filepath.Dir(sidecarPath)
 	targetPath := filepath.Join(dir, targetName)
@@ -64,8 +64,9 @@ func scanSidecar(sidecarPath, targetName string, cfg config) []File {
 			Err:     fmt.Errorf("references missing target %q", targetName),
 		}})}
 	}
-	// The walk only filtered the sidecar path; the target is reached by name, so
-	// it must clear the same ignore/exclude predicate before any read or write.
+	// The walk only filtered the sidecar path; the target is reached by name,
+	// so it must clear the same ignore/exclude predicate before any read or
+	// write.
 	if cfg.ignore(targetPath, false) {
 		skipFile(targetPath, reasonIgnored).Msg("Skipping file")
 		return nil
@@ -93,9 +94,9 @@ func scanSidecar(sidecarPath, targetName string, cfg config) []File {
 	return out
 }
 
-// diagnose builds the diagnostics File for a broken sidecar: keyed on the sidecar
-// path (so findings report against it) with its own lines for context, carrying
-// only the structural errors.
+// diagnose builds the diagnostics File for a broken sidecar: keyed on the
+// sidecar path (so findings report against it) with its own lines for context,
+// carrying only the structural errors.
 func diagnose(sidecarPath string, lines []string, errs []LineError) File {
 	return File{Path: sidecarPath, Lines: lines, Errors: errs}
 }
@@ -146,8 +147,8 @@ func resolveSidecar(data []byte, file File) ([]Located, []LineError) {
 			continue
 		}
 		if file.Ignored.Contains(line) {
-			// The local clover:ignore wins, but surface the suppressed entry as a
-			// visible skip rather than dropping it silently.
+			// The local clover:ignore wins, but surface the suppressed entry as
+			// a visible skip rather than dropping it silently.
 			errs = append(errs, LineError{
 				Line:    entry.Line - 1,
 				Sidecar: true,
@@ -186,17 +187,17 @@ func governedLines(found []Located, lines []string) set.Set[int] {
 }
 
 // IsSidecar reports whether path names a sidecar file. format and annotate use
-// it to skip the diagnostics File a broken sidecar produces - a sidecar is never
-// an inline-directive target to reformat or annotate.
+// it to skip the diagnostics File a broken sidecar produces - a sidecar is
+// never an inline-directive target to reformat or annotate.
 func IsSidecar(path string) bool {
 	_, ok := sidecar.Target(filepath.Base(path))
 	return ok
 }
 
-// sidecarRootsFor returns the existing sidecar files for any file root, so a scan
-// rooted directly at a target discovers its sidecar - a single-file root's walk
-// would otherwise never visit the sibling. Directory roots are skipped (their
-// walk already visits siblings).
+// sidecarRootsFor returns the existing sidecar files for any file root, so a
+// scan rooted directly at a target discovers its sidecar - a single-file root's
+// walk would otherwise never visit the sibling. Directory roots are skipped
+// (their walk already visits siblings).
 func sidecarRootsFor(roots []string) []string {
 	var extra []string
 	for _, root := range roots {
@@ -268,8 +269,8 @@ func hasSidecar(c *siblingCache, path string) bool {
 	return false
 }
 
-// supersededByYAML reports whether sidecarPath is a .yml whose .yaml sibling also
-// exists; the .yaml wins, so the .yml is ignored.
+// supersededByYAML reports whether sidecarPath is a .yml whose .yaml sibling
+// also exists; the .yaml wins, so the .yml is ignored.
 func supersededByYAML(c *siblingCache, sidecarPath, dir, targetName string) bool {
 	preferred := sidecar.Names(targetName)[0] // the .yaml variant
 	if filepath.Base(sidecarPath) == preferred {

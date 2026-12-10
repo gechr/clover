@@ -103,8 +103,8 @@ func TestRequirementLocate(t *testing.T) {
 			wantErr: "a local version pin cannot be re-rendered faithfully",
 		},
 		{
-			// Prose after the version means the string is not a bare
-			// specifier, so the tail check rejects it.
+			// Prose after the version means the string is not a bare specifier,
+			// so the tail check rejects it.
 			name:    "quoted comparator inside prose",
 			line:    `description = "python>=3.8 CLI helper"`,
 			wantErr: "the constraint continues past the pinned version, so it is ambiguous",

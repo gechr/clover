@@ -29,10 +29,10 @@ var defaultRateHeaders = ratelimit.Headers{
 }
 
 // Repo identifies a repository within a registry. Host serves the /v2 API;
-// AuthHost is where credentials are keyed (it diverges from Host only for Docker
-// Hub, whose registry is registry-1.docker.io but whose login is stored under
-// index.docker.io) and defaults to Host when empty; Repository is the path
-// within the registry and the basis for the pull scope. Platform, when set
+// AuthHost is where credentials are keyed (it diverges from Host only for
+// Docker Hub, whose registry is registry-1.docker.io but whose login is stored
+// under index.docker.io) and defaults to Host when empty; Repository is the
+// path within the registry and the basis for the pull scope. Platform, when set
 // (os/arch), selects that platform's manifest digest from a multi-arch index
 // instead of the index digest.
 type Repo struct {
@@ -50,9 +50,9 @@ func (r Repo) authHost() string {
 	return r.Host
 }
 
-// Client talks the OCI registry v2 protocol. It holds a single lazily-built HTTP
-// client so one cache and one rate-limit budget are shared across every lookup a
-// run makes. The zero value is not usable; build one with [New].
+// Client talks the OCI registry v2 protocol. It holds a single lazily-built
+// HTTP client so one cache and one rate-limit budget are shared across every
+// lookup a run makes. The zero value is not usable; build one with [New].
 type Client struct {
 	transport   http.RoundTripper // overridable for tests; nil uses the cached, rate-limited default
 	keychain    authn.Keychain    // resolves login credentials; nil uses the default keychain
@@ -109,7 +109,8 @@ func (c *Client) Get(ctx context.Context, url, bearer string) (*http.Response, e
 	return c.send(ctx, http.MethodGet, url, bearer, "")
 }
 
-// send issues a request, attaching an Accept header and bearer token when given.
+// send issues a request, attaching an Accept header and bearer token when
+// given.
 func (c *Client) send(
 	ctx context.Context,
 	method, url, bearer, accept string,
@@ -132,8 +133,8 @@ func (c *Client) send(
 }
 
 // StatusErr builds the error for a non-OK registry response. An auth or
-// rate-limit status (401/403/429) appends the hint, so the guidance lands at the
-// moment it is actionable for the registry actually in use.
+// rate-limit status (401/403/429) appends the hint, so the guidance lands at
+// the moment it is actionable for the registry actually in use.
 func (c *Client) StatusErr(action string, resp *http.Response) error {
 	switch resp.StatusCode {
 	case http.StatusUnauthorized, http.StatusForbidden, http.StatusTooManyRequests:

@@ -95,10 +95,10 @@ func (actionTagLocated) Rendered(candidate model.Candidate) string {
 	return defaultVersionStyle(candidate.Version)
 }
 
-// Render replaces the tag with the candidate's commit SHA and appends a
-// "# vX.Y.Z" comment naming the resolved version, converting the tag pin into
-// the secure pin format. It errors rather than half-update when the candidate
-// lacks a usable commit or the located span no longer fits the line.
+// Render replaces the tag with the candidate's commit SHA and appends a "#
+// vX.Y.Z" comment naming the resolved version, converting the tag pin into the
+// secure pin format. It errors rather than half-update when the candidate lacks
+// a usable commit or the located span no longer fits the line.
 func (l actionTagLocated) Render(line string, candidate model.Candidate) (string, bool, error) {
 	if err := requireCommit(candidate); err != nil {
 		return "", false, err

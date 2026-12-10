@@ -25,10 +25,10 @@ const (
 	keyUserAgent = constant.DirectiveUserAgent
 )
 
-// userAgentFor builds the default User-Agent identifying clover to endpoints that
-// reject or throttle a bare Go client. The binary's version is injected at
-// construction (it is unknown to a leaf package); an unresolved version drops the
-// suffix. A directive's user-agent= overrides the result per marker.
+// userAgentFor builds the default User-Agent identifying clover to endpoints
+// that reject or throttle a bare Go client. The binary's version is injected at
+// construction (it is unknown to a leaf package); an unresolved version drops
+// the suffix. A directive's user-agent= overrides the result per marker.
 func userAgentFor(version string) string {
 	if version == "" {
 		return "Clover"
@@ -38,8 +38,8 @@ func userAgentFor(version string) string {
 
 // Provider resolves versions from an arbitrary HTTP endpoint. It performs one
 // anonymous GET of the configured url and extracts candidate version strings
-// from the response, leaving selection to the framework; it lists candidates and
-// nothing more, so it carries no per-version metadata.
+// from the response, leaving selection to the framework; it lists candidates
+// and nothing more, so it carries no per-version metadata.
 type Provider struct {
 	transport nethttp.RoundTripper // overridable for tests; nil uses the cached default
 	userAgent string               // default User-Agent; a marker's user-agent= overrides it
@@ -47,8 +47,8 @@ type Provider struct {
 	client *nethttp.Client
 }
 
-// New returns the http provider. The endpoint is fetched anonymously through the
-// shared cache, with no ratelimit wrapper or credentials.
+// New returns the http provider. The endpoint is fetched anonymously through
+// the shared cache, with no ratelimit wrapper or credentials.
 func New(opts ...Option) *Provider {
 	p := &Provider{userAgent: userAgentFor("")}
 	for _, o := range opts {
@@ -170,9 +170,10 @@ func validateURL(raw string) error {
 
 // compileExtract compiles an extract pattern and constrains the glob dialect to
 // a single whole-version capture: a glob must carry exactly one <version> token
-// and no component token (<major>/<minor>/<patch>), since the matcher takes only
-// one capture per match and a fragmented version would yield a partial value. A
-// /regex/ is unconstrained - its group 1 (or whole match) is the version.
+// and no component token (<major>/<minor>/<patch>), since the matcher takes
+// only one capture per match and a fragmented version would yield a partial
+// value. A /regex/ is unconstrained - its group 1 (or whole match) is the
+// version.
 func compileExtract(expr string) (*pattern.Pattern, error) {
 	if expr == "" {
 		return nil, fmt.Errorf("http: %q must not be empty", keyExtract)
@@ -217,8 +218,8 @@ func compileExtract(expr string) (*pattern.Pattern, error) {
 	return pat, nil
 }
 
-// compileJQ compiles a jq program through the shared helper, so a bad expression
-// is reported at validation time in the http provider's terms.
+// compileJQ compiles a jq program through the shared helper, so a bad
+// expression is reported at validation time in the http provider's terms.
 func compileJQ(expr string) (*gojq.Code, error) {
 	code, err := jq.Compile(expr)
 	if err != nil {
@@ -235,9 +236,9 @@ const (
 	extractPattern                    // match a glob/regex over a text body
 )
 
-// resource is a validated http descriptor: the endpoint to fetch, the User-Agent
-// to send, and the single compiled extractor that pulls version candidate(s) from
-// its response.
+// resource is a validated http descriptor: the endpoint to fetch, the
+// User-Agent to send, and the single compiled extractor that pulls version
+// candidate(s) from its response.
 type resource struct {
 	url       string
 	userAgent string

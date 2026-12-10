@@ -97,8 +97,8 @@ func TestMultipleIgnoreFilesOverride(t *testing.T) {
 		os.WriteFile(filepath.Join(root, ".cloverignore"), []byte("!keep.log\n"), 0o644),
 	)
 
-	// .cloverignore is listed last, so it overrides .gitignore - the seam a real
-	// .cloverignore will use.
+	// .cloverignore is listed last, so it overrides .gitignore - the seam a
+	// real .cloverignore will use.
 	matcher := ignore.New(vcs.NewResolver(), ignore.WithFiles(".gitignore", ".cloverignore"))
 
 	require.True(t, matcher.Ignore(filepath.Join(root, "app.log"), false))

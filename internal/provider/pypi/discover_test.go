@@ -63,8 +63,8 @@ func discoverBody(t *testing.T, body string) []model.Candidate {
 
 // TestDiscoverSkipsUninstallableVersions covers the liveness gates: a version
 // with no files and a version whose every file is yanked are both dropped,
-// while a version with one yanked and one live file survives, dated by the
-// live file alone.
+// while a version with one yanked and one live file survives, dated by the live
+// file alone.
 func TestDiscoverSkipsUninstallableVersions(t *testing.T) {
 	t.Parallel()
 
@@ -113,8 +113,8 @@ func TestDiscoverSkipsUnparseableVersions(t *testing.T) {
 // TestDiscoverPostRelease covers PEP 440 post-release support: 1.0.post1 is
 // discovered and ordered as a fourth segment on the padded base (1.0.0.1) -
 // after its base release and before the next patch - while the candidate keeps
-// the real PyPI spelling on both Version and Ref, so the line is rewritten to
-// a version pip understands.
+// the real PyPI spelling on both Version and Ref, so the line is rewritten to a
+// version pip understands.
 func TestDiscoverPostRelease(t *testing.T) {
 	t.Parallel()
 
@@ -166,9 +166,9 @@ func TestDiscoverPostReleaseDistinctFromPatch(t *testing.T) {
 		"the post-release orders strictly below the next patch release")
 }
 
-// TestDiscoverMissingDigestLeavesAssetUndigested covers a file record without
-// a sha256: the asset surfaces with an empty digest rather than a bare
-// "sha256:" prefix.
+// TestDiscoverMissingDigestLeavesAssetUndigested covers a file record without a
+// sha256: the asset surfaces with an empty digest rather than a bare "sha256:"
+// prefix.
 func TestDiscoverMissingDigestLeavesAssetUndigested(t *testing.T) {
 	t.Parallel()
 

@@ -13,8 +13,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// githubHeaders is the X-RateLimit convention (epoch reset) used to exercise the
-// generic policy; it mirrors what the github provider will configure.
+// githubHeaders is the X-RateLimit convention (epoch reset) used to exercise
+// the generic policy; it mirrors what the github provider will configure.
 var githubHeaders = ratelimit.Headers{
 	Remaining:  "X-RateLimit-Remaining",
 	Reset:      "X-RateLimit-Reset",
@@ -49,7 +49,8 @@ func response(status int, header http.Header) *http.Response {
 }
 
 func rateHeader(remaining int, reset time.Time) http.Header {
-	// Canonical keys, as Go stores real response headers and as Get looks them up.
+	// Canonical keys, as Go stores real response headers and as Get looks them
+	// up.
 	return http.Header{
 		"X-Ratelimit-Remaining": {strconv.Itoa(remaining)},
 		"X-Ratelimit-Reset":     {strconv.FormatInt(reset.Unix(), 10)},

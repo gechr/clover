@@ -93,9 +93,9 @@ func TestScanSidecarRespectsExclude(t *testing.T) {
 	require.Empty(t, files, "an excluded target is not processed through its sidecar")
 }
 
-// A dangling sidecar (no target sibling) surfaces as a diagnostics File keyed on
-// the sidecar path - a lint error that names the missing target - rather than
-// silently fabricating a target.
+// A dangling sidecar (no target sibling) surfaces as a diagnostics File keyed
+// on the sidecar path - a lint error that names the missing target - rather
+// than silently fabricating a target.
 func TestScanDanglingSidecar(t *testing.T) {
 	t.Parallel()
 
@@ -261,7 +261,8 @@ func TestScanSidecarMergesWithInline(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, files, 1, "inline and sidecar fold into one File for the target")
 	require.Len(t, files[0].Found, 2)
-	// Sorted by line: the inline comment (line 0) precedes the sidecar entry (line 2).
+	// Sorted by line: the inline comment (line 0) precedes the sidecar entry
+	// (line 2).
 	require.False(t, files[0].Found[0].Sidecar)
 	require.True(t, files[0].Found[1].Sidecar)
 	require.Equal(t, 2, files[0].Found[1].Line)

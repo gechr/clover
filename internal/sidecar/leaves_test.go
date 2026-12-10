@@ -10,9 +10,9 @@ import (
 )
 
 // TestLeavesEnumeratesStringScalars confirms Leaves returns every string leaf
-// with a verified jq locator and its line, descending nested objects and arrays,
-// in line order. Non-string scalars are excluded; array-indexed leaves survive
-// with an empty object key.
+// with a verified jq locator and its line, descending nested objects and
+// arrays, in line order. Non-string scalars are excluded; array-indexed leaves
+// survive with an empty object key.
 func TestLeavesEnumeratesStringScalars(t *testing.T) {
 	t.Parallel()
 
@@ -73,10 +73,10 @@ func TestLeavesSameLineDeterministicOrder(t *testing.T) {
 }
 
 // TestLeavesControlCharKeyLocator confirms a key carrying a control character
-// yields a locator escaped the way jq's lexer accepts (\uXXXX), not Go's \xXX, so
-// the generated locator still round-trips through the resolver at apply time. The
-// source embeds the key as a JSON unicode escape (a raw control byte is not
-// legal JSON).
+// yields a locator escaped the way jq's lexer accepts (\uXXXX), not Go's \xXX,
+// so the generated locator still round-trips through the resolver at apply
+// time. The source embeds the key as a JSON unicode escape (a raw control byte
+// is not legal JSON).
 func TestLeavesControlCharKeyLocator(t *testing.T) {
 	t.Parallel()
 
@@ -103,8 +103,8 @@ func TestLeavesRejectsNonJSON(t *testing.T) {
 	require.Error(t, err)
 }
 
-// TestLeavesDuplicateKeyLastWins confirms a duplicated object key resolves to its
-// final member, matching the last-value-wins semantics of the jq resolver.
+// TestLeavesDuplicateKeyLastWins confirms a duplicated object key resolves to
+// its final member, matching the last-value-wins semantics of the jq resolver.
 func TestLeavesDuplicateKeyLastWins(t *testing.T) {
 	t.Parallel()
 

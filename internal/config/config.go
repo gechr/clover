@@ -1,7 +1,7 @@
 // Package config loads and validates Clover's optional YAML configuration. Two
 // layers share one shape and one embedded JSON schema: a user config under the
-// XDG config dir, and a per-project .clover.yaml that overlays it. The schema is
-// also published for editor tooling.
+// XDG config dir, and a per-project .clover.yaml that overlays it. The schema
+// is also published for editor tooling.
 //
 // Settings are grouped by the command they configure (run/lint/fmt), with a
 // global block for cross-command defaults like output detail; per-command keys
@@ -176,8 +176,8 @@ func load(dir, path string, names []string) (*Config, error) {
 		return nil, fmt.Errorf("parse %s: %w", source, err)
 	}
 	// The schema validates the types and enums of known keys (a hard error);
-	// unknown keys are tolerated here and warned about below, so a config written
-	// for a newer clover still loads on an older one.
+	// unknown keys are tolerated here and warned about below, so a config
+	// written for a newer clover still loads on an older one.
 	if err := schema.Validate(raw); err != nil {
 		return nil, fmt.Errorf("%s: %w", source, err)
 	}
@@ -189,13 +189,14 @@ func load(dir, path string, names []string) (*Config, error) {
 		var typeErr *yaml.TypeError
 		switch {
 		case errors.As(err, &typeErr):
-			// KnownFields turns every unrecognized key into a "not found" entry;
-			// the known keys still decode, so we warn and carry on.
+			// KnownFields turns every unrecognized key into a "not found"
+			// entry; the known keys still decode, so we warn and carry on.
 			for _, msg := range typeErr.Errors {
 				warnUnknownKey(source, unknownField(msg))
 			}
 		case errors.Is(err, io.EOF):
-			// A comment-only document decodes to nothing; the zero Config is valid.
+			// A comment-only document decodes to nothing; the zero Config is
+			// valid.
 		default:
 			return nil, fmt.Errorf("parse %s: %w", source, err)
 		}
@@ -206,8 +207,8 @@ func load(dir, path string, names []string) (*Config, error) {
 	return &cfg, nil
 }
 
-// warnUnknownKey logs an ignored config key, offering the nearest known key as a
-// "did you mean?" hint when the unknown one is a plausible typo.
+// warnUnknownKey logs an ignored config key, offering the nearest known key as
+// a "did you mean?" hint when the unknown one is a plausible typo.
 func warnUnknownKey(source, key string) {
 	event := clog.Warn().Path(field.Path, source).Str(field.Key, key)
 	if near := xstrings.Closest(key, knownKeys); near != "" {
@@ -258,8 +259,8 @@ var sentinelVersion = func() *version.Version {
 var knownKeys = configKeys(reflect.TypeFor[Config]())
 
 // configKeys walks t's yaml-tagged fields recursively, collecting every key
-// name. Duplicate leaf names (e.g. output under several blocks) are harmless for
-// suggestion matching, so they are not deduplicated.
+// name. Duplicate leaf names (e.g. output under several blocks) are harmless
+// for suggestion matching, so they are not deduplicated.
 func configKeys(t reflect.Type) []string {
 	var keys []string
 	for f := range t.Fields() {
@@ -381,8 +382,8 @@ func (c *Config) AnnotateSidecar() *bool {
 	return c.Annotate.Sidecar
 }
 
-// RunOutput resolves the output detail for `clover run`: the CLI value when set,
-// then run.output, then global.output, then the built-in text default.
+// RunOutput resolves the output detail for `clover run`: the CLI value when
+// set, then run.output, then global.output, then the built-in text default.
 func (c *Config) RunOutput(cli *output.Mode) output.Mode {
 	return c.output(cli, c.run().Output)
 }

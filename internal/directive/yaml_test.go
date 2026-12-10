@@ -75,8 +75,9 @@ func TestYAMLRoundTrip(t *testing.T) {
 }
 
 // TestRenderYAMLRepeatableCollapse confirms RenderYAML collapses a repeatable
-// key's repeats into one sequence value, while a non-repeatable key that happens
-// to repeat is emitted as separate keys (never silently merged into a list).
+// key's repeats into one sequence value, while a non-repeatable key that
+// happens to repeat is emitted as separate keys (never silently merged into a
+// list).
 func TestRenderYAMLRepeatableCollapse(t *testing.T) {
 	t.Parallel()
 
@@ -97,9 +98,9 @@ func TestRenderYAMLRepeatableCollapse(t *testing.T) {
 	require.Equal(t, yaml.ScalarNode, node.Content[1].Kind)
 }
 
-// TestParseYAMLTags confirms a CSV key (tags) accepts both a scalar string and a
-// sequence, and that a sequence joins into one comma-separated value - so an item
-// that itself holds commas flattens transparently.
+// TestParseYAMLTags confirms a CSV key (tags) accepts both a scalar string and
+// a sequence, and that a sequence joins into one comma-separated value - so an
+// item that itself holds commas flattens transparently.
 func TestParseYAMLTags(t *testing.T) {
 	t.Parallel()
 
@@ -145,8 +146,9 @@ func TestParseYAMLTags(t *testing.T) {
 	}
 }
 
-// TestParseYAMLRejectsEmptyValue confirms a directive key never carries an empty
-// value: an implicit null, an explicit null, and an empty string are all errors.
+// TestParseYAMLRejectsEmptyValue confirms a directive key never carries an
+// empty value: an implicit null, an explicit null, and an empty string are all
+// errors.
 func TestParseYAMLRejectsEmptyValue(t *testing.T) {
 	t.Parallel()
 

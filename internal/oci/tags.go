@@ -20,8 +20,8 @@ type tagList struct {
 // the bearer-token challenge a registry returns on the first, unauthenticated
 // request. A shallow lookup (deep=false) reads only the first page and reports
 // truncated=true when a further page exists; a deep lookup follows the Link
-// header to exhaustion (registry tags are lexically ordered, so a deep lookup is
-// what guarantees the newest version is seen).
+// header to exhaustion (registry tags are lexically ordered, so a deep lookup
+// is what guarantees the newest version is seen).
 func (c *Client) Tags(ctx context.Context, repo Repo, deep bool) ([]string, bool, error) {
 	next := fmt.Sprintf("https://%s/v2/%s/tags/list?n=%d", repo.Host, repo.Repository, pageSize)
 
@@ -82,8 +82,9 @@ func (c *Client) tagPage(
 }
 
 // nextLink resolves the rel="next" pagination target from the response headers
-// against the request URL, returning "" unless it is same-scheme, same-host - so
-// a registry cannot redirect the deep walk to an arbitrary or internal endpoint.
+// against the request URL, returning "" unless it is same-scheme, same-host -
+// so a registry cannot redirect the deep walk to an arbitrary or internal
+// endpoint.
 func nextLink(header http.Header, requestURL string) string {
 	target := xhttp.NextLink(header)
 	if target == "" {

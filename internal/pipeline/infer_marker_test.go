@@ -60,9 +60,9 @@ func TestInferredMarkersSkipsUnresolvable(t *testing.T) {
 // paths now share one constructor. The assertion is on the resolved outcome
 // rather than the directive, since the directive was already correct.
 func TestInferredMarkersCarryTheFollowEdge(t *testing.T) {
-	// The producer half resolves through the go provider, which this binary does
-	// not register; without it the version line fails the recognizer's offline
-	// gate and only the follower would be synthesized.
+	// The producer half resolves through the go provider, which this binary
+	// does not register; without it the version line fails the recognizer's
+	// offline gate and only the follower would be synthesized.
 	provider.Register(fakeProvider{name: "go"})
 
 	file := scan.File{

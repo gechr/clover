@@ -10,13 +10,14 @@ import (
 // registrySource extracts the registry source address governing the version
 // attribute at lines[target], parsing the whole file as HCL. The line alone
 // names nothing - the source lives on a sibling line of the enclosing block -
-// which is why an inference reads a whole [subject] rather than its target line.
+// which is why an inference reads a whole [subject] rather than its target
+// line.
 //
-// Both things a Terraform registry serves are reached this way: a provider named
-// by a required_providers entry, and a module named by a module block. They are
-// looked up behind one parse, since a version attribute is at most one of the
-// two and an annotate scan asks per candidate line. It returns "" when the file
-// does not parse or the line belongs to neither.
+// Both things a Terraform registry serves are reached this way: a provider
+// named by a required_providers entry, and a module named by a module block.
+// They are looked up behind one parse, since a version attribute is at most one
+// of the two and an annotate scan asks per candidate line. It returns "" when
+// the file does not parse or the line belongs to neither.
 func registrySource(lines []string, target int) string {
 	file, diags := hclsyntax.ParseConfig(
 		[]byte(strings.Join(lines, "\n")),
@@ -62,10 +63,10 @@ func providerSource(body *hclsyntax.Body, line int) string {
 // attribute sits on the 1-based line.
 //
 // Only a registry address is returned. A module may equally be sourced from a
-// local path, a git or archive URL, or a shorthand naming a forge, none of which
-// the registry serves and all of which carry their own ref if they are versioned
-// at all - so such a block infers nothing rather than resolving against a
-// registry that never published it.
+// local path, a git or archive URL, or a shorthand naming a forge, none of
+// which the registry serves and all of which carry their own ref if they are
+// versioned at all - so such a block infers nothing rather than resolving
+// against a registry that never published it.
 func moduleSource(body *hclsyntax.Body, line int) string {
 	for _, block := range body.Blocks {
 		if block.Type != "module" {

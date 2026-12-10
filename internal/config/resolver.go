@@ -10,12 +10,12 @@ import (
 )
 
 // Resolver resolves the effective config governing a scanned path: the user
-// config overlaid by the project .clover.yaml at the path's repository root (or,
-// when the path is not in a repository, its own directory). Each root's config
-// is loaded and merged once, then memoized, so a scan spanning many files across
-// a handful of repositories does only a handful of reads. It also records the
-// distinct roots it resolves, so a caller can tell a single-repository scan from
-// a multi-repository one. Safe for concurrent use.
+// config overlaid by the project .clover.yaml at the path's repository root
+// (or, when the path is not in a repository, its own directory). Each root's
+// config is loaded and merged once, then memoized, so a scan spanning many
+// files across a handful of repositories does only a handful of reads. It also
+// records the distinct roots it resolves, so a caller can tell a
+// single-repository scan from a multi-repository one. Safe for concurrent use.
 //
 // Two flags short-circuit discovery: an explicit --config governs every path,
 // and --no-config yields nil for all of them.
@@ -31,8 +31,8 @@ type Resolver struct {
 	loadErr error
 }
 
-// result memoizes one root's load outcome, error included, so a malformed config
-// is not re-read on every file under it.
+// result memoizes one root's load outcome, error included, so a malformed
+// config is not re-read on every file under it.
 type result struct {
 	cfg *Config
 	err error
@@ -40,8 +40,8 @@ type result struct {
 
 // NewResolver builds a per-root config resolver. user is the loaded user (XDG)
 // config and may be nil. explicit is the --config path: when non-empty it is
-// loaded for every path and root discovery is skipped. noConfig, the --no-config
-// flag, makes every lookup nil for a fully unconfigured run.
+// loaded for every path and root discovery is skipped. noConfig, the
+// --no-config flag, makes every lookup nil for a fully unconfigured run.
 func NewResolver(user *Config, explicit string, noConfig bool) *Resolver {
 	return &Resolver{
 		user:     user,
@@ -55,11 +55,11 @@ func NewResolver(user *Config, explicit string, noConfig bool) *Resolver {
 
 // Root returns the directory whose project config governs dir: the repository
 // root containing dir, or dir itself (absolute) when it is not in a repository.
-// It is the cache key ForDir resolves under, exposed so a caller can group files
-// by the root that governs them.
-// The fallback resolves through the same resolver rather than filepath.Abs, so
-// a root is canonical whether or not it came from a repository - a caller
-// relating a path to it must not have to know which branch produced it.
+// It is the cache key ForDir resolves under, exposed so a caller can group
+// files by the root that governs them. The fallback resolves through the same
+// resolver rather than filepath.Abs, so a root is canonical whether or not it
+// came from a repository - a caller relating a path to it must not have to know
+// which branch produced it.
 func (r *Resolver) Root(dir string) string {
 	if root := r.roots.RootDir(dir); root != "" {
 		return root
@@ -177,19 +177,19 @@ func (r *Resolver) explicitConfig() (*Config, error) {
 	return res.cfg, res.err
 }
 
-// record retains the first project-config load error encountered, so a walk that
-// swallows per-directory errors (to keep scanning) can still fail the run once it
-// finishes. The caller already holds the mutex.
+// record retains the first project-config load error encountered, so a walk
+// that swallows per-directory errors (to keep scanning) can still fail the run
+// once it finishes. The caller already holds the mutex.
 func (r *Resolver) record(err error) {
 	if err != nil && r.loadErr == nil {
 		r.loadErr = err
 	}
 }
 
-// Err returns the first project-config load error the resolver encountered while
-// resolving paths, or nil. A malformed config is a hard error a caller surfaces
-// after the scan, even when every file under the bad root was excluded or carried
-// no directive.
+// Err returns the first project-config load error the resolver encountered
+// while resolving paths, or nil. A malformed config is a hard error a caller
+// surfaces after the scan, even when every file under the bad root was excluded
+// or carried no directive.
 func (r *Resolver) Err() error {
 	if r == nil {
 		return nil
@@ -210,8 +210,9 @@ func loadRoot(user *Config, dir, path string) result {
 }
 
 // configStartDir returns the directory whose repository config should govern a
-// scanned path. Existing files use their parent; directories and not-yet-existing
-// paths use the path itself, matching scan's directory-root behavior.
+// scanned path. Existing files use their parent; directories and
+// not-yet-existing paths use the path itself, matching scan's directory-root
+// behavior.
 func configStartDir(path string) string {
 	if info, err := os.Stat(path); err == nil && !info.IsDir() {
 		return filepath.Dir(path)

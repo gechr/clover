@@ -31,6 +31,7 @@ type fakeProvider struct {
 	err          error
 	deep         *bool             // when set, Discover records whether a deep lookup was requested
 	qualifier    *string           // when set, Discover records the qualifier hint
+	qualFilter   bool              // when set, Discover keeps only candidates containing the qualifier hint
 	tagPrefix    *string           // when set, Discover records the tag-prefix hint
 	floor        *string           // when set, Discover records the version-floor hint
 	truncate     bool              // when set, Discover reports a truncated lookup
@@ -133,6 +134,12 @@ func (f fakeProvider) Discover(
 	if f.qualifier != nil {
 		*f.qualifier = provider.Qualifier(ctx)
 	}
+	if q := provider.Qualifier(ctx); f.qualFilter && q != "" {
+		// Mimic a server-side name filter, which drops tags lacking the hint.
+		return xslices.Filter(f.candidates, func(c model.Candidate) bool {
+			return strings.Contains(c.Version, q)
+		}), f.err
+	}
 	if f.tagPrefix != nil {
 		*f.tagPrefix = provider.TagPrefix(ctx)
 	}
@@ -146,7 +153,8 @@ func (f fakeProvider) Discover(
 }
 
 // recencyProvider is a fakeProvider that lists newest-first, so its truncation
-// drives the gated per-marker --deep hint rather than the run-wide blanket sink.
+// drives the gated per-marker --deep hint rather than the run-wide blanket
+// sink.
 type recencyProvider struct{ fakeProvider }
 
 // providerWithoutAttest exposes the base Provider and digest contracts while
@@ -377,8 +385,8 @@ func TestRunResolvedURL(t *testing.T) {
 	require.Equal(t, "https://example.test/releases/tag/v1.3.0", byName["linked.txt"].ResolvedURL)
 	require.Empty(t, byName["unlinked.txt"].ResolvedURL, "no URL when the provider supplies none")
 
-	// The from URL links the current version, inferring its ref's "v" prefix from
-	// the resolved ref (v1.3.0) even though the line carries a bare 1.2.0.
+	// The from URL links the current version, inferring its ref's "v" prefix
+	// from the resolved ref (v1.3.0) even though the line carries a bare 1.2.0.
 	require.Equal(t, "https://example.test/releases/tag/v1.2.0", byName["linked.txt"].CurrentURL)
 	require.Empty(t, byName["unlinked.txt"].CurrentURL, "no URL when the provider supplies none")
 
@@ -386,9 +394,9 @@ func TestRunResolvedURL(t *testing.T) {
 	require.Equal(t, "https://example.test/releases/tag/1.2.0", byName["bare.txt"].CurrentURL)
 }
 
-// A provider implementing Identifier has its resource id and landing URL captured
-// on the result, so the report can log a hyperlinked resource=; a provider that
-// names none leaves both empty.
+// A provider implementing Identifier has its resource id and landing URL
+// captured on the result, so the report can log a hyperlinked resource=; a
+// provider that names none leaves both empty.
 func TestRunResource(t *testing.T) {
 	provider.Register(fakeProvider{
 		name:        "idfake",
@@ -476,9 +484,9 @@ func repoAt(t *testing.T, dir, cloverYAML string, files map[string]string) {
 
 const gateDirective = "# clover: provider=github repository=x/y\nversion: 1.0.0\n"
 
-// A scan spanning several repositories under one parent skips a repository whose
-// required-version the running clover does not satisfy, while its siblings are
-// scanned normally.
+// A scan spanning several repositories under one parent skips a repository
+// whose required-version the running clover does not satisfy, while its
+// siblings are scanned normally.
 func TestScanGatesUnsatisfiedRequiredVersion(t *testing.T) {
 	parent := t.TempDir()
 	repoAt(t, filepath.Join(parent, "ok"), "", map[string]string{"app.yaml": gateDirective})
@@ -496,10 +504,10 @@ func TestScanGatesUnsatisfiedRequiredVersion(t *testing.T) {
 	require.Equal(t, filepath.Join(parent, "ok", "app.yaml"), files[0].Path)
 }
 
-// A scan spanning several repositories shares one repository-root cache
-// between config discovery and the ignore traversal; each repository's
-// excludes still apply only under its own root, and a directory outside any
-// repository scans unexcluded.
+// A scan spanning several repositories shares one repository-root cache between
+// config discovery and the ignore traversal; each repository's excludes still
+// apply only under its own root, and a directory outside any repository scans
+// unexcluded.
 func TestScanSharedRootsKeepPerRepoExcludes(t *testing.T) {
 	parent := t.TempDir()
 	repoAt(t, filepath.Join(parent, "alpha"),
@@ -543,7 +551,8 @@ func TestScanSharedRootsKeepPerRepoExcludes(t *testing.T) {
 	}, got)
 }
 
-// A malformed project config is a hard error - a bug to fix - not a benign skip.
+// A malformed project config is a hard error - a bug to fix - not a benign
+// skip.
 func TestScanRejectsMalformedConfig(t *testing.T) {
 	dir := writeRepo(t,
 		"required-version: \"not a constraint!!\"\n",
@@ -631,9 +640,9 @@ func TestRunTruncationSinkReceivesNotices(t *testing.T) {
 		"a lexically-ordered provider feeds the blanket sink, not the per-marker flag")
 }
 
-// TestRunRecencyTruncationGatesNoCandidate verifies a recency-ordered provider's
-// truncation is recorded per-marker (for the gated --deep hint) and kept out of
-// the run-wide blanket sink.
+// TestRunRecencyTruncationGatesNoCandidate verifies a recency-ordered
+// provider's truncation is recorded per-marker (for the gated --deep hint) and
+// kept out of the run-wide blanket sink.
 func TestRunRecencyTruncationGatesNoCandidate(t *testing.T) {
 	provider.Register(recencyProvider{fakeProvider{
 		name:       "recent",
@@ -681,9 +690,9 @@ func TestRunResolvesDigestPin(t *testing.T) {
 		"tag and digest update together")
 }
 
-// variantTag builds a candidate for a variant tag (1.31.2-alpine), whose numeric
-// core is what parses - mirroring how the docker provider splits the variant off
-// before parsing the semver.
+// variantTag builds a candidate for a variant tag (1.31.2-alpine), whose
+// numeric core is what parses - mirroring how the docker provider splits the
+// variant off before parsing the semver.
 func variantTag(t *testing.T, tag string) model.Candidate {
 	t.Helper()
 	base, _ := version.SplitVariant(tag)
@@ -971,7 +980,8 @@ func TestRunRefreshesSha256ForAnchoredProducer(t *testing.T) {
 func TestRunHoldsCommitWhenVersionUnchanged(t *testing.T) {
 	const moved = "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"
 	pinned := strings.Repeat("a", 40)
-	// The producer's tag was force-moved to a new commit while its version held.
+	// The producer's tag was force-moved to a new commit while its version
+	// held.
 	register := func() {
 		provider.Register(fakeProvider{name: "holdcommit", candidates: []model.Candidate{
 			{Version: "2.0.0", Semver: mustSemver(t, "2.0.0"), Commit: moved},
@@ -1012,7 +1022,8 @@ func TestRunHoldsCommitWhenVersionUnchanged(t *testing.T) {
 }
 
 // A floating producer (track=) is expected to move, so a held follower of it
-// reports no move - the warning is reserved for an unexpectedly force-moved pin.
+// reports no move - the warning is reserved for an unexpectedly force-moved
+// pin.
 func TestRunHeldFloatingCommitDoesNotWarn(t *testing.T) {
 	const moved = "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"
 	pinned := strings.Repeat("a", 40)
@@ -1125,8 +1136,9 @@ func TestRunFollowerVersionComponentFindReplace(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, files, 2)
 
-	// <major.minor> needs the resolved value parsed back to semver - the default
-	// branch of followerCandidate does that, so the component token resolves.
+	// <major.minor> needs the resolved value parsed back to semver - the
+	// default branch of followerCandidate does that, so the component token
+	// resolves.
 	require.Equal(t, "image: series-2.4", files[1].Results[0].NewLine)
 }
 
@@ -1192,8 +1204,8 @@ func TestRunDockerTagAnchorsOnImageRef(t *testing.T) {
 
 func TestRunDockerVariantSelectsSameVariant(t *testing.T) {
 	// Upstream mixes bare and -alpine tags. A marker on an -alpine image must
-	// pick the newest -alpine, never a bare 1.29 (which would render 1.29-alpine,
-	// a tag that may not exist).
+	// pick the newest -alpine, never a bare 1.29 (which would render
+	// 1.29-alpine, a tag that may not exist).
 	provider.Register(fakeProvider{
 		name: "docker",
 		candidates: []model.Candidate{
@@ -1217,8 +1229,8 @@ func TestRunDockerVariantSelectsSameVariant(t *testing.T) {
 }
 
 func TestRunDockerVariantNoMatchFailsLoud(t *testing.T) {
-	// Only bare tags upstream, but the marker is on an -alpine image: rather than
-	// bump to a non-existent 1.29-alpine, selection finds no candidate.
+	// Only bare tags upstream, but the marker is on an -alpine image: rather
+	// than bump to a non-existent 1.29-alpine, selection finds no candidate.
 	provider.Register(fakeProvider{
 		name: "docker",
 		candidates: []model.Candidate{
@@ -1302,8 +1314,8 @@ func TestRunVerifySkippedOnBump(t *testing.T) {
 	cand.Commit = good
 	provider.Register(fakeProvider{name: "github", candidates: []model.Candidate{cand}})
 
-	// A version bump rewrites the pin from the chosen tag, so the old SHA is not
-	// verified - the new pin is correct by construction.
+	// A version bump rewrites the pin from the chosen tag, so the old SHA is
+	// not verified - the new pin is correct by construction.
 	dir := write(t, map[string]string{
 		".github/workflows/ci.yml": "# clover: provider=github repository=actions/checkout\n" +
 			"  - uses: actions/checkout@" + old + " # v1.0.0\n",
@@ -1651,8 +1663,9 @@ func TestRunVerifyBranchGlobDirective(t *testing.T) {
 		commitBranch: map[string]string{good: "release-1.0"}, // a release branch, not main
 	})
 
-	// verify-branch= enables the deep check (no run flag) and widens the allowed
-	// set to release branches; the value is a glob by default, like include.
+	// verify-branch= enables the deep check (no run flag) and widens the
+	// allowed set to release branches; the value is a glob by default, like
+	// include.
 	dir := write(t, map[string]string{
 		".github/workflows/ci.yml": "# clover: provider=github repository=x/y verify-branch=release-*\n" +
 			"  - uses: x/y@" + old + " # v1.0.0\n",
@@ -1706,8 +1719,8 @@ func write(t *testing.T, files map[string]string) string {
 }
 
 // writeRepo writes files into a temp dir marked as a repository root (a .git
-// marker) and carrying a .clover.yaml of the given project config, so a per-root
-// config resolver governs the scanned tree.
+// marker) and carrying a .clover.yaml of the given project config, so a
+// per-root config resolver governs the scanned tree.
 func writeRepo(t *testing.T, cloverYAML string, files map[string]string) string {
 	t.Helper()
 	files[".git"] = "gitdir: .\n"
@@ -1782,7 +1795,8 @@ func TestRunFollower(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, files, 2)
 
-	// a.txt sorts before b.txt; the producer resolves, then the follower reuses it.
+	// a.txt sorts before b.txt; the producer resolves, then the follower reuses
+	// it.
 	require.Equal(t, "2.0.0", files[0].Results[0].Resolved)
 	require.Equal(t, "2.0.0", files[1].Results[0].Resolved)
 	require.Equal(t, "follower: 2.0.0", files[1].Results[0].NewLine)
@@ -1871,6 +1885,38 @@ func TestRunToPinsExactVersion(t *testing.T) {
 	)
 }
 
+// TestRunToSendsNoQualifierHint confirms an explicit pin to another suffix
+// resolves against a provider that filters server-side on the qualifier hint.
+// The pin bypasses the located tag's variant scoping, so a hint would hide the
+// very tag it names.
+func TestRunToSendsNoQualifierHint(t *testing.T) {
+	var got string
+	provider.Register(fakeProvider{
+		name:       "pinqualifier",
+		qualifier:  &got,
+		qualFilter: true,
+		candidates: []model.Candidate{
+			candidate(t, "1.2.0-flavor-a"),
+			candidate(t, "1.2.0-flavor-b"),
+		},
+	})
+
+	dir := write(t, map[string]string{
+		"app.txt": "# clover: provider=pinqualifier repository=x/y\nversion: 1.2.0-flavor-a\n",
+	})
+
+	files, err := pipeline.Run(
+		context.Background(),
+		[]string{dir},
+		pipeline.WithTo("1.2.0-flavor-b"),
+	)
+	require.NoError(t, err)
+	require.NoError(t, files[0].Results[0].Err)
+	require.Empty(t, got, "an explicit pin sends no qualifier hint")
+	require.Equal(t, "1.2.0-flavor-b", files[0].Results[0].Resolved)
+	require.Equal(t, "version: 1.2.0-flavor-b", files[0].Results[0].NewLine)
+}
+
 // TestRunScopedRules confirms a run.rules entry applies its defaults only to
 // the markers its selectors match: the rule's prerelease opt-in frees the
 // matching provider's marker while the other file's marker stays on stable.
@@ -1901,8 +1947,8 @@ func TestRunScopedRules(t *testing.T) {
 }
 
 // TestRunDowngradeOverride confirms the run-level flag overrides the
-// per-directive downgrade rule: nil leaves the directive in force, true
-// forces a downgrade the directive did not permit, and false blocks one it did.
+// per-directive downgrade rule: nil leaves the directive in force, true forces
+// a downgrade the directive did not permit, and false blocks one it did.
 func TestRunDowngradeOverride(t *testing.T) {
 	provider.Register(fakeProvider{
 		name:       "downflag",
@@ -1941,8 +1987,8 @@ func TestRunDowngradeOverride(t *testing.T) {
 	require.Error(t, files[0].Results[0].Err, "flag overrode the directive to block")
 }
 
-// TestRunPrereleaseOverride confirms WithPrerelease(true) lets a marker select a
-// prerelease the per-directive rule would otherwise exclude.
+// TestRunPrereleaseOverride confirms WithPrerelease(true) lets a marker select
+// a prerelease the per-directive rule would otherwise exclude.
 func TestRunPrereleaseOverride(t *testing.T) {
 	provider.Register(fakeProvider{
 		name: "preflag",
@@ -2033,7 +2079,8 @@ func TestRunDanglingFollowSkips(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, files, 1)
 	require.True(t, files[0].Results[0].Skipped)
-	// The reason names the bare id the user wrote, not the internal namespaced key.
+	// The reason names the bare id the user wrote, not the internal namespaced
+	// key.
 	require.Equal(t, `unknown from "missing"`, files[0].Results[0].Reason)
 }
 

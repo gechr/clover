@@ -19,9 +19,10 @@ type cmdUpdate struct {
 	Dev    bool `help:"Install the latest source build"                          clib:"terse='Dev build',group='Options/Channel'"    xor:"channel"`
 }
 
-// updateConfig describes Clover for both self-update paths: the `update` command
-// (Homebrew) and the periodic check (which reads it for the display name, the
-// `clover update` command, and the GitHub repo behind the tag lookup).
+// updateConfig describes Clover for both self-update paths: the `update`
+// command (Homebrew) and the periodic check (which reads it for the display
+// name, the `clover update` command, and the GitHub repo behind the tag
+// lookup).
 func updateConfig() brew.Config {
 	return brew.New(
 		clive.Info{Module: module},

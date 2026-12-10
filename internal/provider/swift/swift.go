@@ -12,9 +12,10 @@ import (
 
 // Provider resolves Swift toolchain versions from swift.org's public,
 // unauthenticated release index. The index is a single JSON listing of every
-// release, so the provider fetches it once and lets the framework own selection;
-// it lists candidates and tags each with the publication date and SDK checksums
-// the index returns for free, which cooldown and followers consume.
+// release, so the provider fetches it once and lets the framework own
+// selection; it lists candidates and tags each with the publication date and
+// SDK checksums the index returns for free, which cooldown and followers
+// consume.
 type Provider struct {
 	transport http.RoundTripper // overridable for tests; nil uses the cached default
 

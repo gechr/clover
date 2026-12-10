@@ -11,11 +11,11 @@ import (
 
 // Inference is what auto-detection resolved for a `provider=auto` marker from
 // its target line: the real provider plus any provider parameters readable from
-// the line. Empty parameter fields mean the line did not carry that detail.
-// A follower is the one shape whose inference names no upstream of its own: it
+// the line. Empty parameter fields mean the line did not carry that detail. A
+// follower is the one shape whose inference names no upstream of its own: it
 // carries From, Value and Pattern instead, and its Provider is
-// [constant.ProviderFollow] so the walk below does not read it as a decline.
-// ID is the mirror of From, set on the producer a follower was paired with.
+// [constant.ProviderFollow] so the walk below does not read it as a decline. ID
+// is the mirror of From, set on the producer a follower was paired with.
 type Inference struct {
 	Chart      string
 	From       string
@@ -141,10 +141,11 @@ func NewTable(path string) Table {
 // An inference may decline the line by naming no provider, and the walk
 // continues past it. A shape whose provider is not fixed by the route reads it
 // from the file - a pre-commit rev is tracked on whichever forge its repo: URL
-// names - so recognizing the shape and resolving it to a provider are two steps,
-// and only the second can fail. Declining keeps that failure indistinguishable
-// from never having matched, rather than surfacing a provider-less inference
-// that every caller downstream would have to guard against.
+// names - so recognizing the shape and resolving it to a provider are two
+// steps, and only the second can fail. Declining keeps that failure
+// indistinguishable from never having matched, rather than surfacing a
+// provider-less inference that every caller downstream would have to guard
+// against.
 func (t Table) Infer(lines []string, target int) (Inference, bool) {
 	if target < 0 || target >= len(lines) {
 		return Inference{}, false
@@ -176,11 +177,11 @@ func Infer(path string, lines []string, target int) (Inference, bool) {
 const gitlabHost = "gitlab.com"
 
 // componentReference extracts the host and project path from a GitLab CI/CD
-// component reference, e.g. "component: gitlab.com/org/proj/comp@1.2.3" ->
-// ("", "org/proj"). The component name (the last path segment) is dropped,
-// since versions are the project's tags, and the default gitlab.com host is
-// returned empty. A first segment that does not look like a host, or a
-// reference carrying a variable like $CI_SERVER_FQDN, yields no reference.
+// component reference, e.g. "component: gitlab.com/org/proj/comp@1.2.3" -> ("",
+// "org/proj"). The component name (the last path segment) is dropped, since
+// versions are the project's tags, and the default gitlab.com host is returned
+// empty. A first segment that does not look like a host, or a reference
+// carrying a variable like $CI_SERVER_FQDN, yields no reference.
 func componentReference(line string) (string, string) {
 	_, after, ok := strings.Cut(line, "component:")
 	if !ok {
@@ -232,11 +233,11 @@ func toolVersionsKey(line string) string {
 	return fields[0]
 }
 
-// pypiPackage extracts the package name from the first dependency specifier
-// on the line, as the project spells it - the provider normalizes it per
-// PEP 503. The requirement rewriter demands exactly one specifier, so when the
-// marker resolves, the first is the only one and the name always belongs to
-// the version bumped.
+// pypiPackage extracts the package name from the first dependency specifier on
+// the line, as the project spells it - the provider normalizes it per PEP 503.
+// The requirement rewriter demands exactly one specifier, so when the marker
+// resolves, the first is the only one and the name always belongs to the
+// version bumped.
 func pypiPackage(line string) string {
 	specs := requirementSpecs(line)
 	if len(specs) == 0 {
@@ -253,8 +254,8 @@ type githubTool struct {
 	tagPrefix  string
 }
 
-// tofuTool is the source of OpenTofu toolchain releases, referenced by both
-// the mise tofu tool and a .tofu file's required_version constraint.
+// tofuTool is the source of OpenTofu toolchain releases, referenced by both the
+// mise tofu tool and a .tofu file's required_version constraint.
 var tofuTool = githubTool{repository: "opentofu/opentofu"}
 
 // The mise* registry maps (miseRegistryTools and its per-ecosystem siblings)
@@ -272,8 +273,9 @@ var miseGithubTools = map[string]githubTool{
 	"opentofu": tofuTool,
 	"tofu":     tofuTool,
 	// Core mise runtimes (backends = ["core:..."]) whose upstream tags cleanly
-	// carry the pinned version. Runtimes with exotic tag schemes (ruby's v3_4_1,
-	// swift's swift-6.0-RELEASE, multi-vendor java) are deliberately absent.
+	// carry the pinned version. Runtimes with exotic tag schemes (ruby's
+	// v3_4_1, swift's swift-6.0-RELEASE, multi-vendor java) are deliberately
+	// absent.
 	"bun":    {repository: "oven-sh/bun", tagPrefix: "bun-"},
 	"deno":   {repository: "denoland/deno"},
 	"elixir": {repository: "elixir-lang/elixir"},
@@ -371,11 +373,11 @@ func inferRequirement(s subject) Inference {
 }
 
 // inferRegistrySource reads the source address governing the target line's
-// version constraint, which lives on a sibling line of the enclosing block. Both
-// things a Terraform registry serves are reached the same way: a provider named
-// by a required_providers entry, or a module named by a module block. A version
-// belonging to neither infers no source, so the marker is left unresolved rather
-// than pointed at a registry that never served it.
+// version constraint, which lives on a sibling line of the enclosing block.
+// Both things a Terraform registry serves are reached the same way: a provider
+// named by a required_providers entry, or a module named by a module block. A
+// version belonging to neither infers no source, so the marker is left
+// unresolved rather than pointed at a registry that never served it.
 func inferRegistrySource(name string) inferFunc {
 	return func(s subject) Inference {
 		return Inference{Provider: name, Source: registrySource(s.lines, s.target)}
@@ -391,8 +393,8 @@ func inferHelmDependency(s subject) Inference {
 }
 
 // LookupTool resolves a mise tool name to the GitHub repository whose tags
-// carry its releases and the tag prefix those tags wear, consulting the
-// curated [miseGithubTools] map then the generated registry maps.
+// carry its releases and the tag prefix those tags wear, consulting the curated
+// [miseGithubTools] map then the generated registry maps.
 func LookupTool(name string) (string, string, bool) {
 	if tool, found := miseGithubTools[name]; found {
 		return tool.repository, tool.tagPrefix, true
@@ -403,8 +405,8 @@ func LookupTool(name string) (string, string, bool) {
 	return "", "", false
 }
 
-// ToolNames returns every tool name [LookupTool] resolves, naturally sorted,
-// so a mistyped name can be met with a suggestion. It covers the GitHub-released
+// ToolNames returns every tool name [LookupTool] resolves, naturally sorted, so
+// a mistyped name can be met with a suggestion. It covers the GitHub-released
 // tools only, the ones a `tool=` key names; an ecosystem tool is reached by its
 // package name, not this map.
 func ToolNames() []string {
@@ -446,16 +448,16 @@ var miseEcosystems = []struct {
 
 // misePackage returns the ecosystem package a mise tool key installs - the
 // pipx:, npm:, or cargo: backend the generated maps recorded - or "" when the
-// key names no ecosystem tool. A tool resolves to one provider, so it appears in
-// at most one map.
+// key names no ecosystem tool. A tool resolves to one provider, so it appears
+// in at most one map.
 func misePackage(key string) string {
 	pkg, _ := miseEcosystem(key)
 	return pkg
 }
 
-// miseEcosystem returns both halves of that answer: the package and the provider
-// that resolves it. A route knows its own provider and needs only the package;
-// an inference reading a tool name from a variable has neither.
+// miseEcosystem returns both halves of that answer: the package and the
+// provider that resolves it. A route knows its own provider and needs only the
+// package; an inference reading a tool name from a variable has neither.
 func miseEcosystem(key string) (string, string) {
 	for _, e := range miseEcosystems {
 		if pkg, ok := e.tools[key]; ok {
@@ -489,8 +491,8 @@ func miseTool(key string) (string, string) {
 }
 
 // actionRepository extracts the owner/repo from a GitHub Actions uses: pin,
-// e.g. "uses: gechr/actions/.github/workflows/lint.yaml@<sha>" -> "gechr/actions".
-// It returns "" when the line is not an owner/repo reference.
+// e.g. "uses: gechr/actions/.github/workflows/lint.yaml@<sha>" ->
+// "gechr/actions". It returns "" when the line is not an owner/repo reference.
 func actionRepository(line string) string {
 	_, after, ok := strings.Cut(line, "uses:")
 	if !ok {
@@ -512,10 +514,10 @@ func actionRepository(line string) string {
 }
 
 // imageReference splits the registry host and repository path from a container
-// image reference on a FROM or image: line, e.g.
-// "FROM ghcr.io/owner/img:1.2" -> ("ghcr.io", "owner/img") and
-// "FROM nginx:1.27" -> ("", "nginx"). The registry is empty for Docker Hub,
-// where the first segment is a path component, not a host.
+// image reference on a FROM or image: line, e.g. "FROM ghcr.io/owner/img:1.2"
+// -> ("ghcr.io", "owner/img") and "FROM nginx:1.27" -> ("", "nginx"). The
+// registry is empty for Docker Hub, where the first segment is a path
+// component, not a host.
 func imageReference(line string) (string, string) {
 	ref := imageToken(line)
 	if ref == "" {
@@ -564,8 +566,8 @@ func trackedTag(ref string) string {
 // for, so it never infers track.
 var floatingTag = regexp.MustCompile(`^[a-z]+(-[a-z]+)*$`)
 
-// dockerScheme prefixes the image reference of a workflow container job:
-// uses: docker://<image>.
+// dockerScheme prefixes the image reference of a workflow container job: uses:
+// docker://<image>.
 const dockerScheme = "docker://"
 
 // imageToken extracts the image reference from a Dockerfile FROM instruction, a
@@ -590,8 +592,8 @@ func imageToken(line string) string {
 	return ""
 }
 
-// fromImage returns the image from the arguments of a FROM instruction, skipping
-// flags like --platform= and ignoring a trailing AS stage name.
+// fromImage returns the image from the arguments of a FROM instruction,
+// skipping flags like --platform= and ignoring a trailing AS stage name.
 func fromImage(rest string) string {
 	for field := range strings.FieldsSeq(rest) {
 		if strings.HasPrefix(field, "--") {
@@ -611,15 +613,16 @@ func isRegistryHost(segment string) bool {
 
 // yamlScalar extracts the value of a YAML mapping scalar - an image: or uses:
 // value - stripping surrounding quotes and any inline comment. A quoted scalar
-// ends at its closing quote, so a trailing `# comment` is dropped (`"nginx:1.27"
-// # pin` -> `nginx:1.27`); an unquoted scalar ends at an inline ` #` comment.
-// Without this the quote or comment rides along into the reference and the
-// repository is misread (`"actions/checkout` instead of `actions/checkout`).
+// ends at its closing quote, so a trailing `# comment` is dropped
+// (`"nginx:1.27" # pin` -> `nginx:1.27`); an unquoted scalar ends at an inline
+// ` #` comment. Without this the quote or comment rides along into the
+// reference and the repository is misread (`"actions/checkout` instead of
+// `actions/checkout`).
 //
 // This stays a line-level reader, not a YAML parser: it honors each quote
 // style's escape rule so the closing quote is found correctly, but does not
-// interpret the richer escapes (\n, \uXXXX, block scalars) that never appear in a
-// version reference. An exotic value it cannot read becomes a reference the
+// interpret the richer escapes (\n, \uXXXX, block scalars) that never appear in
+// a version reference. An exotic value it cannot read becomes a reference the
 // verify gate rejects, so the line is skipped rather than misread.
 func yamlScalar(s string) string {
 	s = strings.TrimSpace(s)
@@ -636,9 +639,9 @@ func yamlScalar(s string) string {
 }
 
 // doubleQuoted returns the value of a YAML double-quoted scalar from the text
-// after its opening quote: it ends at the first unescaped ", unescaping \" and \\
-// (the only escapes a version reference can carry). An unterminated quote yields
-// the rest of the line.
+// after its opening quote: it ends at the first unescaped ", unescaping \" and
+// \\ (the only escapes a version reference can carry). An unterminated quote
+// yields the rest of the line.
 func doubleQuoted(s string) string {
 	var b strings.Builder
 	for i := 0; i < len(s); i++ {
@@ -656,9 +659,9 @@ func doubleQuoted(s string) string {
 }
 
 // singleQuoted returns the value of a YAML single-quoted scalar from the text
-// after its opening quote: it ends at the first single quote that is not doubled,
-// since YAML escapes a literal quote by doubling it. An unterminated quote yields
-// the rest of the line.
+// after its opening quote: it ends at the first single quote that is not
+// doubled, since YAML escapes a literal quote by doubling it. An unterminated
+// quote yields the rest of the line.
 func singleQuoted(s string) string {
 	var b strings.Builder
 	for i := 0; i < len(s); i++ {

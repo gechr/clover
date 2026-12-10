@@ -13,26 +13,25 @@ import (
 )
 
 // init asserts the built-in route table's two structural invariants: every
-// route glob compiles, the guarantee matchPath relies on (every glob constant in
-// this file appears as a route guard, so checking the table covers them all),
-// and a route that dispatches a provider also carries an inference.
+// route glob compiles, the guarantee matchPath relies on (every glob constant
+// in this file appears as a route guard, so checking the table covers them
+// all), and a route that dispatches a provider also carries an inference.
 //
-// The second is the one a new route is liable to break. A provider-bearing route
-// with no infer compiles cleanly and dispatches correctly for an explicit
+// The second is the one a new route is liable to break. A provider-bearing
+// route with no infer compiles cleanly and dispatches correctly for an explicit
 // provider, but [Table.Infer] skips it, so the shape silently stops being
 // auto-detected - a failure with no error to trace.
 //
 // It deliberately does not hold in reverse. A route with an inference but no
 // provider guard is detection-only, which is what a shape whose provider is not
-// fixed needs: a pre-commit rev resolves to whichever forge its repo: URL names,
-// so no single provider could guard it. Such a route constrains nothing extra in
-// [For], and the rewriter it dispatches is reached through the guards it does
-// declare.
-// It also enforces the table's two positional invariants, which were previously
-// carried by comments. A property that holds only because of where a route sits
-// is invisible to any test of that route alone, and a comment describing it
-// expires the moment someone inserts above it - which is how a follower's
-// dispatch came to be shadowed by a route added far away.
+// fixed needs: a pre-commit rev resolves to whichever forge its repo: URL
+// names, so no single provider could guard it. Such a route constrains nothing
+// extra in [For], and the rewriter it dispatches is reached through the guards
+// it does declare. It also enforces the table's two positional invariants,
+// which were previously carried by comments. A property that holds only because
+// of where a route sits is invisible to any test of that route alone, and a
+// comment describing it expires the moment someone inserts above it - which is
+// how a follower's dispatch came to be shadowed by a route added far away.
 func init() {
 	seenUnvalued, seenCatchAll := false, false
 	for _, r := range routes {
@@ -47,9 +46,10 @@ func init() {
 			))
 		}
 
-		// A follower is identified only by its value, so any route above one can
-		// shadow it by matching the follower's own target line. Keeping every
-		// value-gated route first makes that impossible rather than unlikely.
+		// A follower is identified only by its value, so any route above one
+		// can shadow it by matching the follower's own target line. Keeping
+		// every value-gated route first makes that impossible rather than
+		// unlikely.
 		if r.when.value == "" {
 			seenUnvalued = true
 		} else if seenUnvalued {
@@ -61,8 +61,8 @@ func init() {
 			))
 		}
 
-		// The catch-all matches everything, so anything after it is unreachable -
-		// dead code that looks live.
+		// The catch-all matches everything, so anything after it is
+		// unreachable - dead code that looks live.
 		if seenCatchAll {
 			panic("match: a route follows the empty-condition catch-all, so it can never match")
 		}
@@ -73,10 +73,11 @@ func init() {
 	}
 }
 
-// Rewriter locates the version a target line carries. Implementations range from
-// the shape-based [Smart] rewriter to format-specific ones. Locate is offline and
-// pure, so lint runs it to validate a marker without resolving anything; the
-// [Location] it returns renders the line once a candidate is resolved.
+// Rewriter locates the version a target line carries. Implementations range
+// from the shape-based [Smart] rewriter to format-specific ones. Locate is
+// offline and pure, so lint runs it to validate a marker without resolving
+// anything; the [Location] it returns renders the line once a candidate is
+// resolved.
 type Rewriter interface {
 	// Locate extracts the version currently on the line, erroring when the
 	// rewriter cannot act on it (no target, ambiguous, or malformed).
@@ -84,48 +85,52 @@ type Rewriter interface {
 }
 
 // Location is what a Rewriter found on a target line: the common anchors the
-// pipeline reads (Current, Semver, NeedsDigest) plus the ability to render itself
-// for a resolved candidate. Each rewriter returns its own implementation, so the
-// renderer-specific state (spans, captures) stays private to the rewriter that
-// produced it rather than piling into a shared struct.
+// pipeline reads (Current, Semver, NeedsDigest) plus the ability to render
+// itself for a resolved candidate. Each rewriter returns its own
+// implementation, so the renderer-specific state (spans, captures) stays
+// private to the rewriter that produced it rather than piling into a shared
+// struct.
 type Location interface {
-	// Current is the version text currently on the line, recorded as the old value.
+	// Current is the version text currently on the line, recorded as the old
+	// value.
 	Current() string
-	// Semver is the parsed core of the current version, nil when unparseable. It
-	// anchors selection.
+	// Semver is the parsed core of the current version, nil when unparseable.
+	// It anchors selection.
 	Semver() *version.Version
-	// NeedsDigest reports whether rendering will rewrite a content digest, so the
-	// pipeline knows to resolve one for the candidate.
+	// NeedsDigest reports whether rendering will rewrite a content digest, so
+	// the pipeline knows to resolve one for the candidate.
 	NeedsDigest() bool
-	// Render rewrites the line for the resolved candidate, returning the new line
-	// and whether it changed. It errors rather than reporting a silent no-op when
-	// the candidate lacks a field it needs or the located span no longer fits.
+	// Render rewrites the line for the resolved candidate, returning the new
+	// line and whether it changed. It errors rather than reporting a silent
+	// no-op when the candidate lacks a field it needs or the located span no
+	// longer fits.
 	Render(line string, candidate model.Candidate) (string, bool, error)
 }
 
-// SecurePin is the optional capability of a [Location] whose target pins a secure
-// value beside the version - an action commit SHA or an image content digest.
-// Pinned reports the value currently on the line, so a run can cross-check it
-// against the value the resolved tag reports and catch a committed pin that no
-// longer matches upstream.
+// SecurePin is the optional capability of a [Location] whose target pins a
+// secure value beside the version - an action commit SHA or an image content
+// digest. Pinned reports the value currently on the line, so a run can
+// cross-check it against the value the resolved tag reports and catch a
+// committed pin that no longer matches upstream.
 type SecurePin interface {
 	Pinned() string
 }
 
 // Renderer is the optional capability of a [Location] that can report the exact
 // version text it will write for a candidate, which may differ from the
-// candidate's raw version once restyled (a stripped variant, a re-precisioned or
-// re-prefixed core). The pipeline resolves a digest for this text rather than the
-// raw candidate, so a pinned image's digest always describes the tag written. It
-// also marks the target as restyling, so selection drops any candidate that is
-// not version-shaped (see [Shaped]) - restyling cannot write one faithfully.
+// candidate's raw version once restyled (a stripped variant, a re-precisioned
+// or re-prefixed core). The pipeline resolves a digest for this text rather
+// than the raw candidate, so a pinned image's digest always describes the tag
+// written. It also marks the target as restyling, so selection drops any
+// candidate that is not version-shaped (see [Shaped]) - restyling cannot write
+// one faithfully.
 type Renderer interface {
 	Rendered(candidate model.Candidate) string
 }
 
-// anchored carries the Current/Semver anchors every Location exposes; a concrete
-// located embeds it, adds its own spans, and overrides Render (and NeedsDigest
-// when it rewrites a digest).
+// anchored carries the Current/Semver anchors every Location exposes; a
+// concrete located embeds it, adds its own spans, and overrides Render (and
+// NeedsDigest when it rewrites a digest).
 type anchored struct {
 	raw    string
 	semver *version.Version
@@ -145,9 +150,9 @@ type Context struct {
 }
 
 // conditions guards a route; every set field must match (AND). path uses a
-// doublestar (**-aware) glob - the right dialect for file paths, where **
-// spans directories - while lineMatch reuses the token pattern engine for the
-// target line's content. Both are optional; an empty field matches any.
+// doublestar (**-aware) glob - the right dialect for file paths, where ** spans
+// directories - while lineMatch reuses the token pattern engine for the target
+// line's content. Both are optional; an empty field matches any.
 type conditions struct {
 	path      string
 	lineMatch *pattern.Pattern
@@ -170,9 +175,9 @@ func (c conditions) match(ctx Context) bool {
 	}
 }
 
-// matchPath reports whether path matches the doublestar glob. Only the
-// built-in globs reach it, each validated once at init, so the per-call
-// validation is skipped.
+// matchPath reports whether path matches the doublestar glob. Only the built-in
+// globs reach it, each validated once at init, so the per-call validation is
+// skipped.
 func matchPath(glob, path string) bool {
 	return doublestar.MatchUnvalidated(glob, path)
 }
@@ -204,9 +209,9 @@ const toolVersionsGlob = "**/.tool-versions"
 const dockerfileGlob = "**/{Dockerfile,Containerfile,*.Dockerfile,*.Containerfile}*"
 
 // MiseFile reports whether path is a file mise reads tool pins from (its own
-// configuration or asdf's .tool-versions), where a bare single-number pin
-// (node = "24") means major precision rather than a calendar tag, so selection
-// may relax its scheme guard.
+// configuration or asdf's .tool-versions), where a bare single-number pin (node
+// = "24") means major precision rather than a calendar tag, so selection may
+// relax its scheme guard.
 func MiseFile(path string) bool {
 	return matchPath(miseGlob, path) || matchPath(toolVersionsGlob, path)
 }
@@ -244,8 +249,8 @@ func SwiftVersionFile(path string) bool {
 const packageSwiftGlob = "**/Package.swift"
 
 // PackageSwiftFile reports whether path is a SwiftPM manifest. The declaration
-// has to stay at the top of the file - SwiftPM below 6.0 rejects one that is not
-// the first line - so a directive comment cannot sit above it and annotate
+// has to stay at the top of the file - SwiftPM below 6.0 rejects one that is
+// not the first line - so a directive comment cannot sit above it and annotate
 // proposes a sidecar instead.
 func PackageSwiftFile(path string) bool {
 	return matchPath(packageSwiftGlob, path)
@@ -261,12 +266,12 @@ func CommentPin(path string) bool {
 }
 
 // packageSwiftLabel matches a manifest's tools-version key up to the version it
-// declares: case-folded as SwiftPM folds it, and tolerant of the optional spaces
-// it accepts around the colon.
+// declares: case-folded as SwiftPM folds it, and tolerant of the optional
+// spaces it accepts around the colon.
 const packageSwiftLabel = `(?i)^\s*\/\/\s*swift-tools-version\s*:\s*`
 
-// packageSwiftDeclaration matches the declaration line, shared by the route that
-// claims it and the inference that keeps to the topmost one.
+// packageSwiftDeclaration matches the declaration line, shared by the route
+// that claims it and the inference that keeps to the topmost one.
 var packageSwiftDeclaration = mustPattern("/" + packageSwiftLabel + `\d/`)
 
 // inferToolsVersion claims a manifest's tools-version declaration, which is the
@@ -302,9 +307,9 @@ func SidecarFind(path string) (string, bool) {
 	return "", false
 }
 
-// nodeVersionGlob matches the .node-version and .nvmrc files whose whole line is
-// the pinned runtime version. Neither has a comment syntax, so a marker for one
-// lives in a sidecar or is synthesized by run --infer.
+// nodeVersionGlob matches the .node-version and .nvmrc files whose whole line
+// is the pinned runtime version. Neither has a comment syntax, so a marker for
+// one lives in a sidecar or is synthesized by run --infer.
 const nodeVersionGlob = "**/{.node-version,.nvmrc}"
 
 // NodeVersionFile reports whether path is a .node-version or .nvmrc file, the
@@ -321,10 +326,10 @@ const pyprojectGlob = "**/pyproject.toml"
 // the toolchain.
 const rustToolchainGlob = "**/rust-toolchain.toml"
 
-// rustToolchainBareGlob matches the legacy bare rust-toolchain file, whose whole
-// line is the pinned toolchain version. It holds only the version itself, with no
-// room for a comment, so a marker for it lives in a sidecar or is synthesized by
-// run --infer.
+// rustToolchainBareGlob matches the legacy bare rust-toolchain file, whose
+// whole line is the pinned toolchain version. It holds only the version itself,
+// with no room for a comment, so a marker for it lives in a sidecar or is
+// synthesized by run --infer.
 const rustToolchainBareGlob = "**/rust-toolchain"
 
 // RustToolchainFile reports whether path is a legacy bare rust-toolchain file,
@@ -343,22 +348,22 @@ const helmChartGlob = "**/Chart.yaml"
 
 // workflowGlob matches any YAML document, the scope of the setup-action version
 // inputs. It is not narrowed to .github/workflows: a composite action's
-// action.yml passes the same inputs to the same actions, and a reusable workflow
-// may live anywhere a caller references it.
+// action.yml passes the same inputs to the same actions, and a reusable
+// workflow may live anywhere a caller references it.
 const workflowGlob = "**/*.{yml,yaml}"
 
 // preCommitGlob matches a pre-commit configuration, whose repos entries each
 // pin a hook repository across sibling repo and rev fields. Only the default
-// filename is matched: pre-commit reads any file passed to --config, but a
-// rev: elsewhere in a repository is not a hook pin.
+// filename is matched: pre-commit reads any file passed to --config, but a rev:
+// elsewhere in a repository is not a hook pin.
 const preCommitGlob = "**/.pre-commit-config.{yaml,yml}"
 
 // terraformGlob matches Terraform configuration files, whose required_version
 // constraint pins the toolchain.
 const terraformGlob = "**/*.tf"
 
-// tofuGlob matches OpenTofu configuration files. The .tofu extension is the
-// one unambiguous OpenTofu signal, since .tf contents are identical for both
+// tofuGlob matches OpenTofu configuration files. The .tofu extension is the one
+// unambiguous OpenTofu signal, since .tf contents are identical for both
 // toolchains.
 const tofuGlob = "**/*.tofu"
 
@@ -383,14 +388,14 @@ var routes = []route{
 		// A follower projecting a commit or sha256 onto its own line; the hash
 		// rewriter swaps the existing hex token.
 		//
-		// The followers dispatch first, and that ordering is the guard. A follower
-		// is identified by its value, which no other route conditions on, so
-		// nothing below can be shadowed by putting them here - while a follower
-		// placed lower is shadowed by any route whose guards its context happens
-		// to satisfy. That is not hypothetical: a detection-only route matching a
-		// bare hex token in the same file would claim a follower's own target
-		// line. Auto-detection is unaffected either way, since [Table.Infer] skips
-		// routes carrying no inference.
+		// The followers dispatch first, and that ordering is the guard. A
+		// follower is identified by its value, which no other route conditions
+		// on, so nothing below can be shadowed by putting them here - while a
+		// follower placed lower is shadowed by any route whose guards its
+		// context happens to satisfy. That is not hypothetical: a
+		// detection-only route matching a bare hex token in the same file would
+		// claim a follower's own target line. Auto-detection is unaffected
+		// either way, since [Table.Infer] skips routes carrying no inference.
 		when:     conditions{value: constant.ValueCommit},
 		rewriter: NewHash(),
 	},
@@ -399,9 +404,9 @@ var routes = []route{
 		rewriter: NewHash(),
 	},
 	{
-		// A digest-pinned workflow container job: uses: docker://img:tag@sha256:… .
-		// The docker:// scheme marks the reference as an image, so it must precede
-		// the action uses: routes.
+		// A digest-pinned workflow container job: uses:
+		// docker://img:tag@sha256:… . The docker:// scheme marks the reference
+		// as an image, so it must precede the action uses: routes.
 		when: conditions{
 			path: "**/*.{yml,yaml}",
 			lineMatch: mustPattern(
@@ -423,11 +428,11 @@ var routes = []route{
 		rewriter: NewDockerTag(),
 	},
 	{
-		// A SHA-pinned GitHub Actions reference: uses: owner/repo@<40-hex> # vX.Y.Z,
-		// updated SHA + version comment in lockstep. Scoped to YAML, the only place a
-		// real uses: lives, so annotate never fires on an example in Markdown prose.
-		// The whitespace around uses: anchors it to a list key, not a substring like
-		// reuses:.
+		// A SHA-pinned GitHub Actions reference: uses: owner/repo@<40-hex> #
+		// vX.Y.Z, updated SHA + version comment in lockstep. Scoped to YAML,
+		// the only place a real uses: lives, so annotate never fires on an
+		// example in Markdown prose. The whitespace around uses: anchors it to
+		// a list key, not a substring like reuses:.
 		when: conditions{
 			path:      "**/*.{yml,yaml}",
 			lineMatch: mustPattern(`/\s+uses:\s+.+@[0-9a-fA-F]{40}\b/`),
@@ -438,8 +443,8 @@ var routes = []route{
 	},
 	{
 		// A tag-pinned GitHub Actions reference: uses: owner/repo@vX.Y.Z. The
-		// action-tag rewriter converts it to the secure pin format (@<sha> with a
-		// # version comment) rather than bumping the tag in place - clover is
+		// action-tag rewriter converts it to the secure pin format (@<sha> with
+		// a # version comment) rather than bumping the tag in place - clover is
 		// secure by default. Must follow the SHA-pinned route, which claims the
 		// pins whose version lives in the trailing comment.
 		when: conditions{
@@ -496,9 +501,10 @@ var routes = []route{
 		rewriter: NewDockerTag(),
 	},
 	{
-		// A GitLab CI/CD component include: component: <host>/<project>/<name>@<version>.
-		// The version is the only version-shaped token on the line, so the smart
-		// rewriter bumps it in place.
+		// A GitLab CI/CD component include: component:
+		// <host>/<project>/<name>@<version>. The version is the only
+		// version-shaped token on the line, so the smart rewriter bumps it in
+		// place.
 		when: conditions{
 			path:      "**/*.{yml,yaml}",
 			lineMatch: mustPattern("* component: *@*"),
@@ -510,14 +516,16 @@ var routes = []route{
 	{
 		// The frozen form `pre-commit autoupdate --freeze` writes: the rev is a
 		// commit SHA and its tag lives in a trailing comment. It is the secure
-		// spelling of the pin below - immutable where a tag can be moved - so it
-		// is matched first and rewritten as a unit, SHA and comment together.
+		// spelling of the pin below - immutable where a tag can be moved - so
+		// it is matched first and rewritten as a unit, SHA and comment
+		// together.
 		//
-		// Rewriting one needs the commit a resolved tag points at, which only the
-		// github provider supplies, so the inference declines any other forge -
-		// annotating a marker that could never resolve is the alarm nobody can
-		// act on. An explicitly annotated frozen rev elsewhere still fails loudly
-		// at render, naming the missing commit, since that noise was opted into.
+		// Rewriting one needs the commit a resolved tag points at, which only
+		// the github provider supplies, so the inference declines any other
+		// forge - annotating a marker that could never resolve is the alarm
+		// nobody can act on. An explicitly annotated frozen rev elsewhere still
+		// fails loudly at render, naming the missing commit, since that noise
+		// was opted into.
 		when: conditions{
 			path:      preCommitGlob,
 			lineMatch: mustPattern(`/^\s*rev\s*:\s*["']?[0-9a-fA-F]{40}\b/`),
@@ -527,15 +535,15 @@ var routes = []route{
 	},
 	{
 		// A pre-commit hook repository's pin, e.g. `rev: v5.0.0`. The forge is
-		// whichever the entry's sibling repo: URL names, so the route declares no
-		// provider and leaves that to its inference.
+		// whichever the entry's sibling repo: URL names, so the route declares
+		// no provider and leaves that to its inference.
 		//
-		// The pattern requires a dotted numeric rev, so a commit SHA - which holds
-		// no dot - can never match. The frozen route above claims those first, and
-		// this exclusion is the standing guard behind it: were a frozen rev to
-		// reach the smart rewriter, the comment's version would be the line's only
-		// version-shaped token, so it would be bumped alone and the SHA - the part
-		// that actually selects the code - left behind.
+		// The pattern requires a dotted numeric rev, so a commit SHA - which
+		// holds no dot - can never match. The frozen route above claims those
+		// first, and this exclusion is the standing guard behind it: were a
+		// frozen rev to reach the smart rewriter, the comment's version would
+		// be the line's only version-shaped token, so it would be bumped alone
+		// and the SHA - the part that actually selects the code - left behind.
 		when: conditions{
 			path:      preCommitGlob,
 			lineMatch: mustPattern(`/^\s*rev\s*:\s*["']?v?\d+(\.\d+)+/`),
@@ -545,11 +553,12 @@ var routes = []route{
 	},
 	{
 		// The version input of a toolchain setup action: `go-version: '1.24.0'`
-		// under actions/setup-go. The input name alone identifies the toolchain -
-		// no action is so widely mirrored that another meaning is plausible - so
-		// the enclosing step's uses: is not consulted. That also lets the same
-		// pin resolve where it is written as a workflow-level env: value or a CI
-		// variable, which is the same fact spelled elsewhere.
+		// under actions/setup-go. The input name alone identifies the
+		// toolchain - no action is so widely mirrored that another meaning is
+		// plausible - so the enclosing step's uses: is not consulted. That also
+		// lets the same pin resolve where it is written as a workflow-level
+		// env: value or a CI variable, which is the same fact spelled
+		// elsewhere.
 		when: conditions{
 			path:      workflowGlob,
 			lineMatch: setupInput("go-version"),
@@ -591,8 +600,8 @@ var routes = []route{
 	},
 	{
 		// hashicorp/setup-terraform, whose input is underscored rather than
-		// hyphenated. The product is terraform itself, as for a required_version
-		// constraint.
+		// hyphenated. The product is terraform itself, as for a
+		// required_version constraint.
 		when: conditions{
 			path:      workflowGlob,
 			lineMatch: setupInput("terraform_version"),
@@ -602,11 +611,11 @@ var routes = []route{
 		rewriter: NewSmart(),
 	},
 	{
-		// A Dockerfile build argument naming a tool: ARG GO_VERSION=1.24.0, or the
-		// same as an ENV in either the = or the legacy space-separated spelling.
-		// The tool the name places decides the provider, so the route declares
-		// none and leaves that to its inference, which declines a name it cannot
-		// place.
+		// A Dockerfile build argument naming a tool: ARG GO_VERSION=1.24.0, or
+		// the same as an ENV in either the = or the legacy space-separated
+		// spelling. The tool the name places decides the provider, so the route
+		// declares none and leaves that to its inference, which declines a name
+		// it cannot place.
 		when: conditions{
 			path: dockerfileGlob,
 			lineMatch: mustPattern(
@@ -618,8 +627,9 @@ var routes = []route{
 	},
 	{
 		// The same variable as a YAML mapping value: a workflow env: entry or a
-		// GitLab CI variables: entry. Nested only, so a top-level key is not read
-		// as a variable, and refused inside a matrix like any other pin there.
+		// GitLab CI variables: entry. Nested only, so a top-level key is not
+		// read as a variable, and refused inside a matrix like any other pin
+		// there.
 		when: conditions{
 			path:      workflowGlob,
 			lineMatch: mustPattern(`/^\s+[A-Z][A-Z0-9_]*_VERSION\s*:\s*["']?v?\d/`),
@@ -628,18 +638,20 @@ var routes = []route{
 		rewriter: NewSmart(),
 	},
 	{
-		// The checksum variable beside one of those: ARG GO_SHA256=<64 hex>, in any
-		// of the suffix spellings. The value is what the route gates on, so a
-		// name-shaped guess never reaches a line holding something else, and the
-		// inference pairs the line with the sibling version variable it follows.
+		// The checksum variable beside one of those: ARG GO_SHA256=<64 hex>, in
+		// any of the suffix spellings. The value is what the route gates on, so
+		// a name-shaped guess never reaches a line holding something else, and
+		// the inference pairs the line with the sibling version variable it
+		// follows.
 		//
-		// The rewriter is Smart, not Hash, even though the line holds a hash. Every
-		// legitimate path here carries value=sha256 and is claimed by the follower
-		// routes at the top of this table, and [Table.Infer] never reads the rewriter
-		// at all - so the only marker this field decides is an explicit provider
-		// pointed at a sum line, which is always a mistake. Smart locating nothing
-		// there is the point: Hash would locate the hex and splice the resolved
-		// version over it, turning that mistake into a silently corrupted pin.
+		// The rewriter is Smart, not Hash, even though the line holds a hash.
+		// Every legitimate path here carries value=sha256 and is claimed by the
+		// follower routes at the top of this table, and [Table.Infer] never
+		// reads the rewriter at all - so the only marker this field decides is
+		// an explicit provider pointed at a sum line, which is always a
+		// mistake. Smart locating nothing there is the point: Hash would locate
+		// the hex and splice the resolved version over it, turning that mistake
+		// into a silently corrupted pin.
 		when: conditions{
 			path: dockerfileGlob,
 			lineMatch: mustPattern(
@@ -651,7 +663,8 @@ var routes = []route{
 		rewriter: NewSmart(),
 	},
 	{
-		// The same variable as a YAML mapping value, nested like the version half.
+		// The same variable as a YAML mapping value, nested like the version
+		// half.
 		when: conditions{
 			path: workflowGlob,
 			lineMatch: mustPattern(
@@ -663,8 +676,8 @@ var routes = []route{
 		rewriter: NewSmart(),
 	},
 	{
-		// A mise tool pinning a HashiCorp product: terraform = "1.9.8". The tool
-		// name doubles as the product slug on releases.hashicorp.com.
+		// A mise tool pinning a HashiCorp product: terraform = "1.9.8". The
+		// tool name doubles as the product slug on releases.hashicorp.com.
 		when: conditions{
 			path: miseGlob,
 			lineMatch: mustPattern(
@@ -688,8 +701,8 @@ var routes = []route{
 		rewriter: NewSmart(),
 	},
 	{
-		// A mise Node.js runtime pin: node = "24.18.0". nodejs is mise's builtin
-		// alias for the asdf plugin name.
+		// A mise Node.js runtime pin: node = "24.18.0". nodejs is mise's
+		// builtin alias for the asdf plugin name.
 		when: conditions{
 			path:      miseGlob,
 			lineMatch: mustPattern(`/^\s*"?(node|nodejs)"?\s*=\s*"/`),
@@ -709,9 +722,9 @@ var routes = []route{
 		rewriter: NewSmart(),
 	},
 	{
-		// A .node-version or .nvmrc pin: the whole line is the version (24.18.0,
-		// v24.18.0). Only a bare numeric pin routes - an alias (lts/*, node,
-		// stable) carries no version on the line to track.
+		// A .node-version or .nvmrc pin: the whole line is the version
+		// (24.18.0, v24.18.0). Only a bare numeric pin routes - an alias
+		// (lts/*, node, stable) carries no version on the line to track.
 		when: conditions{
 			path:      nodeVersionGlob,
 			lineMatch: mustPattern(`/^v?\d+(\.\d+)*\s*$/`),
@@ -722,9 +735,9 @@ var routes = []route{
 	},
 	{
 		// A mise Go toolchain pin: go = "1.26.5". The go provider resolves it
-		// from go.dev, so this precedes the general GitHub-tool route that would
-		// otherwise claim it. golang is mise's builtin alias for the asdf plugin
-		// name.
+		// from go.dev, so this precedes the general GitHub-tool route that
+		// would otherwise claim it. golang is mise's builtin alias for the asdf
+		// plugin name.
 		when: conditions{
 			path:      miseGlob,
 			lineMatch: mustPattern(`/^\s*"?(go|golang)"?\s*=\s*"/`),
@@ -814,10 +827,10 @@ var routes = []route{
 	},
 	{
 		// The tools-version declaration SwiftPM requires at the top of a
-		// manifest: // swift-tools-version: 6.0. The key holds no digits, so the
-		// declared version is the line's only version-shaped token and the smart
-		// rewriter anchors on it, preserving the component count a floor is
-		// spelled with - a two-part 6.0 bumps to 6.3, never to 6.3.3.
+		// manifest: // swift-tools-version: 6.0. The key holds no digits, so
+		// the declared version is the line's only version-shaped token and the
+		// smart rewriter anchors on it, preserving the component count a floor
+		// is spelled with - a two-part 6.0 bumps to 6.3, never to 6.3.3.
 		when: conditions{
 			path:      packageSwiftGlob,
 			lineMatch: packageSwiftDeclaration,
@@ -827,8 +840,8 @@ var routes = []route{
 		rewriter: NewSmart(),
 	},
 	{
-		// A mise Zig toolchain pin: zig = "0.15.2". The zig provider resolves it
-		// from ziglang.org, so this precedes the general GitHub-tool route.
+		// A mise Zig toolchain pin: zig = "0.15.2". The zig provider resolves
+		// it from ziglang.org, so this precedes the general GitHub-tool route.
 		when: conditions{
 			path:      miseGlob,
 			lineMatch: mustPattern(`/^\s*"?zig"?\s*=\s*"/`),
@@ -848,9 +861,9 @@ var routes = []route{
 		rewriter: NewSmart(),
 	},
 	{
-		// A mise Rust toolchain pin: rust = "1.97.0". The rust provider resolves
-		// it from static.rust-lang.org, so this precedes the general GitHub-tool
-		// route that would otherwise claim it.
+		// A mise Rust toolchain pin: rust = "1.97.0". The rust provider
+		// resolves it from static.rust-lang.org, so this precedes the general
+		// GitHub-tool route that would otherwise claim it.
 		when: conditions{
 			path:      miseGlob,
 			lineMatch: mustPattern(`/^\s*"?rust"?\s*=\s*"/`),
@@ -870,9 +883,10 @@ var routes = []route{
 		rewriter: NewSmart(),
 	},
 	{
-		// A pinned toolchain channel in rust-toolchain.toml: channel = "1.97.0".
-		// Only a version-shaped pin routes here - a named channel (stable, beta,
-		// nightly-2026-07-11) has no version on the line to track.
+		// A pinned toolchain channel in rust-toolchain.toml: channel =
+		// "1.97.0". Only a version-shaped pin routes here - a named channel
+		// (stable, beta, nightly-2026-07-11) has no version on the line to
+		// track.
 		when: conditions{
 			path:      rustToolchainGlob,
 			lineMatch: mustPattern(`/^\s*channel\s*=\s*["']\d/`),
@@ -908,8 +922,8 @@ var routes = []route{
 	},
 	{
 		// A compact Python target in pyproject.toml: target-version = "py314"
-		// (ruff, black, mypy). The pyXY form is not version-shaped, so a dedicated
-		// rewriter parses and re-renders it.
+		// (ruff, black, mypy). The pyXY form is not version-shaped, so a
+		// dedicated rewriter parses and re-renders it.
 		when: conditions{
 			path:      pyprojectGlob,
 			lineMatch: mustPattern(`/target-version\s*=\s*['"]py\d/`),
@@ -919,12 +933,13 @@ var routes = []route{
 		rewriter: NewPythonTag(),
 	},
 	{
-		// A requires-python floor in pyproject.toml: requires-python = ">=3.14".
-		// The version inside the constraint is the only version-shaped token, so
-		// the smart rewriter bumps it in place, preserving the operator and
-		// precision - ">=3.14" advances only when a new minor line ships. A range
-		// like ">=3.10,<4" carries two tokens, so the offline gate rejects it as
-		// ambiguous rather than guessing which bound to bump.
+		// A requires-python floor in pyproject.toml: requires-python =
+		// ">=3.14". The version inside the constraint is the only
+		// version-shaped token, so the smart rewriter bumps it in place,
+		// preserving the operator and precision - ">=3.14" advances only when a
+		// new minor line ships. A range like ">=3.10,<4" carries two tokens, so
+		// the offline gate rejects it as ambiguous rather than guessing which
+		// bound to bump.
 		when: conditions{
 			path:      pyprojectGlob,
 			lineMatch: mustPattern(`/^\s*requires-python\s*=\s*['"]/`),
@@ -976,8 +991,8 @@ var routes = []route{
 	},
 	{
 		// A well-known mise tool released on GitHub: tofu = "1.8.5" tracks
-		// opentofu/opentofu. The names come from the curated miseGithubTools map
-		// and the generated mise registry map.
+		// opentofu/opentofu. The names come from the curated miseGithubTools
+		// map and the generated mise registry map.
 		when: conditions{
 			path:      miseGlob,
 			lineMatch: mustPattern(`/^\s*"?(` + alternation(ToolNames()) + `)"?\s*=\s*"/`),
@@ -1042,8 +1057,8 @@ var routes = []route{
 	},
 	{
 		// A mise tool whose only backend is a cargo: crate: tool = "1.2.3"
-		// installs the crate the generated miseCratesTools map records for
-		// that name.
+		// installs the crate the generated miseCratesTools map records for that
+		// name.
 		when: conditions{
 			path:      miseGlob,
 			lineMatch: mustPattern(`/^\s*"?(` + alternation(cratesToolNames()) + `)"?\s*=\s*"/`),
@@ -1063,10 +1078,10 @@ var routes = []route{
 		rewriter: NewSmart(),
 	},
 	{
-		// A Terraform required_version constraint: required_version = "~> 1.11.0".
-		// The version inside the constraint string is the only version-shaped
-		// token, so the smart rewriter bumps it in place, preserving the operator
-		// and precision around it.
+		// A Terraform required_version constraint: required_version = "~>
+		// 1.11.0". The version inside the constraint string is the only
+		// version-shaped token, so the smart rewriter bumps it in place,
+		// preserving the operator and precision around it.
 		when: conditions{
 			path:      terraformGlob,
 			lineMatch: mustPattern(`/^\s*required_version\s*=\s*"/`),
@@ -1113,9 +1128,10 @@ var routes = []route{
 	},
 	{
 		// A Helm chart dependency in Chart.yaml: the version scalar of a
-		// dependencies entry, whose sibling name and repository fields supply the
-		// chart and registry (see helmDependency). The chart's own top-level
-		// version sits at column zero, so the leading-whitespace guard excludes it.
+		// dependencies entry, whose sibling name and repository fields supply
+		// the chart and registry (see helmDependency). The chart's own
+		// top-level version sits at column zero, so the leading-whitespace
+		// guard excludes it.
 		when: conditions{
 			path:      helmChartGlob,
 			lineMatch: mustPattern(`/^\s+version\s*:/`),
@@ -1139,8 +1155,8 @@ var routes = []route{
 	{
 		// The toolchain directive in go.mod or go.work: toolchain go1.26.5. The
 		// version is glued to its go prefix, which the shape scanner rejects as
-		// mid-word, so a find pattern anchors on the literal prefix and captures
-		// the version.
+		// mid-word, so a find pattern anchors on the literal prefix and
+		// captures the version.
 		when: conditions{
 			path:      goGlob,
 			lineMatch: mustPattern(`/^toolchain\s+go\d/`),
@@ -1158,10 +1174,10 @@ var routes = []route{
 // (go-version-file) is never claimed.
 //
 // The value must begin with a digit, optionally quoted or v-prefixed, which is
-// what keeps the pattern to genuine pins. It excludes an expression
-// (${{ matrix.go }}), a key whose value is a block on the following lines, and -
-// the one that matters - a flow list (python-version: ['3.13', '3.14']). A list
-// is a test matrix rather than a toolchain pin: its entries are the versions a
+// what keeps the pattern to genuine pins. It excludes an expression (${{
+// matrix.go }}), a key whose value is a block on the following lines, and - the
+// one that matters - a flow list (python-version: ['3.13', '3.14']). A list is
+// a test matrix rather than a toolchain pin: its entries are the versions a
 // project supports, so the oldest is deliberate and bumping it would silently
 // drop support. A single-entry list would otherwise carry exactly one
 // version-shaped token and be indistinguishable from a pin.
@@ -1211,8 +1227,8 @@ func mustFindReplace(find string) FindReplace {
 	return fr
 }
 
-// For selects the rewriter for a target line, walking the routes first-match-wins
-// and falling back to the smart rewriter.
+// For selects the rewriter for a target line, walking the routes
+// first-match-wins and falling back to the smart rewriter.
 func For(ctx Context) Rewriter {
 	for _, r := range routes {
 		if r.when.match(ctx) {

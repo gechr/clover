@@ -56,8 +56,8 @@ func TestScanNoIgnoreScansGitignored(t *testing.T) {
 	require.ElementsMatch(t, []string{"keep.yaml", "drop.yaml"}, bases)
 }
 
-// WithNoIgnore still excludes VCS directories: a directive hidden inside .git is
-// never scanned, even with ignoring disabled.
+// WithNoIgnore still excludes VCS directories: a directive hidden inside .git
+// is never scanned, even with ignoring disabled.
 func TestScanNoIgnoreStillExcludesVCS(t *testing.T) {
 	dir := write(t, map[string]string{
 		".git/HEAD":        "ref: refs/heads/main\n",

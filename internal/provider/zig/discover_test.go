@@ -45,8 +45,8 @@ func newProvider(body string) *zig.Provider {
 	))
 }
 
-// sortedVersions extracts the candidate version strings and sorts them, since the
-// index is a map and Discover returns candidates in nondeterministic order.
+// sortedVersions extracts the candidate version strings and sorts them, since
+// the index is a map and Discover returns candidates in nondeterministic order.
 func sortedVersions(candidates []model.Candidate) []string {
 	out := xslices.Map(candidates, func(c model.Candidate) string {
 		return c.Version
@@ -55,7 +55,8 @@ func sortedVersions(candidates []model.Candidate) []string {
 	return out
 }
 
-// candidateFor returns the discovered candidate for a version, failing if absent.
+// candidateFor returns the discovered candidate for a version, failing if
+// absent.
 func candidateFor(t *testing.T, candidates []model.Candidate, want string) model.Candidate {
 	t.Helper()
 	for _, c := range candidates {
@@ -110,8 +111,8 @@ func TestDiscoverVersionFromKey(t *testing.T) {
 	require.Equal(t, "0.16.0", c.Semver.String())
 }
 
-// TestDiscoverSkipsMaster covers the nightly pointer: the master key is a moving
-// -dev build, not a release, so it is dropped.
+// TestDiscoverSkipsMaster covers the nightly pointer: the master key is a
+// moving -dev build, not a release, so it is dropped.
 func TestDiscoverSkipsMaster(t *testing.T) {
 	t.Parallel()
 
@@ -125,8 +126,9 @@ func TestDiscoverSkipsMaster(t *testing.T) {
 	require.Equal(t, []string{"0.16.0"}, sortedVersions(got))
 }
 
-// TestDiscoverPublishedAt covers cooldown's input: the date-only value decodes to
-// the last second of that UTC day so a release is not treated as old too early.
+// TestDiscoverPublishedAt covers cooldown's input: the date-only value decodes
+// to the last second of that UTC day so a release is not treated as old too
+// early.
 func TestDiscoverPublishedAt(t *testing.T) {
 	t.Parallel()
 
@@ -138,7 +140,8 @@ func TestDiscoverPublishedAt(t *testing.T) {
 }
 
 // TestDiscoverMissingDate covers an entry with no date field: it decodes to a
-// zero time (cooldown inert for that entry) rather than erroring the whole fetch.
+// zero time (cooldown inert for that entry) rather than erroring the whole
+// fetch.
 func TestDiscoverMissingDate(t *testing.T) {
 	t.Parallel()
 
@@ -149,9 +152,9 @@ func TestDiscoverMissingDate(t *testing.T) {
 	require.True(t, candidateFor(t, got, "0.16.0").PublishedAt.IsZero())
 }
 
-// TestDiscoverAssets covers asset construction: each platform sub-object becomes
-// an asset named by the stable platform key (not the filename), carrying the
-// inline sha256 digest and the tarball URL.
+// TestDiscoverAssets covers asset construction: each platform sub-object
+// becomes an asset named by the stable platform key (not the filename),
+// carrying the inline sha256 digest and the tarball URL.
 func TestDiscoverAssets(t *testing.T) {
 	t.Parallel()
 
@@ -202,8 +205,9 @@ func TestDiscoverOldFormat(t *testing.T) {
 	require.Equal(t, "https://ziglang.org/download/0.12.0/zig-linux-x86_64-0.12.0.tar.xz", a.URL)
 }
 
-// TestSelectionCooldown covers date-driven cooldown: with a cooldown in force the
-// too-fresh newest release is held back and the newest older one is selected.
+// TestSelectionCooldown covers date-driven cooldown: with a cooldown in force
+// the too-fresh newest release is held back and the newest older one is
+// selected.
 func TestSelectionCooldown(t *testing.T) {
 	t.Parallel()
 
@@ -214,8 +218,9 @@ func TestSelectionCooldown(t *testing.T) {
 	current, err := version.Parse("0.14.0")
 	require.NoError(t, err)
 
-	// 0.16.0 published 2026-04-13; a now 2 days later with a 30-day cooldown makes
-	// it too fresh, so 0.15.2 (an older line) is the newest eligible upgrade.
+	// 0.16.0 published 2026-04-13; a now 2 days later with a 30-day cooldown
+	// makes it too fresh, so 0.15.2 (an older line) is the newest eligible
+	// upgrade.
 	now := time.Date(2026, 4, 15, 0, 0, 0, 0, time.UTC)
 	chosen, ok := version.Select(current, got, attrs,
 		version.WithCooldown(30*24*time.Hour), version.WithNow(now))

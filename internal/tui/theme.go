@@ -22,8 +22,8 @@ func Theme() huh.ThemeFunc {
 	return greenStyles
 }
 
-// ProviderTheme is the green theme tuned for the provider-selection step: a lime
-// title, a dim-lime description, and a regular-green selected-option row.
+// ProviderTheme is the green theme tuned for the provider-selection step: a
+// lime title, a dim-lime description, and a regular-green selected-option row.
 func ProviderTheme() huh.ThemeFunc {
 	return func(isDark bool) *huh.Styles {
 		t := greenStyles(isDark)

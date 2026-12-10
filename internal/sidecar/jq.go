@@ -23,9 +23,9 @@ var newline = []byte{'\n'}
 // positions when it parses JSON, so it is used only to compute a path: the
 // expression is wrapped in path(...), run once, and must yield exactly one
 // path. An independent position-aware byte walk then follows that path to the
-// value's offset - the JSON is never re-serialized, so formatting and key
-// order are preserved. A non-JSON target, a non-path expression, or zero/many
-// matches are clear errors.
+// value's offset - the JSON is never re-serialized, so formatting and key order
+// are preserved. A non-JSON target, a non-path expression, or zero/many matches
+// are clear errors.
 func resolveJQLine(source []byte, expr string) (int, error) {
 	var input any
 	if err := json.Unmarshal(source, &input); err != nil {
@@ -75,13 +75,13 @@ var errJQStructure = fmt.Errorf(
 	constant.DirectiveJQ,
 )
 
-// valueOffset walks the raw JSON along path and returns the byte offset where the
-// located value begins (its first non-whitespace byte, which for a value placed
-// below its key is the value's own line, not the key's). At each object segment
-// the LAST member matching the key is chosen, mirroring the last-value-wins
-// semantics gojq and encoding/json use for a duplicated key, so the resolved line
-// is the one gojq's path actually refers to. A negative array index counts from
-// the end, as in jq.
+// valueOffset walks the raw JSON along path and returns the byte offset where
+// the located value begins (its first non-whitespace byte, which for a value
+// placed below its key is the value's own line, not the key's). At each object
+// segment the LAST member matching the key is chosen, mirroring the
+// last-value-wins semantics gojq and encoding/json use for a duplicated key, so
+// the resolved line is the one gojq's path actually refers to. A negative array
+// index counts from the end, as in jq.
 func valueOffset(source []byte, path []any) (int, error) {
 	// Land on the root value's first byte, so the identity path (".") resolves
 	// to the value's own line - not line 0 - when whitespace precedes it,
@@ -98,10 +98,10 @@ func valueOffset(source []byte, path []any) (int, error) {
 }
 
 // childOffset, given pos at the start of a container value, returns the byte
-// offset where the child named by seg begins: the last member matching an object
-// key, or the element at an array index (negative counts from the end). The path
-// comes from gojq running over this same JSON, so a structural mismatch is a
-// should-not-happen consistency error.
+// offset where the child named by seg begins: the last member matching an
+// object key, or the element at an array index (negative counts from the end).
+// The path comes from gojq running over this same JSON, so a structural
+// mismatch is a should-not-happen consistency error.
 func childOffset(source []byte, pos int, seg any) (int, error) {
 	dec := json.NewDecoder(bytes.NewReader(source[pos:]))
 	open, err := dec.Token()
@@ -164,8 +164,9 @@ func childOffset(source []byte, pos int, seg any) (int, error) {
 	}
 }
 
-// skipToValue advances past JSON whitespace and a single separator - the ':' after
-// an object key or the ',' between array elements - to the first byte of the value.
+// skipToValue advances past JSON whitespace and a single separator - the ':'
+// after an object key or the ',' between array elements - to the first byte of
+// the value.
 func skipToValue(source []byte, off int) int {
 	for off < len(source) && isJSONSpace(source[off]) {
 		off++

@@ -1,8 +1,8 @@
-// Package all is the composition helper that constructs every built-in provider.
-// It is the single source of the built-in provider set: the binary's composition
-// root and the tests that need the full registry both call [New], so the list
-// cannot drift between them - in particular the schema-coverage guard checks every
-// provider's keys against the same set the binary ships.
+// Package all is the composition helper that constructs every built-in
+// provider. It is the single source of the built-in provider set: the binary's
+// composition root and the tests that need the full registry both call [New],
+// so the list cannot drift between them - in particular the schema-coverage
+// guard checks every provider's keys against the same set the binary ships.
 package all
 
 import (
@@ -27,10 +27,10 @@ import (
 	"github.com/gechr/clover/internal/provider/zig"
 )
 
-// New constructs every built-in provider, in registration order. version is
-// the running binary's version, woven into the User-Agent of the providers
-// that identify themselves - the binary passes clive.Current(), tests pass an
-// empty string for the versionless fallback.
+// New constructs every built-in provider, in registration order. version is the
+// running binary's version, woven into the User-Agent of the providers that
+// identify themselves - the binary passes clive.Current(), tests pass an empty
+// string for the versionless fallback.
 func New(version string) []provider.Provider {
 	return []provider.Provider{
 		crates.New(crates.WithVersion(version)),

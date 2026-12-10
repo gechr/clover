@@ -7,8 +7,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestTheme confirms the green theme resolves to non-nil styles in both terminal
-// modes and mirrors the focused title/description onto the group styles.
+// TestTheme confirms the green theme resolves to non-nil styles in both
+// terminal modes and mirrors the focused title/description onto the group
+// styles.
 func TestTheme(t *testing.T) {
 	t.Parallel()
 
@@ -24,7 +25,8 @@ func TestTheme(t *testing.T) {
 }
 
 // TestProviderTheme confirms the provider-selection theme resolves to non-nil
-// styles in both modes and mirrors the focused title/description onto the group.
+// styles in both modes and mirrors the focused title/description onto the
+// group.
 func TestProviderTheme(t *testing.T) {
 	t.Parallel()
 

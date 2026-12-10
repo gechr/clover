@@ -18,16 +18,17 @@ type Attrs struct {
 	// Semver is the parsed version. A nil Semver is unorderable and never
 	// selected.
 	Semver *Version
-	// Prerelease marks a candidate the upstream declares a prerelease out of band
-	// of its tag (e.g. a GitHub release flagged pre-release). It is excluded like
-	// a semver prerelease and, being an explicit upstream signal, is not waived by
-	// the qualifier exemption.
+	// Prerelease marks a candidate the upstream declares a prerelease out of
+	// band of its tag (e.g. a GitHub release flagged pre-release). It is
+	// excluded like a semver prerelease and, being an explicit upstream signal,
+	// is not waived by the qualifier exemption.
 	Prerelease bool
 	// PublishedAt is the release time, consulted by cooldown. Zero disables
 	// cooldown for the candidate.
 	PublishedAt time.Time
-	// Assets are the candidate's published asset filenames, matched by the asset
-	// predicate. Empty for a provider that publishes none (tags, docker, helm).
+	// Assets are the candidate's published asset filenames, matched by the
+	// asset predicate. Empty for a provider that publishes none (tags, docker,
+	// helm).
 	Assets []string
 }
 
@@ -83,8 +84,8 @@ func (r Reason) String() string {
 }
 
 // Detail is a human phrase explaining a rejection, used to enrich the
-// no-candidate error so a failed run says why. It is empty for reasons that need
-// no elaboration.
+// no-candidate error so a failed run says why. It is empty for reasons that
+// need no elaboration.
 func (r Reason) Detail() string {
 	switch r { //nolint:exhaustive // ReasonEligible and the reasonCount sentinel need no detail; default covers them
 	case ReasonUnparsable:
@@ -151,9 +152,9 @@ func SelectReason[T any](
 		q.currentArity = numericArity(current.Original())
 	}
 	if q.exact != "" {
-		// A parse failure leaves exactVersion nil, so matching falls back to raw
-		// tag equality. An explicit pin also neutralizes behind: the pin names one
-		// version, not an offset from it.
+		// A parse failure leaves exactVersion nil, so matching falls back to
+		// raw tag equality. An explicit pin also neutralizes behind: the pin
+		// names one version, not an offset from it.
 		q.exactVersion, _ = Parse(q.exact)
 		q.behind = 0
 	}
@@ -182,12 +183,12 @@ func SelectReason[T any](
 			return c
 		}
 		// Equal versions: prefer the more specific tag - the one with more
-		// numeric components - so a precise, immutable v7.0.0 outranks a floating
-		// v7 that maintainers re-point at the same commit, documenting the pin
-		// with the exact release rather than a moving pointer. At equal precision
-		// prefer the shorter (less decorated) tag, so a plain tag is never
-		// out-ranked by a variant of the same version; fall back to a lexical
-		// compare for a deterministic order.
+		// numeric components - so a precise, immutable v7.0.0 outranks a
+		// floating v7 that maintainers re-point at the same commit, documenting
+		// the pin with the exact release rather than a moving pointer. At equal
+		// precision prefer the shorter (less decorated) tag, so a plain tag is
+		// never out-ranked by a variant of the same version; fall back to a
+		// lexical compare for a deterministic order.
 		if c := cmp.Compare(numericArity(y.tag), numericArity(x.tag)); c != 0 {
 			return c
 		}
@@ -202,12 +203,13 @@ func SelectReason[T any](
 // bindingReason returns the binding rejection reason from a tally: the
 // latest-stage filter any candidate reached before being rejected. Because
 // [query.eligible] checks filters in a fixed order and the [Reason] constants
-// are declared in that same order, the highest reason with a hit is the furthest
-// a candidate progressed - the constraint that actually stood between the field
-// and a selection. Reporting that, rather than the most numerous reason, keeps a
-// flood of tags failing an early filter (say include/exclude) from masking the
-// handful that passed it only to fail a later one (say prerelease). It is
-// [ReasonEligible] when nothing was rejected (no candidates at all).
+// are declared in that same order, the highest reason with a hit is the
+// furthest a candidate progressed - the constraint that actually stood between
+// the field and a selection. Reporting that, rather than the most numerous
+// reason, keeps a flood of tags failing an early filter (say include/exclude)
+// from masking the handful that passed it only to fail a later one (say
+// prerelease). It is [ReasonEligible] when nothing was rejected (no candidates
+// at all).
 func bindingReason(rejected [reasonCount]int) Reason {
 	for r := reasonCount - 1; r > ReasonEligible; r-- {
 		if rejected[r] > 0 {
@@ -253,8 +255,8 @@ func (q *query) eligible(current *Version, a Attrs) Reason {
 }
 
 // matchesExact reports whether a candidate is the pinned version: parsed
-// equality when the pin parses (so 1.21 matches v1.21.0), else raw tag
-// equality ignoring a leading v.
+// equality when the pin parses (so 1.21 matches v1.21.0), else raw tag equality
+// ignoring a leading v.
 func (q *query) matchesExact(a Attrs) bool {
 	if q.exactVersion != nil {
 		return Compare(a.Semver, q.exactVersion) == 0
@@ -277,8 +279,8 @@ func (q *query) qualifierExempt(tag string) bool {
 // scheme-level distinction only - 2- vs 3-part precision is deliberately not
 // locked - so it catches the calendar-tag-beats-semver footgun without
 // rejecting an ordinary patch or major bump. Inert when the line has no current
-// version (currentArity 0), the candidate has no numeric core, or [WithBareMajor]
-// declares a single-number line a major pin.
+// version (currentArity 0), the candidate has no numeric core, or
+// [WithBareMajor] declares a single-number line a major pin.
 func (q *query) schemeMismatch(tag string) bool {
 	if q.currentArity == 0 || (q.bareMajor && q.currentArity == 1) {
 		return false
@@ -291,8 +293,8 @@ func (q *query) schemeMismatch(tag string) bool {
 
 // numericArity counts the leading dotted numeric components of a version
 // string: 3.18.0 -> 3, 7.2 -> 2, 20260127 -> 1, 1.15.0-ent -> 3. A leading v is
-// ignored and a prerelease or build suffix is dropped, so the count reflects the
-// version core's shape. It is 0 when the string has no numeric core.
+// ignored and a prerelease or build suffix is dropped, so the count reflects
+// the version core's shape. It is 0 when the string has no numeric core.
 func numericArity(tag string) int {
 	core := strings.TrimPrefix(tag, "v")
 	core, _, _ = strings.Cut(core, "-")

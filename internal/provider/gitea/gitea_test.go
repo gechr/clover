@@ -144,13 +144,15 @@ func TestNotRecencyOrderer(t *testing.T) {
 }
 
 // TestAuthenticate covers the present/absent credential reporting: an injected
-// token authenticates, its absence degrades to the informational anonymous error.
+// token authenticates, its absence degrades to the informational anonymous
+// error.
 func TestAuthenticate(t *testing.T) {
 	t.Parallel()
 
 	require.NoError(t, gitea.New(gitea.WithToken("tok")).Authenticate(t.Context()))
 
-	// A test transport pins resolution away from ambient env, so no token is found.
+	// A test transport pins resolution away from ambient env, so no token is
+	// found.
 	err := gitea.New(gitea.WithTransport(roundTripFunc(nil))).Authenticate(t.Context())
 	require.Error(t, err)
 }

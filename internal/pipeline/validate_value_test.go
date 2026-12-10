@@ -12,16 +12,16 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// producerValueError is the whole message a side value on a producer earns, so a
-// regression that drops the pointer to `from=` is visible rather than merely
+// producerValueError is the whole message a side value on a producer earns, so
+// a regression that drops the pointer to `from=` is visible rather than merely
 // still-an-error.
 const producerValueError = `"value" sha256 needs "from" naming the producer it ` +
 	`belongs to - only a follower projects a side value`
 
-// A side value belongs to a follower, and a producer carrying one used to resolve
-// its own upstream and then splice the resolved *version* over the target's hex -
-// a line that still parses, still looks pinned, and pins nothing. The refusal is
-// what makes that unrepresentable rather than silent.
+// A side value belongs to a follower, and a producer carrying one used to
+// resolve its own upstream and then splice the resolved *version* over the
+// target's hex - a line that still parses, still looks pinned, and pins
+// nothing. The refusal is what makes that unrepresentable rather than silent.
 func TestValidateProducerRejectsSideValue(t *testing.T) {
 	t.Parallel()
 
@@ -60,9 +60,9 @@ func TestValidateProducerRejectsSideValue(t *testing.T) {
 	}
 }
 
-// A run does not call validate - it checks each marker as it resolves it - so the
-// refusal has to hold on both paths. This is the half a lint-only test would miss,
-// and the half that actually writes the file.
+// A run does not call validate - it checks each marker as it resolves it - so
+// the refusal has to hold on both paths. This is the half a lint-only test
+// would miss, and the half that actually writes the file.
 func TestRunProducerRejectsSideValue(t *testing.T) {
 	provider.Register(fakeProvider{
 		name:       "runsidevalue",

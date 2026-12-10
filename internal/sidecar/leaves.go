@@ -31,10 +31,10 @@ type Leaf struct {
 // Leaves enumerates the string-valued scalars in a JSON document, each paired
 // with a verified jq locator, in line order. It is the recognition half of
 // annotate's sidecar generation: the caller decides which leaves name a
-// trackable reference. Source that does not parse as JSON yields an error, since
-// only a JSON target carries a jq-locatable structure. A leaf whose locator the
-// resolver would point elsewhere is dropped - an earlier member of a duplicated
-// key, or a leaf below a shadowed duplicate ancestor.
+// trackable reference. Source that does not parse as JSON yields an error,
+// since only a JSON target carries a jq-locatable structure. A leaf whose
+// locator the resolver would point elsewhere is dropped - an earlier member of
+// a duplicated key, or a leaf below a shadowed duplicate ancestor.
 //
 // A single position-aware descent records every string scalar's path and byte
 // offset at once, so the cost is linear in the document size rather than the
@@ -98,8 +98,8 @@ func Leaves(source []byte) ([]Leaf, error) {
 	}
 
 	// Emit in document (byte-offset) order, so two leaves sharing a line keep a
-	// stable order - their map iteration order is not deterministic, and sorting
-	// by line alone would leave same-line ties to chance.
+	// stable order - their map iteration order is not deterministic, and
+	// sorting by line alone would leave same-line ties to chance.
 	kept := make([]keptLeaf, 0, len(byExpr))
 	for _, k := range byExpr {
 		kept = append(kept, k)
@@ -126,27 +126,27 @@ func lineIndex(starts []int, off int) int {
 	return max(0, sort.Search(len(starts), func(i int) bool { return starts[i] > off })-1)
 }
 
-// rawLeaf is one string scalar as the byte walk found it: the path of object keys
-// and array indices reaching it, its value, and the byte offset its value begins
-// at.
+// rawLeaf is one string scalar as the byte walk found it: the path of object
+// keys and array indices reaching it, its value, and the byte offset its value
+// begins at.
 type rawLeaf struct {
 	path  []any
 	value string
 	off   int
 }
 
-// keptLeaf pairs a surviving leaf with its byte offset, so the result can be put
-// back into document order after the map-keyed deduplication.
+// keptLeaf pairs a surviving leaf with its byte offset, so the result can be
+// put back into document order after the map-keyed deduplication.
 type keptLeaf struct {
 	leaf Leaf
 	off  int
 }
 
 // walkLeaves consumes the single JSON value the decoder is positioned before,
-// recording every string scalar reached with its path and the byte offset of its
-// value. It descends objects and arrays in one pass, so each value is tokenized
-// exactly once. path is a shared segment stack, cloned only when a leaf is
-// recorded; dup is raised when any object carries the same key twice.
+// recording every string scalar reached with its path and the byte offset of
+// its value. It descends objects and arrays in one pass, so each value is
+// tokenized exactly once. path is a shared segment stack, cloned only when a
+// leaf is recorded; dup is raised when any object carries the same key twice.
 func walkLeaves(dec *json.Decoder, source []byte, path *[]any, out *[]rawLeaf, dup *bool) error {
 	pre := int(dec.InputOffset())
 	tok, err := dec.Token()
@@ -257,9 +257,9 @@ func pathToJQ(path []any) string {
 }
 
 // jqString quotes s as a JSON string literal, the form jq's lexer accepts
-// verbatim. strconv.Quote would emit Go-only escapes (\x, \U) that jq rejects, so
-// a key with a control character would otherwise yield a locator that cannot be
-// parsed back at apply time.
+// verbatim. strconv.Quote would emit Go-only escapes (\x, \U) that jq rejects,
+// so a key with a control character would otherwise yield a locator that cannot
+// be parsed back at apply time.
 func jqString(s string) string {
 	if plainJSONString(s) {
 		return `"` + s + `"`

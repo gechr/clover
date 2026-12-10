@@ -17,9 +17,9 @@ const (
 	SourceReleases = "releases"
 )
 
-// Provider reports whether name is one of the forge providers - github,
-// gitlab, gitea - whose markers take the source key and whose releases, unlike
-// their tags, carry assets.
+// Provider reports whether name is one of the forge providers - github, gitlab,
+// gitea - whose markers take the source key and whose releases, unlike their
+// tags, carry assets.
 func Provider(name string) bool {
 	switch name {
 	case constant.ProviderGithub, constant.ProviderGitlab, constant.ProviderGitea:

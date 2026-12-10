@@ -10,7 +10,8 @@ import (
 
 // TestLoginEnterpriseRequiresClientID covers the enterprise guard: a GitHub
 // Enterprise Server host has no embeddable clover app, so login refuses without
-// an explicit --client-id rather than attempting the flow with github.com's app.
+// an explicit --client-id rather than attempting the flow with github.com's
+// app.
 func TestLoginEnterpriseRequiresClientID(t *testing.T) {
 	t.Parallel()
 

@@ -168,8 +168,8 @@ func TestDiscoverDeepPaginates(t *testing.T) {
 func TestDiscoverShallowReadsOnePage(t *testing.T) {
 	t.Parallel()
 
-	// The listing is newest-first, so a shallow lookup reads only the first page
-	// and never paginates - the latest release is always on it.
+	// The listing is newest-first, so a shallow lookup reads only the first
+	// page and never paginates - the latest release is always on it.
 	var requests int
 	p := hashicorp.New(hashicorp.WithTransport(
 		roundTripFunc(func(req *http.Request) (*http.Response, error) {

@@ -1,8 +1,9 @@
 // Package token persists the access tokens clover mints (e.g. via the GitHub
 // device flow), keyed by host. It prefers the OS keyring (macOS Keychain,
-// libsecret, Windows Credential Manager) and falls back to a 0600 file under the
-// user config directory when no keyring is available, so headless environments
-// still work. The CLI edge owns this; the pure core never sees a credential.
+// libsecret, Windows Credential Manager) and falls back to a 0600 file under
+// the user config directory when no keyring is available, so headless
+// environments still work. The CLI edge owns this; the pure core never sees a
+// credential.
 package token
 
 import (
@@ -80,8 +81,9 @@ func (s *Store) Get(host string) (string, bool) {
 	return "", false
 }
 
-// Set stores token for host in the keyring, falling back to a 0600 file when the
-// keyring is unavailable (commonly headless Linux without a secret service).
+// Set stores token for host in the keyring, falling back to a 0600 file when
+// the keyring is unavailable (commonly headless Linux without a secret
+// service).
 func (s *Store) Set(host, token string) error {
 	if err := keyring.Set(service, host, token); err == nil {
 		s.cacheSet(host, token, true)
@@ -134,9 +136,9 @@ func (s *Store) cacheSet(host, token string, ok bool) {
 }
 
 // path is the fallback file path for host, sanitised so the host can never
-// escape s.dir: both slash forms become "_" and the traversal names "." and ".."
-// are defused. So "github.com" maps to one file, and a hostile "../x" cannot
-// climb out of the store directory.
+// escape s.dir: both slash forms become "_" and the traversal names "." and
+// ".." are defused. So "github.com" maps to one file, and a hostile "../x"
+// cannot climb out of the store directory.
 func (s *Store) path(host string) string {
 	safe := strings.NewReplacer("/", "_", `\`, "_").Replace(host)
 	if safe == "" || safe == "." || safe == ".." {

@@ -293,7 +293,8 @@ func TestDiscoverTagsGraphQLWhenAuthenticated(t *testing.T) {
 	t.Parallel()
 
 	// A credential routes tag listing to the ordered GraphQL refs API. The
-	// response order is preserved, and an annotated tag is peeled to its commit.
+	// response order is preserved, and an annotated tag is peeled to its
+	// commit.
 	const data = `{"repository":{"refs":{
 		"nodes":[
 			{"name":"v1.3.0","target":{"__typename":"Commit","oid":"aaa"}},
@@ -322,9 +323,9 @@ func TestDiscoverTagsGraphQLWhenAuthenticated(t *testing.T) {
 	require.Equal(t, "bbb", candidates[1].Commit, "an annotated tag is peeled to its commit")
 }
 
-// TestDiscoverTagsGraphQLQualifierFiltersServerSide covers the qualifier hint on
-// the authenticated path: a hinted lookup narrows the refs connection with the
-// query variable, an unhinted one sends null and stays unfiltered.
+// TestDiscoverTagsGraphQLQualifierFiltersServerSide covers the qualifier hint
+// on the authenticated path: a hinted lookup narrows the refs connection with
+// the query variable, an unhinted one sends null and stays unfiltered.
 func TestDiscoverTagsGraphQLQualifierFiltersServerSide(t *testing.T) {
 	t.Parallel()
 
@@ -366,7 +367,8 @@ func TestDiscoverAPIBaseRouting(t *testing.T) {
 	t.Parallel()
 
 	// github.com is served at api.github.com; a GitHub Enterprise Server host
-	// serves its API under https://<host>/api/v3, mirroring go-gh's host mapping.
+	// serves its API under https://<host>/api/v3, mirroring go-gh's host
+	// mapping.
 	tests := []struct {
 		name, host, wantURL string
 	}{
@@ -427,8 +429,8 @@ func TestPATBoundToHost(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "token secret", auth, "PAT is sent to the default host")
 
-	// Foreign host: the PAT is withheld, so discovery falls to the anonymous REST
-	// path with no Authorization header.
+	// Foreign host: the PAT is withheld, so discovery falls to the anonymous
+	// REST path with no Authorization header.
 	auth = ""
 	foreign := github.New(github.WithToken("secret"), github.WithTransport(capture))
 	res, err = foreign.Resource(directiveOf(
@@ -442,8 +444,8 @@ func TestPATBoundToHost(t *testing.T) {
 }
 
 // TestDeepStopsAtForeignOrigin covers the pagination guard: a deep lookup does
-// not follow a Link next URL to a different origin, so the credential cannot leak
-// off the starting host.
+// not follow a Link next URL to a different origin, so the credential cannot
+// leak off the starting host.
 func TestDeepStopsAtForeignOrigin(t *testing.T) {
 	t.Parallel()
 
@@ -482,9 +484,10 @@ func unparsableTagsBody(n int) string {
 func TestDiscoverTagsRESTFallsBackToDeep(t *testing.T) {
 	t.Parallel()
 
-	// Anonymously the REST tags endpoint is unordered: a full first page can hold
-	// no parsable version (e.g. golang/go's legacy weekly.* tags), so discovery
-	// escalates to a deep lookup to reach the real versions on a later page.
+	// Anonymously the REST tags endpoint is unordered: a full first page can
+	// hold no parsable version (e.g. golang/go's legacy weekly.* tags), so
+	// discovery escalates to a deep lookup to reach the real versions on a
+	// later page.
 	unparsable, parsable := unparsableTagsBody(100), `[{"name":"1.26.4","commit":{"sha":"s"}}]`
 	next := "https://api.github.com/repos/owner/name/tags?per_page=100&page=2"
 	var pages []string

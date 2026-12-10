@@ -16,10 +16,10 @@ func generatedSidecar(entries string) string {
 	return "# yaml-language-server: $schema=" + sidecar.SchemaURL() + "\n\n" + entries
 }
 
-// TestAnnotateGeneratesSidecarForJSON is the headline case: a strict-JSON target
-// with a trackable image line cannot host an inline comment, so annotate proposes
-// a sidecar with an explicit provider directive and a jq locator. Preview reports
-// it; --write lays down <target>.clover.yaml.
+// TestAnnotateGeneratesSidecarForJSON is the headline case: a strict-JSON
+// target with a trackable image line cannot host an inline comment, so annotate
+// proposes a sidecar with an explicit provider directive and a jq locator.
+// Preview reports it; --write lays down <target>.clover.yaml.
 func TestAnnotateGeneratesSidecarForJSON(t *testing.T) {
 	t.Parallel()
 
@@ -33,8 +33,9 @@ func TestAnnotateGeneratesSidecarForJSON(t *testing.T) {
 	sidecarPath := filepath.Join(root, "k8s.json.clover.yaml")
 	require.NoFileExists(t, sidecarPath, "preview never writes the sidecar")
 
-	// --write creates the sidecar in canonical key order with a verified jq locator
-	// and a repository-anchored find (so a later edit of the line fails loud).
+	// --write creates the sidecar in canonical key order with a verified jq
+	// locator and a repository-anchored find (so a later edit of the line fails
+	// loud).
 	summary := annotate(t, root, true, false)
 	require.Equal(t, 1, summary.Added())
 	require.Equal(
@@ -50,10 +51,11 @@ func TestAnnotateGeneratesSidecarForJSON(t *testing.T) {
 		"the JSON target itself is never rewritten by annotate")
 }
 
-// TestAnnotateSidecarOneEntryPerLine is the S1 regression: two trackable leaves on
-// one physical line (minified JSON) must not each earn an entry whose jq resolves
-// to that same line - that sidecar would fail its own lint with double-governance.
-// A line earns one entry, so the generated sidecar lints clean.
+// TestAnnotateSidecarOneEntryPerLine is the S1 regression: two trackable leaves
+// on one physical line (minified JSON) must not each earn an entry whose jq
+// resolves to that same line - that sidecar would fail its own lint with
+// double-governance. A line earns one entry, so the generated sidecar lints
+// clean.
 func TestAnnotateSidecarOneEntryPerLine(t *testing.T) {
 	t.Parallel()
 
@@ -100,9 +102,10 @@ func TestAnnotateSidecarGeneratesForImageArray(t *testing.T) {
 	)
 }
 
-// TestAnnotateSidecarForceLeavesBrokenSidecar is the S2 regression: --force must
-// not clobber a structurally broken (non-list) sidecar - its hand-written content
-// would be lost. Like the non-force path, force leaves it byte-identical for lint.
+// TestAnnotateSidecarForceLeavesBrokenSidecar is the S2 regression: --force
+// must not clobber a structurally broken (non-list) sidecar - its hand-written
+// content would be lost. Like the non-force path, force leaves it
+// byte-identical for lint.
 func TestAnnotateSidecarForceLeavesBrokenSidecar(t *testing.T) {
 	t.Parallel()
 
@@ -140,9 +143,10 @@ func TestAnnotateSidecarCarriesRegistry(t *testing.T) {
 	)
 }
 
-// TestAnnotateSidecarRegistryPort confirms an image with a registry :port - which
-// adds a second number-shaped token the smart locator would call ambiguous - is
-// still annotated, because the repository-anchored find pins the version.
+// TestAnnotateSidecarRegistryPort confirms an image with a registry :port -
+// which adds a second number-shaped token the smart locator would call
+// ambiguous - is still annotated, because the repository-anchored find pins the
+// version.
 func TestAnnotateSidecarRegistryPort(t *testing.T) {
 	t.Parallel()
 
@@ -213,9 +217,10 @@ func TestAnnotateSidecarIsIdempotent(t *testing.T) {
 		"the recognized line already has a sidecar entry")
 }
 
-// TestAnnotateSidecarSkipsUnlocatableLines guards the verify-before-write gate for
-// JSON: a string with no trackable reference (a bare version, an invalid image
-// ref) earns no entry, so annotate never emits a directive lint would reject.
+// TestAnnotateSidecarSkipsUnlocatableLines guards the verify-before-write gate
+// for JSON: a string with no trackable reference (a bare version, an invalid
+// image ref) earns no entry, so annotate never emits a directive lint would
+// reject.
 func TestAnnotateSidecarSkipsUnlocatableLines(t *testing.T) {
 	t.Parallel()
 
@@ -231,8 +236,9 @@ func TestAnnotateSidecarSkipsUnlocatableLines(t *testing.T) {
 	require.NoFileExists(t, filepath.Join(root, "bad.json.clover.yaml"))
 }
 
-// TestAnnotateSidecarAppendsPreservingExisting confirms a new entry is appended to
-// an existing sidecar without disturbing the entries (or comments) already there.
+// TestAnnotateSidecarAppendsPreservingExisting confirms a new entry is appended
+// to an existing sidecar without disturbing the entries (or comments) already
+// there.
 func TestAnnotateSidecarAppendsPreservingExisting(t *testing.T) {
 	t.Parallel()
 
@@ -269,10 +275,10 @@ func TestAnnotateSidecarAppendLeavesBrokenSidecar(t *testing.T) {
 		"the broken sidecar is left byte-identical for lint to report")
 }
 
-// TestAnnotateSidecarForceRepairsDrift exercises --force: an existing entry whose
-// explicit repository has drifted from the line it locates is re-derived, while a
-// selection rule and any comment it carries survive. Without --force the stale
-// entry is left be.
+// TestAnnotateSidecarForceRepairsDrift exercises --force: an existing entry
+// whose explicit repository has drifted from the line it locates is re-derived,
+// while a selection rule and any comment it carries survive. Without --force
+// the stale entry is left be.
 func TestAnnotateSidecarForceRepairsDrift(t *testing.T) {
 	t.Parallel()
 
@@ -287,8 +293,8 @@ func TestAnnotateSidecarForceRepairsDrift(t *testing.T) {
 	require.True(t, annotate(t, noForce, true, false).OK())
 	require.Equal(t, stale, readFile(t, filepath.Join(noForce, "k8s.json.clover.yaml")))
 
-	// --force re-derives the source keys from the current line, keeping the rule
-	// and the comment that sits above it through the re-render.
+	// --force re-derives the source keys from the current line, keeping the
+	// rule and the comment that sits above it through the re-render.
 	forced := annotateTree(t, files)
 	summary := annotate(t, forced, true, true)
 	require.Equal(t, 1, summary.Updated())
@@ -302,10 +308,10 @@ func TestAnnotateSidecarForceRepairsDrift(t *testing.T) {
 }
 
 // TestAnnotateSidecarForcePreservesUnresolvableEntries is the C1 regression: a
-// force pass triggered by one drifted entry must NOT delete a sibling entry whose
-// locator does not currently resolve (it lives only in the diagnostics file, not
-// file.Found), nor drop the file's comments. The unresolvable entry and the
-// comment survive; only the drifted entry is repaired.
+// force pass triggered by one drifted entry must NOT delete a sibling entry
+// whose locator does not currently resolve (it lives only in the diagnostics
+// file, not file.Found), nor drop the file's comments. The unresolvable entry
+// and the comment survive; only the drifted entry is repaired.
 func TestAnnotateSidecarForcePreservesUnresolvableEntries(t *testing.T) {
 	t.Parallel()
 
@@ -392,10 +398,10 @@ func TestAnnotateGeneratesSidecarForSwiftVersion(t *testing.T) {
 	require.Equal(t, 0, annotate(t, root, true, false).Added(), "idempotent")
 }
 
-// TestAnnotateGeneratesSidecarForNodeVersion covers the .node-version plain-text
-// sidecar target: the file cannot host an inline comment, so annotate proposes a
-// sidecar entry with the inferred node provider and a whole-line find locator,
-// never touching the pin file itself.
+// TestAnnotateGeneratesSidecarForNodeVersion covers the .node-version
+// plain-text sidecar target: the file cannot host an inline comment, so
+// annotate proposes a sidecar entry with the inferred node provider and a
+// whole-line find locator, never touching the pin file itself.
 func TestAnnotateGeneratesSidecarForNodeVersion(t *testing.T) {
 	t.Parallel()
 
@@ -456,13 +462,13 @@ func TestAnnotateGeneratesSidecarForRustToolchain(t *testing.T) {
 	require.Equal(t, 0, annotate(t, root, true, false).Added(), "idempotent")
 }
 
-// TestAnnotateGeneratesSidecarForPackageSwift covers the one sidecar target that
-// is not comment-less: a SwiftPM manifest takes comments everywhere, but its
-// tools-version declaration has to stay at the top - SwiftPM below 6.0 rejects
-// one that is not the first line - so a directive above it would break the
-// manifest. The manifest also pins a dependency by version, so the generated
-// entry anchors its find on the declaration rather than the bare placeholder a
-// whole-line pin uses.
+// TestAnnotateGeneratesSidecarForPackageSwift covers the one sidecar target
+// that is not comment-less: a SwiftPM manifest takes comments everywhere, but
+// its tools-version declaration has to stay at the top - SwiftPM below 6.0
+// rejects one that is not the first line - so a directive above it would break
+// the manifest. The manifest also pins a dependency by version, so the
+// generated entry anchors its find on the declaration rather than the bare
+// placeholder a whole-line pin uses.
 func TestAnnotateGeneratesSidecarForPackageSwift(t *testing.T) {
 	t.Parallel()
 

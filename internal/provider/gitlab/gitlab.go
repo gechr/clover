@@ -22,23 +22,23 @@ import (
 )
 
 // tokenEnv is the namespaced environment variable that overrides every other
-// credential source. GITLAB_TOKEN is read too (the ecosystem default glab uses),
-// but only after the clover-namespaced var and stored token, so a project's CI
-// token cannot silently shadow an explicit clover credential.
+// credential source. GITLAB_TOKEN is read too (the ecosystem default glab
+// uses), but only after the clover-namespaced var and stored token, so a
+// project's CI token cannot silently shadow an explicit clover credential.
 const tokenEnv = "CLOVER_GITLAB_TOKEN"
 
 // fallbackEnv is the ecosystem-standard token variable, consulted last.
 const fallbackEnv = "GITLAB_TOKEN"
 
-// hostEnv binds the host-independent PAT to a single host. Because a PAT is sent
-// to whichever host a marker names, a marker-controlled host= could otherwise
-// redirect the token to an attacker; the PAT is attached only when the marker's
-// host matches this (default gitlab.com).
+// hostEnv binds the host-independent PAT to a single host. Because a PAT is
+// sent to whichever host a marker names, a marker-controlled host= could
+// otherwise redirect the token to an attacker; the PAT is attached only when
+// the marker's host matches this (default gitlab.com).
 const hostEnv = "CLOVER_GITLAB_HOST"
 
-// defaultHost is the host the provider targets when host is omitted: gitlab.com,
-// whose API lives at /api/v4. A self-managed GitLab host serves the same API
-// under https://<host>/api/v4.
+// defaultHost is the host the provider targets when host is omitted:
+// gitlab.com, whose API lives at /api/v4. A self-managed GitLab host serves the
+// same API under https://<host>/api/v4.
 const defaultHost = "gitlab.com"
 
 // errAnonymous reports that no GitLab credentials were found, so requests fall
@@ -64,10 +64,11 @@ var rateHeaders = ratelimit.Headers{
 
 // Provider resolves versions from a GitLab project's tags or releases. The host
 // is a per-marker value (gitlab.com or a self-managed instance), so the REST
-// client is host-agnostic - each request carries its own absolute URL and its own
-// per-host token - while one shared, cached, rate-limited transport covers every
-// marker in a run. The tags REST endpoint accepts order_by=version&sort=desc, so
-// the listing is genuinely newest-first without the GraphQL detour GitHub needs.
+// client is host-agnostic - each request carries its own absolute URL and its
+// own per-host token - while one shared, cached, rate-limited transport covers
+// every marker in a run. The tags REST endpoint accepts
+// order_by=version&sort=desc, so the listing is genuinely newest-first without
+// the GraphQL detour GitHub needs.
 type Provider struct {
 	transport http.RoundTripper // overridable for tests; nil uses the cached, rate-limited default
 	tokenOpt  string            // injected host-bound PAT, for tests; bypasses the env chain
@@ -82,10 +83,11 @@ type tokenStore interface {
 }
 
 // New returns the GitLab provider, wiring the token store the credential chain
-// reads from. A store that cannot be located (no config dir) is left nil, so the
-// chain simply skips that rung. The default keychain store is wired only on the
-// real transport: a test transport keeps auth explicit (via WithToken/WithStore),
-// so the machine's stored token never leaks into a test's auth path.
+// reads from. A store that cannot be located (no config dir) is left nil, so
+// the chain simply skips that rung. The default keychain store is wired only on
+// the real transport: a test transport keeps auth explicit (via
+// WithToken/WithStore), so the machine's stored token never leaks into a test's
+// auth path.
 func New(opts ...Option) *Provider {
 	p := &Provider{}
 	for _, o := range opts {
@@ -116,13 +118,13 @@ func (p *Provider) Color(dark bool) color.Color {
 }
 
 // RecencyOrdered marks the listing as newest-first, so a shallow lookup always
-// holds the latest version; --deep is hinted only when a constrained marker finds
-// no candidate while more pages remained.
+// holds the latest version; --deep is hinted only when a constrained marker
+// finds no candidate while more pages remained.
 func (p *Provider) RecencyOrdered() {}
 
 // Dated marks the listing as date-bearing: tags and releases carry a creation
-// date. A lightweight tag with no creation date falls to the post-discovery date
-// check.
+// date. A lightweight tag with no creation date falls to the post-discovery
+// date check.
 func (p *Provider) Dated() {}
 
 // Keys reports the directive keys GitLab accepts, in canonical order.
@@ -208,10 +210,11 @@ func (p *Provider) AuthHint() string {
 
 // credential resolves the access token for a host, first non-empty wins: the
 // host-bound CLOVER_GITLAB_TOKEN env var (sent only to the host it is bound to,
-// so a marker-controlled host= cannot redirect it), then the clover-minted token
-// stored under the host, then the ecosystem GITLAB_TOKEN (also host-bound, since
-// it names no host of its own). An empty result means anonymous access; cmp.Or
-// skips empty values, so a stale empty stored token never shadows GITLAB_TOKEN.
+// so a marker-controlled host= cannot redirect it), then the clover-minted
+// token stored under the host, then the ecosystem GITLAB_TOKEN (also
+// host-bound, since it names no host of its own). An empty result means
+// anonymous access; cmp.Or skips empty values, so a stale empty stored token
+// never shadows GITLAB_TOKEN.
 func (p *Provider) credential(host string) string {
 	var stored string
 	if p.store != nil {
@@ -249,8 +252,8 @@ type resource struct {
 	source     string
 }
 
-// projectID is the URL-encoded project path the REST API addresses a project by,
-// with each path separator escaped to %2F (group%2Fsubgroup%2Fproject).
+// projectID is the URL-encoded project path the REST API addresses a project
+// by, with each path separator escaped to %2F (group%2Fsubgroup%2Fproject).
 func (res resource) projectID() string {
 	segments := strings.Split(res.repository, "/")
 	for i, seg := range segments {

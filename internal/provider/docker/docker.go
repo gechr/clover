@@ -18,11 +18,11 @@ import (
 // credential source, deliberately not DOCKER_* which clash with other tools.
 const tokenEnv = "CLOVER_DOCKER_TOKEN"
 
-// authHint guides the user to authenticate, surfaced on a denied or rate-limited
-// response - the usual cause, since anonymous access has the tightest limits.
-// Docker auth is registry-scoped, so the hint lands on the actual failing
-// request rather than as a coarse, provider-wide warning that cannot know which
-// registry a run used.
+// authHint guides the user to authenticate, surfaced on a denied or
+// rate-limited response - the usual cause, since anonymous access has the
+// tightest limits. Docker auth is registry-scoped, so the hint lands on the
+// actual failing request rather than as a coarse, provider-wide warning that
+// cannot know which registry a run used.
 const authHint = "run `docker login` (or the registry's), or set CLOVER_DOCKER_TOKEN, " +
 	"for higher rate limits and private images"
 
@@ -35,8 +35,8 @@ const (
 
 // Provider resolves versions from a container image registry's tags. The OCI
 // registry protocol is shared with other providers via an [oci.Client]; docker
-// adds Docker Hub's richer web API on top, whose token is resolved once and
-// shared across a run.
+// adds Docker Hub's and Quay's richer web APIs on top. The Hub token is
+// resolved once and shared across a run.
 type Provider struct {
 	transport http.RoundTripper // overridable for tests; nil uses the cached, rate-limited default
 	keychain  authn.Keychain    // resolves docker login credentials; nil uses the default keychain
@@ -74,8 +74,9 @@ func (p *Provider) Color(dark bool) color.Color {
 	return provider.Adapt(dark, "#2A7AD0", "#6AA6F5")
 }
 
-// Dated marks the listing as date-bearing: Docker Hub tags carry a last-updated
-// date. Bare OCI registry tags do not, and fall to the post-discovery date check.
+// Dated marks the listing as date-bearing: Docker Hub and Quay tags carry a
+// push date. Bare OCI registry tags do not, and fall to the post-discovery date
+// check.
 func (p *Provider) Dated() {}
 
 // Keys reports the directive keys docker accepts, in canonical order.

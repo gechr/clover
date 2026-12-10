@@ -30,10 +30,10 @@ type loginConfig struct {
 // authorization-code flow with PKCE (RFC 8252): it binds a loopback listener,
 // opens the browser to the host's authorize page through prompt, captures the
 // redirected code, exchanges it for tokens, and persists them under the host so
-// the credential chain finds them. host and clientID default to codeberg.org and
-// Gitea's built-in public "tea" application. Gitea has no device flow, so this
-// browser flow is the interactive login; it needs a local browser (not headless),
-// which is fine for a one-time login command.
+// the credential chain finds them. host and clientID default to codeberg.org
+// and Gitea's built-in public "tea" application. Gitea has no device flow, so
+// this browser flow is the interactive login; it needs a local browser (not
+// headless), which is fine for a one-time login command.
 func Login(ctx context.Context, host, clientID string, prompt func(authURL string)) error {
 	store, err := token.New()
 	if err != nil {
@@ -65,9 +65,9 @@ func login(ctx context.Context, cfg loginConfig) error {
 		return fmt.Errorf("gitea: generate state: %w", err)
 	}
 
-	// A loopback listener on an ephemeral port. Gitea strips the port when matching
-	// a public client's redirect against the registered http://127.0.0.1, so any
-	// port is accepted.
+	// A loopback listener on an ephemeral port. Gitea strips the port when
+	// matching a public client's redirect against the registered
+	// http://127.0.0.1, so any port is accepted.
 	config := &net.ListenConfig{}
 	listener, err := config.Listen(ctx, "tcp", "127.0.0.1:0")
 	if err != nil {
@@ -130,8 +130,8 @@ func login(ctx context.Context, cfg loginConfig) error {
 	return nil
 }
 
-// callbackHandler serves the loopback redirect: it checks the state, captures the
-// authorization code, and shows a page telling the user to return to the
+// callbackHandler serves the loopback redirect: it checks the state, captures
+// the authorization code, and shows a page telling the user to return to the
 // terminal. A mismatched state or an error response is reported on errCh.
 func callbackHandler(state string, codeCh chan<- string, errCh chan<- error) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -47,8 +47,8 @@ func (p *Provider) Discover(ctx context.Context, r provider.Resource) ([]model.C
 	return candidates(versions), nil
 }
 
-// fetch GETs url anonymously, identifying itself with userAgent, and reads up to
-// maxSize bytes.
+// fetch GETs url anonymously, identifying itself with userAgent, and reads up
+// to maxSize bytes.
 func (p *Provider) fetch(ctx context.Context, rawURL, userAgent string) ([]byte, error) {
 	req, err := nethttp.NewRequestWithContext(ctx, nethttp.MethodGet, rawURL, nil)
 	if err != nil {
@@ -102,8 +102,9 @@ func jqVersions(code *gojq.Code, body []byte) ([]string, error) {
 	return out, nil
 }
 
-// jqStrings coerces one jq result into version strings: a string is taken as-is,
-// an array contributes each of its string elements, anything else yields nothing.
+// jqStrings coerces one jq result into version strings: a string is taken
+// as-is, an array contributes each of its string elements, anything else yields
+// nothing.
 func jqStrings(v any) []string {
 	switch t := v.(type) {
 	case string:
@@ -121,8 +122,8 @@ func jqStrings(v any) []string {
 	}
 }
 
-// patternVersions runs the compiled pattern's unanchored regex over the body and
-// takes the version-family capture from every match - the same anchoring
+// patternVersions runs the compiled pattern's unanchored regex over the body
+// and takes the version-family capture from every match - the same anchoring
 // findreplace uses to pick a line's version.
 func patternVersions(p *pattern.Pattern, body string) []string {
 	re := p.Regexp()
@@ -133,9 +134,9 @@ func patternVersions(p *pattern.Pattern, body string) []string {
 	})
 }
 
-// versionGroup is the 1-based capture index of the first version-family token, or
-// 0 when there is none (a /regex/, or a commit- or hex-only glob), in which case
-// the candidate falls back to group 1 or the whole match. It mirrors
+// versionGroup is the 1-based capture index of the first version-family token,
+// or 0 when there is none (a /regex/, or a commit- or hex-only glob), in which
+// case the candidate falls back to group 1 or the whole match. It mirrors
 // match.versionGroup, kept local to avoid coupling the packages.
 func versionGroup(tokens pattern.Tokens) int {
 	for i, t := range tokens {

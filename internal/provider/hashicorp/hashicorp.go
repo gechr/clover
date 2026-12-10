@@ -19,9 +19,10 @@ const (
 )
 
 // Provider resolves HashiCorp tool versions (Terraform, Vault, Consul, Nomad,
-// ...) from HashiCorp's public, unauthenticated releases service. Discovery is a
-// single JSON listing per product; the framework owns selection, so the provider
-// only lists candidates and tags each with the metadata the API returns for free.
+// ...) from HashiCorp's public, unauthenticated releases service. Discovery is
+// a single JSON listing per product; the framework owns selection, so the
+// provider only lists candidates and tags each with the metadata the API
+// returns for free.
 type Provider struct {
 	transport http.RoundTripper // overridable for tests; nil uses the cached default
 
@@ -57,9 +58,9 @@ func (p *Provider) Color(dark bool) color.Color {
 // a calendar stamp, so a dotted candidate may replace one.
 func (p *Provider) BareMajor() {}
 
-// RecencyOrdered marks the releases listing as newest-first, so a shallow lookup
-// always holds the latest release; --deep is hinted only when a constrained
-// marker finds no candidate while more pages remained.
+// RecencyOrdered marks the releases listing as newest-first, so a shallow
+// lookup always holds the latest release; --deep is hinted only when a
+// constrained marker finds no candidate while more pages remained.
 func (p *Provider) RecencyOrdered() {}
 
 // Dated marks the listing as date-bearing: every release carries a creation
@@ -115,10 +116,11 @@ func (p *Provider) Describe(r provider.Resource) string {
 	return label
 }
 
-// resource is a validated HashiCorp descriptor: which product to track and which
-// edition. build selects a specific enterprise build flavor by its +metadata
-// suffix (e.g. ent.hsm.fips1403), rendering the full version; enterprise selects
-// enterprise releases but renders the bare semver. build takes precedence.
+// resource is a validated HashiCorp descriptor: which product to track and
+// which edition. build selects a specific enterprise build flavor by its
+// +metadata suffix (e.g. ent.hsm.fips1403), rendering the full version;
+// enterprise selects enterprise releases but renders the bare semver. build
+// takes precedence.
 type resource struct {
 	product    string
 	enterprise bool

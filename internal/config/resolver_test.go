@@ -28,7 +28,8 @@ func TestResolverForDirAnchorsOnRepoRoot(t *testing.T) {
 
 	resolver := config.NewResolver(nil, "", false)
 
-	// A nested directory loads the config at its repository root, not its own dir.
+	// A nested directory loads the config at its repository root, not its own
+	// dir.
 	cfg, err := resolver.ForDir(nested)
 	require.NoError(t, err)
 	require.Equal(t, []string{"vendor/**"}, cfg.ExcludeGlobs())
@@ -58,8 +59,8 @@ func TestResolverOverlaysUserConfig(t *testing.T) {
 
 	cfg, err := config.NewResolver(user, "", false).ForDir(root)
 	require.NoError(t, err)
-	// The project sets exclude; the user's required-version shows through where the
-	// project leaves it unset.
+	// The project sets exclude; the user's required-version shows through where
+	// the project leaves it unset.
 	require.Equal(t, []string{"vendor/**"}, cfg.ExcludeGlobs())
 	require.Equal(t, new(">=1.0.0"), cfg.RequiredVersion)
 }
@@ -104,8 +105,8 @@ func TestResolverPrimarySingleRootHonorsProject(t *testing.T) {
 	_, err := resolver.ForDir(root)
 	require.NoError(t, err)
 
-	// A scan that touched exactly one repository resolves per-invocation settings
-	// from that repository's config.
+	// A scan that touched exactly one repository resolves per-invocation
+	// settings from that repository's config.
 	require.Equal(t, new(true), resolver.Primary().Prune())
 }
 
@@ -119,8 +120,8 @@ func TestResolverPrimaryMultiRootFallsBackToUser(t *testing.T) {
 		require.NoError(t, err)
 	}
 
-	// Two repositories are ambiguous, so per-invocation settings fall back to the
-	// user default rather than either project's.
+	// Two repositories are ambiguous, so per-invocation settings fall back to
+	// the user default rather than either project's.
 	require.Equal(t, new(false), resolver.Primary().Prune())
 }
 

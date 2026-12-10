@@ -257,8 +257,8 @@ func TestDiscoverJQArrayResult(t *testing.T) {
 	require.Equal(t, []string{"1.0.0", "2.0.0"}, versions(candidates))
 }
 
-// TestDiscoverJQSkipsNonStrings covers a result stream mixing strings with other
-// types: only the strings become candidates.
+// TestDiscoverJQSkipsNonStrings covers a result stream mixing strings with
+// other types: only the strings become candidates.
 func TestDiscoverJQSkipsNonStrings(t *testing.T) {
 	t.Parallel()
 
@@ -272,8 +272,8 @@ func TestDiscoverJQSkipsNonStrings(t *testing.T) {
 	require.Equal(t, []string{"v1.0.0", "v1.1.0"}, versions(candidates))
 }
 
-// TestDiscoverDedupes covers a response that repeats a version: it surfaces once,
-// in first-seen order.
+// TestDiscoverDedupes covers a response that repeats a version: it surfaces
+// once, in first-seen order.
 func TestDiscoverDedupes(t *testing.T) {
 	t.Parallel()
 
@@ -315,8 +315,8 @@ func TestDiscoverExtractRegexNoGroup(t *testing.T) {
 	require.Equal(t, []string{"1.4.2"}, versions(candidates))
 }
 
-// TestDiscoverExtractGlobToken covers the glob dialect: a <version> token in the
-// pattern captures each matching run across the body.
+// TestDiscoverExtractGlobToken covers the glob dialect: a <version> token in
+// the pattern captures each matching run across the body.
 func TestDiscoverExtractGlobToken(t *testing.T) {
 	t.Parallel()
 
@@ -412,8 +412,8 @@ func TestDiscoverExceedsSizeLimit(t *testing.T) {
 	require.Error(t, err)
 }
 
-// TestUserAgent covers the request's User-Agent: the versioned default, the bare
-// product name when the version is unknown, and a per-marker override.
+// TestUserAgent covers the request's User-Agent: the versioned default, the
+// bare product name when the version is unknown, and a per-marker override.
 func TestUserAgent(t *testing.T) {
 	t.Parallel()
 
@@ -456,9 +456,10 @@ func TestUserAgent(t *testing.T) {
 	}
 }
 
-// TestNotRecencyOrderer locks the leaner design: a single fetch returns whatever
-// the endpoint serves, so nothing is truncated and the provider does not claim
-// the recency-ordered capability that only routes a truncation signal.
+// TestNotRecencyOrderer locks the leaner design: a single fetch returns
+// whatever the endpoint serves, so nothing is truncated and the provider does
+// not claim the recency-ordered capability that only routes a truncation
+// signal.
 func TestNotRecencyOrderer(t *testing.T) {
 	t.Parallel()
 

@@ -79,8 +79,8 @@ func versions(candidates []model.Candidate) []string {
 }
 
 // TestDiscoverTags covers a tag listing: every tag surfaces in the API's order,
-// carrying its commit SHA but no publication date - Gitea reports none for a tag,
-// so cooldown is left inert rather than aged by the target commit.
+// carrying its commit SHA but no publication date - Gitea reports none for a
+// tag, so cooldown is left inert rather than aged by the target commit.
 func TestDiscoverTags(t *testing.T) {
 	t.Parallel()
 
@@ -167,7 +167,8 @@ func TestDiscoverError(t *testing.T) {
 	require.Error(t, err)
 }
 
-// TestDiscoverInvalidResource covers Discover rejecting a foreign resource type.
+// TestDiscoverInvalidResource covers Discover rejecting a foreign resource
+// type.
 func TestDiscoverInvalidResource(t *testing.T) {
 	t.Parallel()
 
@@ -175,9 +176,9 @@ func TestDiscoverInvalidResource(t *testing.T) {
 	require.EqualError(t, err, "gitea: invalid resource string")
 }
 
-// TestShallowTruncation covers a shallow lookup stopping at the first page when a
-// Link header advertises more: the truncation sink fires, but only one page is
-// read.
+// TestShallowTruncation covers a shallow lookup stopping at the first page when
+// a Link header advertises more: the truncation sink fires, but only one page
+// is read.
 func TestShallowTruncation(t *testing.T) {
 	t.Parallel()
 
@@ -242,9 +243,9 @@ func TestAuthHeader(t *testing.T) {
 	require.Equal(t, "token secret", auth)
 }
 
-// TestPATBoundToHost covers the exfiltration guard: a PAT is sent to the default
-// flavor's host but withheld from a marker naming a different flavor, so a
-// marker-controlled flavor= cannot redirect the token to another instance.
+// TestPATBoundToHost covers the exfiltration guard: a PAT is sent to the
+// default flavor's host but withheld from a marker naming a different flavor,
+// so a marker-controlled flavor= cannot redirect the token to another instance.
 func TestPATBoundToHost(t *testing.T) {
 	t.Parallel()
 
@@ -268,8 +269,8 @@ func TestPATBoundToHost(t *testing.T) {
 }
 
 // TestDeepStopsAtForeignOrigin covers the pagination guard: a deep lookup does
-// not follow a Link next URL to a different origin, so the credential cannot leak
-// off the starting host.
+// not follow a Link next URL to a different origin, so the credential cannot
+// leak off the starting host.
 func TestDeepStopsAtForeignOrigin(t *testing.T) {
 	t.Parallel()
 

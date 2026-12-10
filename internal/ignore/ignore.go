@@ -10,15 +10,15 @@ import (
 )
 
 // defaultFiles are the per-directory ignore files clover reads, lowest priority
-// first. All use gitignore syntax. A future .cloverignore (or .ignore) is added by
-// extending this list via [WithFiles]; later names override earlier ones.
+// first. All use gitignore syntax. A future .cloverignore (or .ignore) is added
+// by extending this list via [WithFiles]; later names override earlier ones.
 var defaultFiles = []string{".gitignore"}
 
 // Matcher decides whether a path is ignored by the ignore files governing it,
-// after the manner of ripgrep's ignore handling but owned in-repo. It is bounded
-// by the repository root ([vcs.Resolver], which is also what namespaces id= per
-// repository) and caches each directory's parsed patterns, so it is cheap to
-// consult once per scanned entry.
+// after the manner of ripgrep's ignore handling but owned in-repo. It is
+// bounded by the repository root ([vcs.Resolver], which is also what namespaces
+// id= per repository) and caches each directory's parsed patterns, so it is
+// cheap to consult once per scanned entry.
 type Matcher struct {
 	resolver *vcs.Resolver
 	files    []string
@@ -73,8 +73,8 @@ func (m *Matcher) Ignore(path string, isDir bool) bool {
 	return ignored
 }
 
-// apply runs the patterns from dir's ignore files against rel (the path relative
-// to dir), updating ignored on each match so the last match wins.
+// apply runs the patterns from dir's ignore files against rel (the path
+// relative to dir), updating ignored on each match so the last match wins.
 func (m *Matcher) apply(dir, rel string, isDir, ignored bool) bool {
 	for _, p := range m.load(dir) {
 		if p.match(rel, isDir) {
@@ -84,9 +84,9 @@ func (m *Matcher) apply(dir, rel string, isDir, ignored bool) bool {
 	return ignored
 }
 
-// load returns dir's parsed ignore patterns, reading and caching on first use. A
-// directory's configured ignore files are concatenated lowest priority first, so
-// a later file's patterns override an earlier file's; a directory with none
+// load returns dir's parsed ignore patterns, reading and caching on first use.
+// A directory's configured ignore files are concatenated lowest priority first,
+// so a later file's patterns override an earlier file's; a directory with none
 // caches as empty.
 func (m *Matcher) load(dir string) []pattern {
 	m.mu.Lock()

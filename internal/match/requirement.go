@@ -6,10 +6,10 @@ import (
 )
 
 // pypiSpecifier matches a quoted PEP 508 dependency specifier whose constraint
-// tracking can bump: a project name (with optional extras) followed by a pin
-// or floor comparator, with the match ending where the pinned version begins.
-// Exclusions (!=) and caps (<, <=, >) are deliberately absent - bumping them
-// to the latest version would invert their meaning.
+// tracking can bump: a project name (with optional extras) followed by a pin or
+// floor comparator, with the match ending where the pinned version begins.
+// Exclusions (!=) and caps (<, <=, >) are deliberately absent - bumping them to
+// the latest version would invert their meaning.
 var pypiSpecifier = regexp.MustCompile(
 	`["']([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)\s*(?:\[[^\]]*\])?\s*(?:===|==|~=|>=)\s*`,
 )
@@ -37,9 +37,9 @@ func requirementSpecs(line string) []requirementSpec {
 	return specs
 }
 
-// requirementContext reports whether the quote at i opens a TOML value or
-// array element: scanning left, the nearest non-space byte must be =, [, or a
-// comma, or the line must hold nothing before the quote.
+// requirementContext reports whether the quote at i opens a TOML value or array
+// element: scanning left, the nearest non-space byte must be =, [, or a comma,
+// or the line must hold nothing before the quote.
 func requirementContext(line string, i int) bool {
 	for j := i - 1; j >= 0; j-- {
 		switch line[j] {
@@ -58,8 +58,8 @@ func requirementContext(line string, i int) bool {
 // specifier in pyproject.toml, e.g. "uv_build>=0.8.24". It anchors on the
 // specifier's own version - the token just past the comparator - so another
 // version elsewhere on the line (an environment marker's, another entry's) is
-// never the one bumped, and it demands the constraint end at that version, so
-// a range or a .post suffix is rejected rather than half-rewritten.
+// never the one bumped, and it demands the constraint end at that version, so a
+// range or a .post suffix is rejected rather than half-rewritten.
 type Requirement struct{}
 
 // NewRequirement returns the dependency-specifier rewriter (stateless value,

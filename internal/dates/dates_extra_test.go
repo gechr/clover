@@ -44,9 +44,9 @@ func TestReleaseTimeUnmarshalYAMLInvalid(t *testing.T) {
 		"an unparseable date string is an error")
 }
 
-// TestReleaseTimeUnmarshalYAMLNull drives the null node directly: yaml.Unmarshal
-// skips the unmarshaler for a null value, so the explicit-null branch is reached
-// only by invoking the method with a !!null node.
+// TestReleaseTimeUnmarshalYAMLNull drives the null node directly:
+// yaml.Unmarshal skips the unmarshaler for a null value, so the explicit-null
+// branch is reached only by invoking the method with a !!null node.
 func TestReleaseTimeUnmarshalYAMLNull(t *testing.T) {
 	t.Parallel()
 

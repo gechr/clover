@@ -34,9 +34,9 @@ var deviceLogins = map[string]func(
 // cmdLogin authenticates Clover with a provider, storing the minted token so
 // later runs read it from the credential chain. github and gitlab use an OAuth
 // device flow; gitea uses an authorization-code loopback flow (it has no device
-// grant). All three accept a `--host` for an enterprise/self-managed instance and
-// an optional `--client-id` (required there, since the public host's embedded app
-// is not registered on a private instance).
+// grant). All three accept a `--host` for an enterprise/self-managed instance
+// and an optional `--client-id` (required there, since the public host's
+// embedded app is not registered on a private instance).
 type cmdLogin struct {
 	Provider string "help:\"Provider to authenticate with\" arg:\"\" optional:\"\" clib:\"terse='Provider'\" default:\"github\" enum:\"github,gitlab,gitea\""
 	Host     string "help:\"Forge host for an enterprise/self-managed instance (default: the provider's public host)\" clib:\"terse='Forge host',group='Options/Target'\" placeholder:\"<host>\""
@@ -127,7 +127,8 @@ func promptDeviceCode(userCode, verificationURL string) {
 	}
 
 	// Copy the code so the user can paste it, but say nothing about it - the
-	// instruction to copy reads the same whether or not the clipboard was available.
+	// instruction to copy reads the same whether or not the clipboard was
+	// available.
 	_ = clipboard.WriteAll(userCode)
 	fmt.Fprintf(out, "First, copy your one-time code: %s\n\n", bold(userCode))
 

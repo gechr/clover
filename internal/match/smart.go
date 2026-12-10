@@ -23,8 +23,8 @@ type Smart struct{}
 func NewSmart() Smart { return Smart{} }
 
 // Locate finds the single version token on line. It errors when the line has no
-// version-shaped token, or more than one (the ambiguity the design fails loud on
-// rather than guessing). Locate does no I/O, so lint runs it to validate a
+// version-shaped token, or more than one (the ambiguity the design fails loud
+// on rather than guessing). Locate does no I/O, so lint runs it to validate a
 // marker without resolving anything.
 func (Smart) Locate(line string) (Location, error) {
 	tokens := Find(line)
@@ -58,17 +58,17 @@ func locatedToken(line string, token Token) smartLocated {
 
 // Rendered reports the version text Render will write for candidate - the token
 // restyled onto the current's shape, which may differ from candidate.Version (a
-// stripped variant, a re-precisioned or re-prefixed core). The report shows this
-// as the new value, so it matches what lands in the file.
+// stripped variant, a re-precisioned or re-prefixed core). The report shows
+// this as the new value, so it matches what lands in the file.
 func (l smartLocated) Rendered(candidate model.Candidate) string {
 	return restyle(l.token, candidate.Version)
 }
 
-// Render rewrites the located token on line to the resolved candidate's version,
-// returning the new line and whether it changed. The version is normalized to
-// its numeric core and re-dressed in the current token's style, so the splice
-// touches only the token's span and is idempotent. It errors when the located
-// span no longer fits the line.
+// Render rewrites the located token on line to the resolved candidate's
+// version, returning the new line and whether it changed. The version is
+// normalized to its numeric core and re-dressed in the current token's style,
+// so the splice touches only the token's span and is idempotent. It errors when
+// the located span no longer fits the line.
 func (l smartLocated) Render(line string, candidate model.Candidate) (string, bool, error) {
 	span := l.token.Span
 	if span.Start < 0 || span.End > len(line) || span.Start > span.End {
@@ -85,12 +85,13 @@ func (l smartLocated) Render(line string, candidate model.Candidate) (string, bo
 
 // restyle produces the new version string: the resolved core at the current's
 // precision and prefix, the resolved prerelease whenever the chosen version has
-// one, and the current's variant suffix re-applied exactly once. A prerelease is
-// only ever selected deliberately (the line already tracks one, or prerelease is
-// allowed), so it must be rendered - dropping it would write a stable version
-// that does not exist yet (e.g. 1.27.0 for a chosen 1.27.0-rc2). It keeps the
-// current token's prerelease spelling: a dashless PEP 440 pin (3.15.0b3) stays
-// dashless, so the rendered value remains valid for the tools reading the line.
+// one, and the current's variant suffix re-applied exactly once. A prerelease
+// is only ever selected deliberately (the line already tracks one, or
+// prerelease is allowed), so it must be rendered - dropping it would write a
+// stable version that does not exist yet (e.g. 1.27.0 for a chosen 1.27.0-rc2).
+// It keeps the current token's prerelease spelling: a dashless PEP 440 pin
+// (3.15.0b3) stays dashless, so the rendered value remains valid for the tools
+// reading the line.
 func restyle(current Token, resolved string) string {
 	candidate := decompose(resolved)
 
@@ -110,8 +111,9 @@ func restyle(current Token, resolved string) string {
 	return b.String()
 }
 
-// decompose parses a standalone resolved version into its parts. A value that is
-// not version-shaped degrades to a bare core so Render still produces output.
+// decompose parses a standalone resolved version into its parts. A value that
+// is not version-shaped degrades to a bare core so Render still produces
+// output.
 func decompose(resolved string) Token {
 	if tokens := Find(resolved); len(tokens) > 0 {
 		return tokens[0]

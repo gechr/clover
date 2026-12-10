@@ -27,8 +27,8 @@ const (
 )
 
 // Run renders a run's per-marker outcomes and a closing summary. A dry run logs
-// the summary at the Dry level so the output itself signals nothing was written.
-// In wide output, markers already up to date are reported too.
+// the summary at the Dry level so the output itself signals nothing was
+// written. In wide output, markers already up to date are reported too.
 func Run(logger *clog.Logger, summary mode.Summary, dryRun bool, detail output.Mode) {
 	forEach(summary, func(r pipeline.Result) {
 		switch {
@@ -59,9 +59,9 @@ func Run(logger *clog.Logger, summary mode.Summary, dryRun bool, detail output.M
 
 		// A failed pin verification withholds the write: a blocked update is
 		// reported with the update it refused, an up-to-date pin that no longer
-		// matches upstream with the mismatch alone. A check that never completed
-		// (an API failure) still blocks, but is worded as such so a transient
-		// failure is not mistaken for a malicious pin.
+		// matches upstream with the mismatch alone. A check that never
+		// completed (an API failure) still blocks, but is worded as such so a
+		// transient failure is not mistaken for a malicious pin.
 		switch {
 		case r.Verify == nil:
 		case errors.Is(r.Verify, pipeline.ErrVerifyIncomplete):
@@ -81,8 +81,9 @@ func Run(logger *clog.Logger, summary mode.Summary, dryRun bool, detail output.M
 				Msg("Pin does not match upstream")
 		}
 
-		// A held pin whose upstream tag moved is advisory: the pin stays put, but
-		// the unexpected move (a force-pushed tag) is surfaced so it is not silent.
+		// A held pin whose upstream tag moved is advisory: the pin stays put,
+		// but the unexpected move (a force-pushed tag) is surfaced so it is not
+		// silent.
 		if r.Moved != "" {
 			marker(
 				logger.Warn().Symbol("🔀"),
@@ -208,9 +209,10 @@ func Format(logger *clog.Logger, summary mode.FormatSummary, dry bool) {
 }
 
 // Annotate renders the annotations clover added (or, in preview, would add),
-// then a closing summary. A written line reads "Annotated"/"Reannotated" (🌱/♻️);
-// in preview - the default, without --write - nothing is written, so each reads
-// "Would add"/"Would update" and both it and the summary log at the Dry level.
+// then a closing summary. A written line reads "Annotated"/"Reannotated"
+// (🌱/♻️); in preview - the default, without --write - nothing is written, so
+// each reads "Would add"/"Would update" and both it and the summary log at the
+// Dry level.
 func Annotate(logger *clog.Logger, summary mode.AnnotateSummary, write bool) {
 	dry := !write
 	for _, file := range summary.Files {
@@ -227,7 +229,8 @@ func Annotate(logger *clog.Logger, summary mode.AnnotateSummary, write bool) {
 			event.Msg(annotateMessage(change.Existing, write))
 		}
 		// A comment-less target's annotations land in a sidecar, located at the
-		// target line they govern and tagged with the sidecar file they live in.
+		// target line they govern and tagged with the sidecar file they live
+		// in.
 		if file.Sidecar != nil {
 			for _, entry := range file.Sidecar.Entries {
 				event := summarize(logger, dry).
@@ -274,8 +277,8 @@ func annotateSymbol(existing bool) string {
 	return "🌱"
 }
 
-// annotateMessage picks the line message for an annotation by whether it rewrites
-// an existing directive and whether it was written.
+// annotateMessage picks the line message for an annotation by whether it
+// rewrites an existing directive and whether it was written.
 func annotateMessage(existing, write bool) string {
 	switch {
 	case existing && write:
@@ -291,8 +294,8 @@ func annotateMessage(existing, write bool) string {
 
 // GitHub writes each actionable result as a GitHub Actions annotation, so a run
 // or lint surfaces inline on a pull request: a failure or pin-verification
-// mismatch as ::error, a skip or available update as ::warning. file:line locate
-// the marker. Clean results emit nothing.
+// mismatch as ::error, a skip or available update as ::warning. file:line
+// locate the marker. Clean results emit nothing.
 func GitHub(w io.Writer, summary mode.Summary, dryRun bool) {
 	forEach(summary, func(r pipeline.Result) {
 		switch {
@@ -327,7 +330,8 @@ func GitHub(w io.Writer, summary mode.Summary, dryRun bool) {
 	})
 }
 
-// forEach calls fn for every marker result across the summary's files, in order.
+// forEach calls fn for every marker result across the summary's files, in
+// order.
 func forEach(summary mode.Summary, fn func(pipeline.Result)) {
 	for _, outcome := range summary.Outcomes {
 		for _, result := range outcome.Results {
@@ -347,8 +351,8 @@ func summarize(logger *clog.Logger, dry bool) *clog.Event {
 
 // marker adds the fields that identify a marker to an event in canonical field
 // order: its resolved provider, its file:line location, and - when the provider
-// named one - a hyperlinked resource. Every per-marker line runs through it so a
-// report always says what it acted on.
+// named one - a hyperlinked resource. Every per-marker line runs through it so
+// a report always says what it acted on.
 func marker(event *clog.Event, r pipeline.Result) *clog.Event {
 	event = event.
 		Str(field.Provider, r.Marker.Provider).

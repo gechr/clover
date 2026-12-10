@@ -14,12 +14,14 @@ import (
 
 // teaClientID is Gitea's built-in public "tea" OAuth application, registered on
 // every stock instance (models/auth/oauth2.go BuiltinApplications) with a
-// loopback redirect and no client secret. Embedding it lets `clover login gitea`
-// work against any default instance without the user registering an app; an
-// instance that disabled the built-ins needs an explicit --client-id.
+// loopback redirect and no client secret. Embedding it lets
+// `clover login gitea` work against any default instance without the user
+// registering an app; an instance that disabled the built-ins needs an explicit
+// --client-id.
 const teaClientID = "d57cb8c4-630c-4168-8324-ec79935e18d4"
 
-// oauthScope is the narrowest scope that reads a repository's tags and releases.
+// oauthScope is the narrowest scope that reads a repository's tags and
+// releases.
 const oauthScope = "read:repository"
 
 // expirySkew refreshes a token slightly before its stated expiry, so a request
@@ -36,8 +38,8 @@ type creds struct {
 	ClientID     string    `json:"client_id"`
 }
 
-// expired reports whether the access token has reached its expiry (minus skew). A
-// zero expiry means the server gave no lifetime, so the token is treated as
+// expired reports whether the access token has reached its expiry (minus skew).
+// A zero expiry means the server gave no lifetime, so the token is treated as
 // non-expiring rather than perpetually stale.
 func (c creds) expired() bool {
 	return !c.Expiry.IsZero() && time.Now().After(c.Expiry.Add(-expirySkew))
@@ -47,8 +49,9 @@ func (c creds) expired() bool {
 func authorizeURL(host string) string { return "https://" + host + "/login/oauth/authorize" }
 func tokenURL(host string) string     { return "https://" + host + "/login/oauth/access_token" }
 
-// exchangeCode trades an authorization code for tokens, proving possession of the
-// PKCE verifier. No client secret is sent: the built-in app is a public client.
+// exchangeCode trades an authorization code for tokens, proving possession of
+// the PKCE verifier. No client secret is sent: the built-in app is a public
+// client.
 func exchangeCode(
 	ctx context.Context,
 	client *http.Client,

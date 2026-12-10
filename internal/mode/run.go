@@ -9,10 +9,10 @@ import (
 )
 
 // Run resolves every marker under roots against its provider and rewrites each
-// changed target line in place, atomically and preserving file mode. With dryRun
-// set it resolves and renders but writes nothing, so the summary shows what would
-// change. The pipeline options forward scan and resolution settings (workers,
-// clock, ignore files).
+// changed target line in place, atomically and preserving file mode. With
+// dryRun set it resolves and renders but writes nothing, so the summary shows
+// what would change. The pipeline options forward scan and resolution settings
+// (workers, clock, ignore files).
 func Run(
 	ctx context.Context,
 	roots []string,
@@ -25,10 +25,11 @@ func Run(
 		return Summary{}, err
 	}
 
-	// Resolution already ran concurrently inside the pipeline; the only work left
-	// is writing each changed file back. Those writes are independent (distinct
-	// paths) and each outcome is kept at its own index, so they run concurrently
-	// while preserving file order - this is the win on a mass update.
+	// Resolution already ran concurrently inside the pipeline; the only work
+	// left is writing each changed file back. Those writes are independent
+	// (distinct paths) and each outcome is kept at its own index, so they run
+	// concurrently while preserving file order - this is the win on a mass
+	// update.
 	outcomes := make([]Outcome, len(files))
 	xsync.Parallel(parallelism, len(files), func(i int) {
 		file := files[i]
@@ -58,8 +59,8 @@ func softenSidecarErrors(results []pipeline.Result) {
 }
 
 // apply writes the file's rewritten lines back to disk, preserving its mode. A
-// write failure is returned rather than aborting the run, so one unwritable file
-// never sinks the rest.
+// write failure is returned rather than aborting the run, so one unwritable
+// file never sinks the rest.
 func apply(file pipeline.FileResult) (bool, error) {
 	if err := writeFile(file.Path, file.Rewritten()); err != nil {
 		return false, err

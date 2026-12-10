@@ -5,8 +5,8 @@ import (
 	"net/http"
 )
 
-// Test-only re-exports of unexported symbols, so the external gitea_test package
-// can exercise the OAuth helpers directly.
+// Test-only re-exports of unexported symbols, so the external gitea_test
+// package can exercise the OAuth helpers directly.
 
 // Creds aliases the persisted-credential type for tests.
 type Creds = creds

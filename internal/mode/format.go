@@ -27,9 +27,9 @@ type FormatChange struct {
 	Pruned []string
 }
 
-// FormatError is a directive format left untouched because it carries an unknown
-// key, reported (and exited on) rather than silently reformatted. --prune turns
-// these into changes instead.
+// FormatError is a directive format left untouched because it carries an
+// unknown key, reported (and exited on) rather than silently reformatted.
+// --prune turns these into changes instead.
 type FormatError struct {
 	Line int
 	Err  error
@@ -73,8 +73,9 @@ func (s FormatSummary) Errored() int {
 	return n
 }
 
-// OK reports whether every directive is already canonical and carries no unknown
-// key - the signal a format --check gate, and an unknown-key rejection, exit on.
+// OK reports whether every directive is already canonical and carries no
+// unknown key - the signal a format --check gate, and an unknown-key rejection,
+// exit on.
 func (s FormatSummary) OK() bool { return s.Changed() == 0 && s.Errored() == 0 }
 
 // Format canonicalizes every directive comment under roots - reordering keys
@@ -92,9 +93,9 @@ func Format(
 	parallelism int,
 	opts ...pipeline.Option,
 ) (FormatSummary, error) {
-	// The resolver is the single source of per-root config: wire it into the scan
-	// itself so format applies each root's paths.exclude and required-version gate,
-	// not just the fmt.prune Primary reads below.
+	// The resolver is the single source of per-root config: wire it into the
+	// scan itself so format applies each root's paths.exclude and
+	// required-version gate, not just the fmt.prune Primary reads below.
 	opts = append(opts, pipeline.WithConfig(configs))
 	files, _, err := pipeline.Scan(ctx, roots, opts...)
 	if err != nil {
@@ -103,17 +104,18 @@ func Format(
 
 	// Prune is per-invocation: a CLI --prune/--no-prune wins, else the primary
 	// root's fmt.prune - the sole repo's config, or the user default across a
-	// multi-repo scan - resolved after the scan has settled which roots it spans.
+	// multi-repo scan - resolved after the scan has settled which roots it
+	// spans.
 	prune := false
 	if p := cmp.Or(cliPrune, configs.Primary().Prune()); p != nil {
 		prune = *p
 	}
 
-	// Format each file's inline directives concurrently - the per-file work only
-	// reads immutable shared state and writes its own file - keeping each result at
-	// its own index. A skipped sidecar file leaves a nil slot. The cross-file
-	// sidecar dedup and the line-order assembly stay sequential below, so only the
-	// heavy per-file formatting runs in parallel.
+	// Format each file's inline directives concurrently - the per-file work
+	// only reads immutable shared state and writes its own file - keeping each
+	// result at its own index. A skipped sidecar file leaves a nil slot. The
+	// cross-file sidecar dedup and the line-order assembly stay sequential
+	// below, so only the heavy per-file formatting runs in parallel.
 	formatted := make([]*formatWork, len(files))
 	xsync.Parallel(parallelism, len(files), func(i int) {
 		file := files[i]
@@ -133,9 +135,9 @@ func Format(
 		formatted[i] = w
 	})
 
-	// A healthy sidecar is folded into its target's File, so it never appears as a
-	// File of its own; format each distinct sidecar once, keyed off the targets
-	// that carry its entries.
+	// A healthy sidecar is folded into its target's File, so it never appears
+	// as a File of its own; format each distinct sidecar once, keyed off the
+	// targets that carry its entries.
 	sidecarResults := formatSidecars(formatted, prune, dry, parallelism)
 
 	out := make([]FormatFile, 0, len(files))
@@ -144,8 +146,9 @@ func Format(
 		if w == nil {
 			continue
 		}
-		// Re-emit the sidecar before the target's (absent) inline directives, on the
-		// first target that carries it - mirroring the sequential emit order.
+		// Re-emit the sidecar before the target's (absent) inline directives,
+		// on the first target that carries it - mirroring the sequential emit
+		// order.
 		if w.hasSidecar && !seenSidecar.Contains(w.sidecar) {
 			seenSidecar.Add(w.sidecar)
 			out = append(out, sidecarResults[w.sidecar])
@@ -165,8 +168,8 @@ type formatWork struct {
 }
 
 // formatSidecars formats each distinct governing sidecar once, in parallel, and
-// returns the results keyed by path. Sidecars are deduped in first-seen order so
-// each is formatted (and written) exactly once.
+// returns the results keyed by path. Sidecars are deduped in first-seen order
+// so each is formatted (and written) exactly once.
 func formatSidecars(work []*formatWork, prune, dry bool, parallelism int) map[string]FormatFile {
 	var paths []string
 	seen := set.New[string]()
@@ -189,10 +192,10 @@ func formatSidecars(work []*formatWork, prune, dry bool, parallelism int) map[st
 	return byPath
 }
 
-// sidecarFor returns the sidecar path governing file's target, when file carries
-// sidecar-sourced entries. The healthy sidecar's bytes are not in the scan (its
-// entries were folded into this target File), so the path is recovered by probing
-// the target's candidate sidecar names.
+// sidecarFor returns the sidecar path governing file's target, when file
+// carries sidecar-sourced entries. The healthy sidecar's bytes are not in the
+// scan (its entries were folded into this target File), so the path is
+// recovered by probing the target's candidate sidecar names.
 func sidecarFor(file scan.File) (string, bool) {
 	hasEntry := false
 	for _, loc := range file.Found {
@@ -215,8 +218,8 @@ func sidecarFor(file scan.File) (string, bool) {
 // formatSidecar re-emits one sidecar in canonical form. A read failure or an
 // unknown-key rejection is recorded as an error (format exits non-zero on it,
 // exactly as for an inline directive); a structurally broken sidecar yields no
-// change, since lint owns those diagnostics. The whole document is rewritten as a
-// unit when it changes and dry is off.
+// change, since lint owns those diagnostics. The whole document is rewritten as
+// a unit when it changes and dry is off.
 func formatSidecar(path string, prune, dry bool) FormatFile {
 	out := FormatFile{Path: path, Sidecar: true}
 	data, err := os.ReadFile(path)
@@ -283,9 +286,9 @@ func formatFile(file scan.File, prune bool) FormatFile {
 	return formatted
 }
 
-// canonicalLine reorders and re-renders the directive on line into its canonical
-// form, splicing it back through the comment delimiters. It reports whether the
-// result differs from the original.
+// canonicalLine reorders and re-renders the directive on line into its
+// canonical form, splicing it back through the comment delimiters. It reports
+// whether the result differs from the original.
 func canonicalLine(line string, syntax comment.Syntax, d directive.Directive) (string, bool) {
 	name, _ := d.Get(constant.DirectiveProvider)
 	reordered := directive.Reorder(d, providerKeys(name))

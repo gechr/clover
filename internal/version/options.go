@@ -31,10 +31,10 @@ type query struct {
 	exact        string
 	exactVersion *Version
 
-	// qualifier is the trailing suffix on the line (the "ent" in 1.15.0-ent), or
-	// "". A candidate sharing it is exempt from the prerelease gate, so a line
-	// pinned to a vendor track keeps that track without the suffix counting as a
-	// prerelease.
+	// qualifier is the trailing suffix on the line (the "ent" in 1.15.0-ent),
+	// or "". A candidate sharing it is exempt from the prerelease gate, so a
+	// line pinned to a vendor track keeps that track without the suffix
+	// counting as a prerelease.
 	qualifier string
 }
 
@@ -89,9 +89,9 @@ func WithInclude(preds ...Predicate) Option {
 func WithNow(t time.Time) Option { return func(q *query) { q.now = t } }
 
 // WithObserver reports each candidate the chain rejects, together with the
-// [Reason]. It fires only for skipped candidates, letting a caller surface why a
-// version was passed over (e.g. at debug level) without this package taking on a
-// logging dependency.
+// [Reason]. It fires only for skipped candidates, letting a caller surface why
+// a version was passed over (e.g. at debug level) without this package taking
+// on a logging dependency.
 func WithObserver(fn func(tag string, reason Reason)) Option {
 	return func(q *query) { q.observe = fn }
 }
@@ -99,8 +99,8 @@ func WithObserver(fn func(tag string, reason Reason)) Option {
 // WithPrerelease allows prerelease versions, which are otherwise excluded.
 func WithPrerelease(allow bool) Option { return func(q *query) { q.prerelease = allow } }
 
-// WithQualifier exempts candidates carrying the same trailing suffix as the line
-// (e.g. "ent" for a 1.15.0-ent pin) from the prerelease gate, so a vendor track
-// that semver reads as a prerelease stays selectable without opening every
-// prerelease. Empty disables the exemption.
+// WithQualifier exempts candidates carrying the same trailing suffix as the
+// line (e.g. "ent" for a 1.15.0-ent pin) from the prerelease gate, so a vendor
+// track that semver reads as a prerelease stays selectable without opening
+// every prerelease. Empty disables the exemption.
 func WithQualifier(q string) Option { return func(query *query) { query.qualifier = q } }

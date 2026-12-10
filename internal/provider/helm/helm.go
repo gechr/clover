@@ -16,8 +16,8 @@ import (
 // for an OCI chart registry, overriding every other credential source.
 const tokenEnv = "CLOVER_HELM_TOKEN" //nolint:gosec // env var name, not a credential
 
-// authHint guides the user to authenticate, surfaced on a denied or rate-limited
-// response from an OCI chart registry.
+// authHint guides the user to authenticate, surfaced on a denied or
+// rate-limited response from an OCI chart registry.
 const authHint = "run `helm registry login` (or `docker login`), or set CLOVER_HELM_TOKEN, " +
 	"for higher rate limits and private charts"
 

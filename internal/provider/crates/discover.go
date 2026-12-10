@@ -37,8 +37,8 @@ type listing struct {
 }
 
 // release is the subset of a version record the provider reads: the publish
-// time feeds cooldown, the yanked flag drops withdrawn versions, and the
-// .crate file's sha256 checksum and download path surface as an asset.
+// time feeds cooldown, the yanked flag drops withdrawn versions, and the .crate
+// file's sha256 checksum and download path surface as an asset.
 type release struct {
 	Num       string            `json:"num"`
 	CreatedAt dates.ReleaseTime `json:"created_at"`

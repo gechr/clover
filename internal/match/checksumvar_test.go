@@ -10,8 +10,8 @@ import (
 // sum is a 64-character hex value, the shape the checksum routes gate on.
 const sum = "0000000000000000000000000000000000000000000000000000000000000000"
 
-// goDownload names the asset a GO_VERSION pin's sum belongs to, in the spelling a
-// Dockerfile fetches it with.
+// goDownload names the asset a GO_VERSION pin's sum belongs to, in the spelling
+// a Dockerfile fetches it with.
 const goDownload = "RUN curl -fsSLO https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz"
 
 // hcleditPair is a workflow whose HCLEDIT_VERSION/HCLEDIT_SHA256 env values

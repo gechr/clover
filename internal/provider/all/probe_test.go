@@ -32,10 +32,10 @@ type liveProbe struct {
 // proves only the shape it was given. Shapes are enumerated by hand and no
 // upstream advertises its inventory, so the trigger is a habit rather than a
 // mechanism: a new shape only ever enters this codebase alongside a hermetic
-// fixture, and that fixture is the moment to add its probe here. The registry providers are the worked
-// example - a module listing nests its versions where a provider listing does
-// not, and a fixture written to the provider's shape once passed while the real
-// module endpoint returned nothing.
+// fixture, and that fixture is the moment to add its probe here. The registry
+// providers are the worked example - a module listing nests its versions where
+// a provider listing does not, and a fixture written to the provider's shape
+// once passed while the real module endpoint returned nothing.
 var liveProbes = map[string][]liveProbe{
 	constant.ProviderCrates: {{shape: "package", pairs: []directive.KV{
 		{Key: constant.DirectivePackage, Value: "serde"},
@@ -56,9 +56,10 @@ var liveProbes = map[string][]liveProbe{
 	constant.ProviderHashicorp: {{shape: "product", pairs: []directive.KV{
 		{Key: constant.DirectiveProduct, Value: "terraform"},
 	}}},
-	// Not the Bitnami catalog, whose public index is now a redirect shim left by
-	// its 2025 deprecation: a shim's next hop changes without notice, and a probe
-	// that fails for reasons upstream of us teaches everyone to ignore this test.
+	// Not the Bitnami catalog, whose public index is now a redirect shim left
+	// by its 2025 deprecation: a shim's next hop changes without notice, and a
+	// probe that fails for reasons upstream of us teaches everyone to ignore
+	// this test.
 	constant.ProviderHelm: {{shape: "chart", pairs: []directive.KV{
 		{
 			Key:   constant.DirectiveRegistry,
@@ -99,8 +100,8 @@ var liveProbes = map[string][]liveProbe{
 }
 
 // liveExempt names the providers that resolve no upstream listing of their own,
-// with the reason. Kept separate from [liveProbes] so "has no probe" is a stated
-// decision rather than an empty entry.
+// with the reason. Kept separate from [liveProbes] so "has no probe" is a
+// stated decision rather than an empty entry.
 var liveExempt = map[string]string{
 	constant.ProviderHTTP:   "resolves whatever endpoint a marker names, so it has no upstream of its own",
 	constant.ProviderManual: "is line-anchored and contacts no upstream",
@@ -163,13 +164,13 @@ var liveCapabilities = map[string]func(provider.Provider) bool{
 }
 
 // liveCapabilityCoverage records the decision taken for every
-// provider/capability pair that exists: an empty value means a live probe covers
-// it, and a non-empty one is why it is exempt.
+// provider/capability pair that exists: an empty value means a live probe
+// covers it, and a non-empty one is why it is exempt.
 //
-// The pairs are what drift, not the capabilities: a provider quietly gaining one
-// is how helm's Digester came to be unprobed on the day the capability tests
-// were written. [TestLiveCapabilityCoverage] turns that from a silent omission
-// into a failing build.
+// The pairs are what drift, not the capabilities: a provider quietly gaining
+// one is how helm's Digester came to be unprobed on the day the capability
+// tests were written. [TestLiveCapabilityCoverage] turns that from a silent
+// omission into a failing build.
 var liveCapabilityCoverage = map[string]string{
 	"docker/Digester":        "",
 	"helm/Digester":          "",
@@ -300,6 +301,6 @@ func TestPreCommitCodebergDefaultFlavor(t *testing.T) {
 			"key, so gitea's default flavor must still be codeberg")
 }
 
-// preCommitCodebergHost is the forge host whose pre-commit hooks rely on gitea's
-// default flavor.
+// preCommitCodebergHost is the forge host whose pre-commit hooks rely on
+// gitea's default flavor.
 const preCommitCodebergHost = "codeberg.org"

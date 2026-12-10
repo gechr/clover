@@ -14,7 +14,7 @@ const (
 	// Wide additionally reports every marker that was already up to date or
 	// valid, so the output accounts for all of them.
 	Wide Mode = "wide"
-	// GitHub emits GitHub Actions annotations (::error/::warning file=,line=) so
-	// changes and problems surface inline on a pull request.
+	// GitHub emits GitHub Actions annotations (::error/::warning file=,line=)
+	// so changes and problems surface inline on a pull request.
 	GitHub Mode = "github"
 )

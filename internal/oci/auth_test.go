@@ -85,8 +85,8 @@ func TestResolveAuthPopulatedConfig(t *testing.T) {
 func TestHTTPClientBuildsDefaultStack(t *testing.T) {
 	t.Parallel()
 
-	// With no transport override, the lazily-built cache and rate-limit stack is
-	// still a usable client, built without issuing any request.
+	// With no transport override, the lazily-built cache and rate-limit stack
+	// is still a usable client, built without issuing any request.
 	require.NotNil(t, oci.New().HTTPClient())
 }
 

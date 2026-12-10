@@ -57,15 +57,16 @@ func TestPythonTagRender(t *testing.T) {
 			wantChanged: true,
 		},
 		{
-			// The compact form carries only the minor line, so a patch bump within
-			// the same minor is a no-op.
+			// The compact form carries only the minor line, so a patch bump
+			// within the same minor is a no-op.
 			name:     "patch within minor is no-op",
 			line:     `target-version = "py314"`,
 			resolved: "3.14.6",
 			wantLine: `target-version = "py314"`,
 		},
 		{
-			// A double-digit minor renders without a separator: py310, not py3.10.
+			// A double-digit minor renders without a separator: py310, not
+			// py3.10.
 			name:        "double-digit minor",
 			line:        `target-version = "py39"`,
 			resolved:    "3.10.0",

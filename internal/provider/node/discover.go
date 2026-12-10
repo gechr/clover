@@ -16,14 +16,14 @@ const (
 	// host is the web origin for Node.js, used as the Describe label and the
 	// Linker URL root.
 	host = "nodejs.org"
-	// indexURL is the public release index: every Node.js release, newest-first,
-	// in one JSON response.
+	// indexURL is the public release index: every Node.js release,
+	// newest-first, in one JSON response.
 	indexURL = "https://nodejs.org/dist/index.json"
 )
 
 // release is the subset of a Node.js index entry the provider reads. lts is
-// false for a current release or the line's codename string (e.g. "Iron") for an
-// LTS release, so it is decoded raw and interpreted by isLTS.
+// false for a current release or the line's codename string (e.g. "Iron") for
+// an LTS release, so it is decoded raw and interpreted by isLTS.
 type release struct {
 	Version string            `json:"version"`
 	Date    dates.ReleaseTime `json:"date"`
@@ -86,9 +86,9 @@ func (p *Provider) fetch(ctx context.Context) ([]release, error) {
 }
 
 // candidate builds a model.Candidate from a release, parsing its v-prefixed
-// version for comparison and carrying the publication date the index supplied for
-// free. A version that is not semver-shaped yields a nil Semver and is skipped by
-// selection.
+// version for comparison and carrying the publication date the index supplied
+// for free. A version that is not semver-shaped yields a nil Semver and is
+// skipped by selection.
 func candidate(rel release) model.Candidate {
 	c := model.NewCandidate(rel.Version)
 	c.PublishedAt = rel.Date.Time

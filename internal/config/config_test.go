@@ -70,8 +70,8 @@ func TestLoadYmlExtension(t *testing.T) {
 	require.Equal(t, []string{"build/**"}, cfg.ExcludeGlobs())
 }
 
-// TestLoadPrefersYamlOverYml confirms .clover.yaml wins when both extensions are
-// present, matching the order read() tries them.
+// TestLoadPrefersYamlOverYml confirms .clover.yaml wins when both extensions
+// are present, matching the order read() tries them.
 func TestLoadPrefersYamlOverYml(t *testing.T) {
 	t.Parallel()
 
@@ -304,9 +304,9 @@ func TestReferenceConfigComplete(t *testing.T) {
 	require.Empty(t, missing, "every schema key must appear in the reference config")
 }
 
-// missingKeys walks node's object properties (resolving local $defs
-// references) and returns the schema key paths absent from val. Array item
-// keys are checked against each populated element.
+// missingKeys walks node's object properties (resolving local $defs references)
+// and returns the schema key paths absent from val. Array item keys are checked
+// against each populated element.
 func missingKeys(doc, node map[string]any, val any, prefix *xencoding.Path) []string {
 	if ref, ok := node["$ref"].(string); ok {
 		defs, _ := doc["$defs"].(map[string]any)

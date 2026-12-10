@@ -151,7 +151,8 @@ func TestResolveAutoTerminalOnExplicitURLFailure(t *testing.T) {
 	t.Parallel()
 
 	// The asset has no digest, so auto would normally fall through - but an
-	// explicit sha256-url that 500s must be terminal, never silently downloaded.
+	// explicit sha256-url that 500s must be terminal, never silently
+	// downloaded.
 	client := &http.Client{
 		Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
 			if strings.Contains(req.URL.Path, "/tool") {

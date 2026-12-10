@@ -11,7 +11,8 @@ import (
 )
 
 // disabled=true disables a marker entirely: it is reported as disabled, never
-// resolved or rewritten, and - unlike a dependency Skip - it does not fail lint.
+// resolved or rewritten, and - unlike a dependency Skip - it does not fail
+// lint.
 func TestRunDisabledTrueDisables(t *testing.T) {
 	provider.Register(fakeProvider{
 		name:       "disabledfake",
@@ -73,7 +74,8 @@ func TestRunDisabledFalseResolves(t *testing.T) {
 	require.Equal(t, "version: 2.0.0", r.NewLine)
 }
 
-// An empty disabled value is malformed: a directive never carries an empty value.
+// An empty disabled value is malformed: a directive never carries an empty
+// value.
 func TestRunDisabledEmptyErrors(t *testing.T) {
 	provider.Register(fakeProvider{
 		name:       "disabledemptyfake",

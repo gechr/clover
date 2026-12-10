@@ -61,8 +61,8 @@ func (p *Provider) discoverIndex(ctx context.Context, ref reference) ([]model.Ca
 }
 
 // indexCandidate builds a candidate from an index entry, attaching the chart
-// tarball as an asset when the index supplies a digest and URL so a follower can
-// source its checksum without a download.
+// tarball as an asset when the index supplies a digest and URL so a follower
+// can source its checksum without a download.
 func indexCandidate(ref reference, e indexEntry) model.Candidate {
 	c := candidate(e.Version, e.Created.Time)
 	if e.Digest != "" && len(e.URLs) > 0 {
@@ -77,10 +77,10 @@ func indexCandidate(ref reference, e indexEntry) model.Candidate {
 }
 
 // resolveURL resolves a possibly-relative chart URL from the index against the
-// repository base. A Helm index may carry absolute or relative URLs; the base is
-// treated as a directory (trailing slash) for RFC 3986 resolution, so a
-// host-absolute (/charts/x.tgz) or dot-relative (../x.tgz) URL resolves correctly
-// rather than being blindly appended to the base path.
+// repository base. A Helm index may carry absolute or relative URLs; the base
+// is treated as a directory (trailing slash) for RFC 3986 resolution, so a
+// host-absolute (/charts/x.tgz) or dot-relative (../x.tgz) URL resolves
+// correctly rather than being blindly appended to the base path.
 func resolveURL(base, raw string) string {
 	if strings.Contains(raw, "://") {
 		return raw

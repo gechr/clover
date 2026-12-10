@@ -10,8 +10,9 @@ import (
 	xstrings "github.com/gechr/x/strings"
 )
 
-// shaLen is the length of a full git commit SHA in hex. Action pins must use the
-// full SHA, never an abbreviation, so the pin is unambiguous and tamper-evident.
+// shaLen is the length of a full git commit SHA in hex. Action pins must use
+// the full SHA, never an abbreviation, so the pin is unambiguous and
+// tamper-evident.
 const shaLen = 40
 
 // shaLocator finds the commit SHA a pin carries, returning its span and the
@@ -28,16 +29,18 @@ type shaLocator func(line string) (Span, int, error)
 // the commit SHA (from Candidate.Commit) and the comment (from
 // Candidate.Version, restyled). The version comment is the current-version
 // anchor - a SHA cannot anchor a semver constraint - so when it is present it
-// fixes the version and its style. A pin with no comment is still a valid target:
-// it has no current version to anchor a relative constraint, so run resolves it
-// per the directive (latest unless a range constrains it) and Render appends a
-// fresh comment, documenting the version the SHA now points at. Render relies on
-// the provider storing the peeled target commit, not an annotated-tag object SHA.
+// fixes the version and its style. A pin with no comment is still a valid
+// target: it has no current version to anchor a relative constraint, so run
+// resolves it per the directive (latest unless a range constrains it) and
+// Render appends a fresh comment, documenting the version the SHA now points
+// at. Render relies on the provider storing the peeled target commit, not an
+// annotated-tag object SHA.
 //
 // The two syntaxes are one rewriter rather than two because they differ only in
 // where the SHA sits and what a synthesized comment reads - never in what is
-// written or from which candidate field. That is why this is parameterized while
-// [DockerPin], which pins a different value from a different field, is separate.
+// written or from which candidate field. That is why this is parameterized
+// while [DockerPin], which pins a different value from a different field, is
+// separate.
 type CommitPin struct {
 	// locate finds the SHA on the line.
 	locate shaLocator
@@ -52,10 +55,10 @@ func NewActionPin() CommitPin {
 	return CommitPin{locate: commitSpan, comment: defaultVersionStyle}
 }
 
-// NewPreCommitPin returns the rewriter for the frozen rev `pre-commit
-// autoupdate --freeze` writes, whose comment carries the frozen: marker and the
-// tag exactly as the hook repository spells it - hook tags are as often bare
-// (22.3.0) as v-prefixed, so no prefix is imposed.
+// NewPreCommitPin returns the rewriter for the frozen rev
+// `pre-commit autoupdate --freeze` writes, whose comment carries the frozen:
+// marker and the tag exactly as the hook repository spells it - hook tags are
+// as often bare (22.3.0) as v-prefixed, so no prefix is imposed.
 func NewPreCommitPin() CommitPin {
 	return CommitPin{
 		locate:  revCommitSpan,
@@ -67,12 +70,13 @@ func NewPreCommitPin() CommitPin {
 const frozenMarker = "frozen:"
 
 // Locate parses the action reference, requiring a full 40-hex SHA after @. A
-// version-shaped token in the trailing comment, when present, anchors the current
-// version and its style. A pin with no comment at all is located with no current
-// version, so run resolves it fresh and Render appends the comment. It errors for
-// each way the line fails to be a SHA pin (no reference, not SHA-pinned, short
-// SHA), and when a comment is present but carries no version - clover will not
-// guess whether a human note like "# pinned" was meant to be a version.
+// version-shaped token in the trailing comment, when present, anchors the
+// current version and its style. A pin with no comment at all is located with
+// no current version, so run resolves it fresh and Render appends the comment.
+// It errors for each way the line fails to be a SHA pin (no reference, not
+// SHA-pinned, short SHA), and when a comment is present but carries no
+// version - clover will not guess whether a human note like "# pinned" was
+// meant to be a version.
 func (p CommitPin) Locate(line string) (Location, error) {
 	commit, end, err := p.locate(line)
 	if err != nil {
@@ -81,11 +85,11 @@ func (p CommitPin) Locate(line string) (Location, error) {
 
 	hash := strings.IndexByte(line[end:], '#')
 	if hash < 0 {
-		// An undocumented pin: a valid target whose version run will resolve and
-		// Render will append. No comment means no current-version anchor. Only an
-		// optional closing quote and whitespace may follow the SHA - stray text
-		// (uses: …@<sha> extra) is malformed, so fail rather than append a comment
-		// after the garbage.
+		// An undocumented pin: a valid target whose version run will resolve
+		// and Render will append. No comment means no current-version anchor.
+		// Only an optional closing quote and whitespace may follow the SHA -
+		// stray text (uses: …@<sha> extra) is malformed, so fail rather than
+		// append a comment after the garbage.
 		if !xstrings.IsBlank(strings.TrimLeft(line[end:], `"'`)) {
 			return nil, errors.New("action pin has unexpected text after the commit SHA")
 		}
@@ -167,8 +171,8 @@ func soleToken(seg string) (Token, bool) {
 }
 
 // commitSpan locates the @<40-hex> commit SHA of a uses: action reference,
-// returning the SHA span and the index just past it (where a trailing comment is
-// searched for), with an error specific to each way the line fails to be
+// returning the SHA span and the index just past it (where a trailing comment
+// is searched for), with an error specific to each way the line fails to be
 // SHA-pinned. Shared by the action-pin and action-track rewriters.
 func commitSpan(line string) (Span, int, error) {
 	uses := strings.Index(line, "uses:")
@@ -194,8 +198,8 @@ func commitSpan(line string) (Span, int, error) {
 
 // commitPinLocated is a located secure pin: the commit SHA span plus the
 // trailing version-comment token, both rewritten from one candidate. hasComment
-// is false for an undocumented pin, whose comment Render synthesises rather than
-// replaces, using the syntax's own comment renderer.
+// is false for an undocumented pin, whose comment Render synthesises rather
+// than replaces, using the syntax's own comment renderer.
 type commitPinLocated struct {
 	anchored
 	securePin
@@ -208,8 +212,9 @@ type commitPinLocated struct {
 
 // Rendered reports the version-comment text Render will write for candidate -
 // the restyled current version, so the report shows what lands on the line
-// (e.g. v7.0.0) rather than the upstream tag's bare core (e.g. 7). An undocumented
-// pin has no style to preserve, so it gets the default v-prefixed form.
+// (e.g. v7.0.0) rather than the upstream tag's bare core (e.g. 7). An
+// undocumented pin has no style to preserve, so it gets the default v-prefixed
+// form.
 func (l commitPinLocated) Rendered(candidate model.Candidate) string {
 	if !l.hasComment {
 		return l.comment(candidate.Version)
@@ -220,8 +225,8 @@ func (l commitPinLocated) Rendered(candidate model.Candidate) string {
 // Render rewrites the commit SHA with the candidate's commit and, in one pass,
 // either replaces the existing version comment with the restyled candidate
 // version or - for an undocumented pin - appends a fresh one. It errors rather
-// than half-update when the candidate lacks a usable commit or the located spans
-// no longer fit the line.
+// than half-update when the candidate lacks a usable commit or the located
+// spans no longer fit the line.
 func (l commitPinLocated) Render(line string, candidate model.Candidate) (string, bool, error) {
 	if err := requireCommit(candidate); err != nil {
 		return "", false, err
@@ -261,17 +266,17 @@ func defaultVersionStyle(v string) string {
 	return "v" + strings.TrimPrefix(v, "v")
 }
 
-// revCommitSpan locates the commit SHA of a frozen pre-commit rev, returning the
-// SHA span and the index just past it. `pre-commit autoupdate --freeze` writes
-// the SHA as the rev's scalar value, so it is found after the key rather than
-// after an @ separator:
+// revCommitSpan locates the commit SHA of a frozen pre-commit rev, returning
+// the SHA span and the index just past it. `pre-commit autoupdate --freeze`
+// writes the SHA as the rev's scalar value, so it is found after the key rather
+// than after an @ separator:
 //
 //	rev: 552baf822992936134cbd31a38f69c8cfe7c0f05  # frozen: 22.3.0
 //
 // An optional quote is stepped over, since a YAML scalar may be quoted. The key
 // is matched with the same tolerance as the route that dispatches here - YAML
-// permits whitespace before the colon and strips it from the key - so a line the
-// route claims is always one this can read. The errors mirror the action
+// permits whitespace before the colon and strips it from the key - so a line
+// the route claims is always one this can read. The errors mirror the action
 // locator's, so lint explains each way a line fails to be a frozen pin.
 func revCommitSpan(line string) (Span, int, error) {
 	key := revKey.FindStringIndex(line)

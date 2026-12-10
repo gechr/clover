@@ -48,8 +48,9 @@ func TestValidateFiltersByTags(t *testing.T) {
 }
 
 // TestValidateTagFilterOrphansFollower documents the deliberate consequence of
-// the strict tag filter: a follower kept by the filter whose producer the filter
-// drops cannot resolve, so it skips with a clear dangling reason (no crash).
+// the strict tag filter: a follower kept by the filter whose producer the
+// filter drops cannot resolve, so it skips with a clear dangling reason (no
+// crash).
 func TestValidateTagFilterOrphansFollower(t *testing.T) {
 	provider.Register(fakeProvider{
 		name:       "orphanfake",
@@ -111,8 +112,8 @@ func TestValidateCleanMarker(t *testing.T) {
 }
 
 // TestValidatePopulatesResource confirms a lint validates the descriptor far
-// enough to capture the tracked resource, so a lint report can name it just like
-// a run does.
+// enough to capture the tracked resource, so a lint report can name it just
+// like a run does.
 func TestValidatePopulatesResource(t *testing.T) {
 	provider.Register(fakeProvider{
 		name:        "vresfake",
@@ -131,8 +132,8 @@ func TestValidatePopulatesResource(t *testing.T) {
 }
 
 // TestValidateFollowerReportsProducerResource confirms a lint names a
-// follower's resource as its producer's, matching what a run reports, and leaves
-// it empty when the follower's source does not exist.
+// follower's resource as its producer's, matching what a run reports, and
+// leaves it empty when the follower's source does not exist.
 func TestValidateFollowerReportsProducerResource(t *testing.T) {
 	provider.Register(fakeProvider{
 		name:        "vfollowres",
@@ -214,8 +215,8 @@ const assetModeErr = `"value" sha256 needs release assets, but its producer read
 // TestValidateSha256FollowerNeedsReleaseAssets confirms lint refuses a sha256
 // follower whose forge producer reads tags - which carry no assets for its
 // pattern to match - and accepts the shapes that do have a sum to find: a
-// producer reading releases, an explicit sha256-url, or a non-forge producer.
-// A chain is judged by its terminal producer.
+// producer reading releases, an explicit sha256-url, or a non-forge producer. A
+// chain is judged by its terminal producer.
 func TestValidateSha256FollowerNeedsReleaseAssets(t *testing.T) {
 	provider.Register(fakeProvider{name: "github"})
 	provider.Register(fakeProvider{name: "vassetsrc"})
@@ -356,8 +357,9 @@ func TestValidatePairedForgeProducerReadsReleases(t *testing.T) {
 }
 
 func TestValidateStaysOffline(t *testing.T) {
-	// fakeProvider with an error set would surface only if Discover were called;
-	// validation never calls it, so a clean marker validates regardless.
+	// fakeProvider with an error set would surface only if Discover were
+	// called; validation never calls it, so a clean marker validates
+	// regardless.
 	provider.Register(fakeProvider{name: "voffline", err: context.Canceled})
 	dir := write(t, map[string]string{
 		"app.txt": "# clover: provider=voffline repository=x/y\nversion: 1.2.0\n",

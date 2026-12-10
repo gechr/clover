@@ -55,7 +55,8 @@ import (
 	xmaps "github.com/gechr/x/maps"
 )
 
-// miseRepo is the upstream repository a depth-1 clone fetches the registry from.
+// miseRepo is the upstream repository a depth-1 clone fetches the registry
+// from.
 const miseRepo = "https://github.com/jdx/mise"
 
 // errNoRegistry reports a registry directory holding no tool files. It is fatal
@@ -82,8 +83,8 @@ type entry struct {
 	tagPrefix string
 }
 
-// backendSpec returns a backend entry's "scheme:spec" string, "" when the
-// entry carries none.
+// backendSpec returns a backend entry's "scheme:spec" string, "" when the entry
+// carries none.
 func backendSpec(backend any) string {
 	switch b := backend.(type) {
 	case string:
@@ -119,8 +120,8 @@ func backendOption(backend any, key string) string {
 	return ""
 }
 
-// githubBackends are the mise backend schemes whose spec is a GitHub
-// owner/repo whose tags carry the tool's versions.
+// githubBackends are the mise backend schemes whose spec is a GitHub owner/repo
+// whose tags carry the tool's versions.
 var githubBackends = []string{"aqua:", "github:", "ubi:"}
 
 // ecosystemBackends maps a mise package-manager backend scheme to the Clover
@@ -173,7 +174,8 @@ func main() {
 
 // run generates the map from the checkout at src (cloning one when empty),
 // merged with the local registry when local is set, and writes it to out. It is
-// main's body, split out so its defers run before the fatal-exit error handling.
+// main's body, split out so its defers run before the fatal-exit error
+// handling.
 func run(ctx context.Context, src, local, ref, out string) error {
 	if src == "" {
 		clone, cleanup, err := cloneMise(ctx, ref)
@@ -307,8 +309,9 @@ func read(dir string) (map[string]entry, map[string]string, error) {
 
 // merge folds the local registry's tools into the mise ones. A local entry
 // exists only because mise lacks the tool, so one whose name or alias mise now
-// declares fails, telling the maintainer to delete it; so does one that resolves
-// to nothing, being curated or backed only by an unsupported ecosystem.
+// declares fails, telling the maintainer to delete it; so does one that
+// resolves to nothing, being curated or backed only by an unsupported
+// ecosystem.
 func merge(tools map[string]entry, declared map[string]string,
 	localTools map[string]entry, localDeclared map[string]string,
 ) error {
@@ -331,9 +334,10 @@ func merge(tools map[string]entry, declared map[string]string,
 
 // resolve returns the provider and spec the tool's backends prove carry its
 // versions: a GitHub owner/repo and tag prefix from the first github-shaped
-// backend (preferred regardless of list position, since GitHub tags are the most
-// universal version source), else the package name of the first pipx:/npm:/cargo:
-// backend. ok is false when no backend maps to a supported provider.
+// backend (preferred regardless of list position, since GitHub tags are the
+// most universal version source), else the package name of the first
+// pipx:/npm:/cargo: backend. ok is false when no backend maps to a supported
+// provider.
 func resolve(backends []any) (entry, bool) {
 	if repo, prefix, ok := repository(backends); ok {
 		return entry{provider: constant.ProviderGithub, spec: repo, tagPrefix: prefix}, true

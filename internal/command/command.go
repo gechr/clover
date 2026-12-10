@@ -29,16 +29,16 @@ const (
 	exitSuccess = 0
 	exitFailure = 1
 
-	// scanLabelComments labels the scan-progress line for commands that walk for
-	// existing directives (run, lint, format); scanLabelCandidates for annotate,
-	// which walks for lines it could newly annotate.
+	// scanLabelComments labels the scan-progress line for commands that walk
+	// for existing directives (run, lint, format); scanLabelCandidates for
+	// annotate, which walks for lines it could newly annotate.
 	scanLabelComments   = "Scanning for Clover comments"
 	scanLabelCandidates = "Scanning for Clover candidates"
 )
 
-// root is the top-level command tree. The embedded CompletionFlags add the hidden
-// shell-completion flags; each remaining field is a subcommand whose Run method
-// kong invokes for the selected command.
+// root is the top-level command tree. The embedded CompletionFlags add the
+// hidden shell-completion flags; each remaining field is a subcommand whose Run
+// method kong invokes for the selected command.
 type root struct {
 	clib.CompletionFlags
 
@@ -60,9 +60,9 @@ type root struct {
 	VersionFlag kong.VersionFlag `name:"version" short:"V" help:"Print version information" hidden:""`
 }
 
-// parallelism is the bound per-file worker count from the global -P flag, a named
-// type so kong injects it into a command's Run by type without colliding with a
-// bare int.
+// parallelism is the bound per-file worker count from the global -P flag, a
+// named type so kong injects it into a command's Run by type without colliding
+// with a bare int.
 type parallelism int
 
 // Run parses the command line and dispatches to the chosen mode, returning the
@@ -93,8 +93,8 @@ func Run() int {
 
 	setExecShellDefault(prog.Parser)
 
-	// Completion runs before parsing so it works without a subcommand, which kong
-	// would otherwise demand.
+	// Completion runs before parsing so it works without a subcommand, which
+	// kong would otherwise demand.
 	kctx, handled, code, err := prog.Parse(os.Args[1:])
 	if handled {
 		return code
@@ -125,9 +125,9 @@ func Run() int {
 }
 
 // reportExit logs the friendly error line for a non-zero exit. A command that
-// finished with failed markers returns a failuresError carrying the count, which
-// renders as a clean summary rather than a generic wrapped-error string; any
-// other error (config load, I/O) falls back to the plain "Failed" log.
+// finished with failed markers returns a failuresError carrying the count,
+// which renders as a clean summary rather than a generic wrapped-error string;
+// any other error (config load, I/O) falls back to the plain "Failed" log.
 func reportExit(err error) {
 	if errors.Is(err, updater.ErrReported) {
 		// The failure line is already on screen (e.g. a self-update timeout).
@@ -140,12 +140,13 @@ func reportExit(err error) {
 	clog.Error().Err(err).Msg("Failed")
 }
 
-// newResolver builds the per-root config resolver bound for command dispatch. It
-// loads the user (XDG) config once - the base every project config overlays -
-// and hands it to the resolver, which discovers each scanned tree's project
-// config lazily. --config and --no-config short-circuit discovery, the latter
-// skipping the user layer too for a fully unconfigured run. The required-version
-// gate is no longer applied here: it runs per repository root inside the scan.
+// newResolver builds the per-root config resolver bound for command dispatch.
+// It loads the user (XDG) config once - the base every project config
+// overlays - and hands it to the resolver, which discovers each scanned tree's
+// project config lazily. --config and --no-config short-circuit discovery, the
+// latter skipping the user layer too for a fully unconfigured run. The
+// required-version gate is no longer applied here: it runs per repository root
+// inside the scan.
 func newResolver(r root) (*config.Resolver, error) {
 	var user *config.Config
 	if !r.NoConfig {
@@ -156,9 +157,10 @@ func newResolver(r root) (*config.Resolver, error) {
 		user = loaded
 	}
 	resolver := config.NewResolver(user, r.Config, r.NoConfig)
-	// An explicit --config governs every path, so validate it once up front rather
-	// than waiting for the scan to read it - a bad path or malformed file fails
-	// fast with a clear "Failed to load config" before any work begins.
+	// An explicit --config governs every path, so validate it once up front
+	// rather than waiting for the scan to read it - a bad path or malformed
+	// file fails fast with a clear "Failed to load config" before any work
+	// begins.
 	if r.Config != "" {
 		if _, err := resolver.ForDir("."); err != nil {
 			return nil, err
@@ -181,8 +183,8 @@ func launch(offline bool) {
 	}).Msg("Launching Clover")
 }
 
-// roots returns the paths to scan, defaulting to the current directory when none
-// are given.
+// roots returns the paths to scan, defaulting to the current directory when
+// none are given.
 func roots(paths []string) []string {
 	if len(paths) == 0 {
 		return []string{"."}

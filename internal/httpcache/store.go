@@ -27,9 +27,9 @@ type Store interface {
 	Set(key string, entry *Entry)
 }
 
-// LayeredStore composes a run-scoped store over a cross-run one: Get checks
-// mem first and promotes disk hits into it, Set writes both. The transport
-// stays unaware of the layering - it only sees a [Store].
+// LayeredStore composes a run-scoped store over a cross-run one: Get checks mem
+// first and promotes disk hits into it, Set writes both. The transport stays
+// unaware of the layering - it only sees a [Store].
 type LayeredStore struct {
 	mem  Store
 	disk Store
@@ -58,8 +58,8 @@ func (l *LayeredStore) Set(key string, entry *Entry) {
 	l.disk.Set(key, entry)
 }
 
-// MemStore is a concurrency-safe, in-memory [Store]. It lives for as long as the
-// transport that holds it, which for a CLI run means the whole run.
+// MemStore is a concurrency-safe, in-memory [Store]. It lives for as long as
+// the transport that holds it, which for a CLI run means the whole run.
 type MemStore struct {
 	mu      sync.RWMutex
 	entries map[string]*Entry

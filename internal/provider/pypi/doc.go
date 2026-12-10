@@ -8,7 +8,6 @@
 // other prerelease. A post-release (1.0.post1) is ordered by appending its post
 // number as a fourth segment on the padded base (1.0.0.1 - after 1.0, before
 // 1.0.1) while the line keeps the real PyPI spelling. Versions clover cannot
-// order - .dev suffixes and epochs
-// (1!2.0) - are dropped, as are versions with no files and versions whose every
-// file is yanked - neither is installable.
+// order - .dev suffixes and epochs (1!2.0) - are dropped, as are versions with
+// no files and versions whose every file is yanked - neither is installable.
 package pypi

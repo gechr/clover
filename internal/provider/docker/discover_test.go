@@ -115,7 +115,8 @@ func TestDiscoverHubRequestsNewestFirst(t *testing.T) {
 	_, err = p.Discover(t.Context(), res)
 	require.NoError(t, err)
 
-	// The Hub API returns newest-first for the bare field; -last_updated is oldest.
+	// The Hub API returns newest-first for the bare field; -last_updated is
+	// oldest.
 	require.Equal(t, "page_size=100&ordering=last_updated", gotQuery)
 }
 

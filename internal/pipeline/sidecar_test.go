@@ -98,8 +98,8 @@ func TestRunSidecarJQRewritesTarget(t *testing.T) {
 }
 
 // jq + find compose, and demonstrate why jq matters: the same version string
-// appears on two lines, so a find alone is ambiguous, but jq selects the $schema
-// line and find then refines to the version token within that line.
+// appears on two lines, so a find alone is ambiguous, but jq selects the
+// $schema line and find then refines to the version token within that line.
 func TestRunSidecarJQFindComposes(t *testing.T) {
 	provider.Register(fakeProvider{
 		name:       "sidecarjqfindfake",
@@ -143,9 +143,9 @@ func TestRunSidecarJQFindComposes(t *testing.T) {
 	)
 }
 
-// A jq-located Docker image can still use the Docker pin rewriter: the sidecar's
-// find guard proves the line still names the same repository, then DockerPin
-// refreshes the tag and digest together.
+// A jq-located Docker image can still use the Docker pin rewriter: the
+// sidecar's find guard proves the line still names the same repository, then
+// DockerPin refreshes the tag and digest together.
 func TestRunSidecarJQDockerPinRewritesDigest(t *testing.T) {
 	oldHex := strings.Repeat("a", 64)
 	newDigest := constant.DigestSha256 + strings.Repeat("b", 64)

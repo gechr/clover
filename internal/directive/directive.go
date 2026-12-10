@@ -18,10 +18,10 @@ type KV struct {
 
 // Directive is a parsed clover: directive: its key/value pairs in source order.
 // Order is preserved (a slice, not a map) because keys repeat - include and
-// exclude may appear several times - and because format mode reorders the
-// pairs into a canonical sequence, which it can only do from the original.
-// Parsing is purely syntactic: keys are not validated and values are not
-// interpreted here; that is the provider's and the rule's job downstream.
+// exclude may appear several times - and because format mode reorders the pairs
+// into a canonical sequence, which it can only do from the original. Parsing is
+// purely syntactic: keys are not validated and values are not interpreted here;
+// that is the provider's and the rule's job downstream.
 type Directive struct {
 	Pairs []KV
 }
@@ -106,8 +106,8 @@ func (d Directive) Int(key string) (int, error) {
 }
 
 // Duration interprets the first value for key as a human duration (e.g. 2w3d,
-// 72h, 30m). An absent key is zero with no error; a present unparseable value is
-// rejected. Day, week, and year units are supported beyond the standard
+// 72h, 30m). An absent key is zero with no error; a present unparseable value
+// is rejected. Day, week, and year units are supported beyond the standard
 // library's hours-and-below.
 func (d Directive) Duration(key string) (time.Duration, error) {
 	v, ok := d.Get(key)

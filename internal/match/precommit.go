@@ -28,9 +28,9 @@ var preCommitForges = map[string]string{
 //
 // It declines - naming no provider - for a repo: that is not a forge Clover
 // reaches: the local and meta pseudo-repositories pre-commit uses for
-// repository-local hooks, and any self-hosted forge. Guessing a provider from an
-// unrecognized host would resolve the rev against a forge that never published
-// it.
+// repository-local hooks, and any self-hosted forge. Guessing a provider from
+// an unrecognized host would resolve the rev against a forge that never
+// published it.
 func inferPreCommitRev(s subject) Inference {
 	host, repository, ok := forgeReference(preCommitRepo(s.lines, s.target))
 	if !ok {
@@ -81,10 +81,10 @@ func preCommitRepo(lines []string, target int) string {
 const gitSuffix = ".git"
 
 // forgeReference splits a git clone URL into its forge host and the repository
-// path beneath it, e.g. "https://github.com/owner/name.git" ->
-// ("github.com", "owner/name"). It accepts the scheme form any forge serves over
-// HTTP and the scp-like SSH form (git@host:owner/name), the two spellings a
-// pre-commit repo: is written in.
+// path beneath it, e.g. "https://github.com/owner/name.git" -> ("github.com",
+// "owner/name"). It accepts the scheme form any forge serves over HTTP and the
+// scp-like SSH form (git@host:owner/name), the two spellings a pre-commit repo:
+// is written in.
 //
 // The path must carry at least an owner and a name; a bare host, a single
 // segment, or a value that is no URL at all (local, meta) is not a reference.
@@ -98,10 +98,10 @@ func forgeReference(raw string) (string, string, bool) {
 		rest = after // a userinfo prefix, or the scp-like form's git@
 	}
 	if !scheme {
-		// An scp-like remote separates host from path with a colon rather than a
-		// slash, so normalizing it lets one split serve both spellings. A URL's
-		// colon introduces a port instead, which must survive to be dropped below
-		// rather than becoming the first path segment.
+		// An scp-like remote separates host from path with a colon rather than
+		// a slash, so normalizing it lets one split serve both spellings. A
+		// URL's colon introduces a port instead, which must survive to be
+		// dropped below rather than becoming the first path segment.
 		rest = strings.Replace(rest, ":", "/", 1)
 	}
 
@@ -118,15 +118,15 @@ func forgeReference(raw string) (string, string, bool) {
 }
 
 // inferFrozenRev reads the same reference as [inferPreCommitRev] but declines a
-// forge whose provider cannot peel a tag to a commit, which today means anything
-// but GitHub.
+// forge whose provider cannot peel a tag to a commit, which today means
+// anything but GitHub.
 //
 // Rewriting a frozen rev needs the commit the resolved tag points at. Inferring
 // one where no commit can be resolved would have annotate propose a marker that
 // every later run reports as broken, on a config the user spelled correctly and
 // cannot fix - a standing alarm with no action attached. It is the same refusal
-// a non-default Gitea flavor and a host-qualified Terraform address already make:
-// inference does not manufacture a marker that can never resolve.
+// a non-default Gitea flavor and a host-qualified Terraform address already
+// make: inference does not manufacture a marker that can never resolve.
 //
 // An explicitly annotated frozen rev on another forge still resolves and fails
 // loudly at render, since that noise was opted into. When another forge's

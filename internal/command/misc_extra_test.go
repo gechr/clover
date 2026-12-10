@@ -13,7 +13,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// captureStdout swaps os.Stdout for a pipe, runs f, and returns what it printed.
+// captureStdout swaps os.Stdout for a pipe, runs f, and returns what it
+// printed.
 func captureStdout(t *testing.T, f func()) string {
 	t.Helper()
 	orig := os.Stdout
@@ -30,7 +31,8 @@ func captureStdout(t *testing.T, f func()) string {
 	return string(out)
 }
 
-// captureStderr swaps os.Stderr for a pipe, runs f, and returns what it printed.
+// captureStderr swaps os.Stderr for a pipe, runs f, and returns what it
+// printed.
 func captureStderr(t *testing.T, f func()) string {
 	t.Helper()
 	orig := os.Stderr
@@ -57,8 +59,8 @@ func TestRunVersion(t *testing.T) {
 func TestUpdateConfig(t *testing.T) {
 	t.Parallel()
 
-	// updateConfig is a pure construction of the self-update config, so it builds
-	// without panicking.
+	// updateConfig is a pure construction of the self-update config, so it
+	// builds without panicking.
 	require.NotPanics(t, func() { _ = command.UpdateConfig() })
 }
 
@@ -83,7 +85,8 @@ func TestReportExit(t *testing.T) {
 func TestLaunch(t *testing.T) {
 	t.Parallel()
 
-	// The version-omitted branch runs in the test binary (clive.Current() empty).
+	// The version-omitted branch runs in the test binary (clive.Current()
+	// empty).
 	require.NotPanics(t, func() { command.Launch(false) })
 	require.NotPanics(t, func() { command.Launch(true) })
 }
@@ -137,13 +140,13 @@ func TestCompleteTags(t *testing.T) {
 func TestRunInitRequiresTerminal(t *testing.T) {
 	t.Parallel()
 
-	// The test binary has no TTY, so init fails its interactive guard before the
-	// wizard.
+	// The test binary has no TTY, so init fails its interactive guard before
+	// the wizard.
 	require.EqualError(t, command.RunInit(t.TempDir()), "init needs an interactive terminal")
 }
 
-// splitLines splits captured output into its non-empty lines for slice-membership
-// assertions.
+// splitLines splits captured output into its non-empty lines for
+// slice-membership assertions.
 func splitLines(s string) []string {
 	var lines []string
 	for line := range strings.SplitSeq(s, "\n") {

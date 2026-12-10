@@ -218,8 +218,8 @@ func credentialFingerprint(cfg *authn.AuthConfig) string {
 
 // parseChallenge parses a Bearer WWW-Authenticate header into its realm and the
 // rest of its parameters, e.g.
-// `Bearer realm="https://auth.docker.io/token",service="registry.docker.io"`.
-// A non-Bearer or malformed header yields an empty realm.
+// `Bearer realm="https://auth.docker.io/token",service="registry.docker.io"`. A
+// non-Bearer or malformed header yields an empty realm.
 func parseChallenge(header string) (string, map[string]string) {
 	params := map[string]string{}
 	scheme, rest, ok := strings.Cut(header, " ")

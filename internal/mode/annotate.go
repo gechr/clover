@@ -31,9 +31,10 @@ import (
 
 // syntheticInferencePath is the YAML path annotate hands [match.Infer] when
 // recognizing a JSON leaf: the auto-routes that read an image:/uses: reference
-// are scoped to YAML, so a synthesized `<key>: <value>` line is inferred as if it
-// were YAML. Recognition reuses the real inference engine without teaching it
-// JSON's quoted-key syntax; resolution still runs against the real JSON path.
+// are scoped to YAML, so a synthesized `<key>: <value>` line is inferred as if
+// it were YAML. Recognition reuses the real inference engine without teaching
+// it JSON's quoted-key syntax; resolution still runs against the real JSON
+// path.
 const syntheticInferencePath = "clover-sidecar.yaml"
 
 // syntheticInferenceTable is the dispatch table scoped to the synthetic path,
@@ -41,25 +42,25 @@ const syntheticInferencePath = "clover-sidecar.yaml"
 // table per leaf dwarfs the inference itself on a large tree.
 var syntheticInferenceTable = match.NewTable(syntheticInferencePath)
 
-// versionPlaceholder is the find-pattern token the rewriter rewrites in place; a
-// generated docker entry anchors its find on `<repository>:<version>`.
+// versionPlaceholder is the find-pattern token the rewriter rewrites in place;
+// a generated docker entry anchors its find on `<repository>:<version>`.
 const versionPlaceholder = "<version>"
 
 func sidecarModeline() string {
 	return "# yaml-language-server: $schema=" + sidecar.SchemaURL() + "\n\n"
 }
 
-// strictJSON reports whether path is a strict-JSON file - one that cannot host an
-// inline comment, so a directive for it must live in a sidecar. The comment-
-// hosting JSON dialects (.jsonc, .json5) are excluded: they take inline comments
-// like any other commentable format.
+// strictJSON reports whether path is a strict-JSON file - one that cannot host
+// an inline comment, so a directive for it must live in a sidecar. The comment-
+// hosting JSON dialects (.jsonc, .json5) are excluded: they take inline
+// comments like any other commentable format.
 func strictJSON(path string) bool {
 	return strings.EqualFold(filepath.Ext(path), ".json")
 }
 
-// sidecarTarget reports whether path is a target whose directives must live in a
-// sidecar because an inline comment would corrupt it. Most are comment-less - a
-// strict-JSON file, a whole-line version pin - while a SwiftPM manifest is
+// sidecarTarget reports whether path is a target whose directives must live in
+// a sidecar because an inline comment would corrupt it. Most are comment-less -
+// a strict-JSON file, a whole-line version pin - while a SwiftPM manifest is
 // commentable everywhere except the one line worth tracking: the tools-version
 // declaration has to stay at the top, since SwiftPM below 6.0 rejects one that
 // is not the first line, so a directive above it would break the manifest.
@@ -69,11 +70,11 @@ func sidecarTarget(path string) bool {
 		match.RustToolchainFile(path) || match.PackageSwiftFile(path)
 }
 
-// proposeSidecar builds the sidecar proposal for a target whose directive cannot
-// sit inline: strict JSON gets the leaf-based generator, every other shape the
-// line-based one. It must only be called
-// for a [sidecarTarget]. Only the JSON generator takes force - a text entry
-// carries no source keys beyond the provider, so there is no drift to repair.
+// proposeSidecar builds the sidecar proposal for a target whose directive
+// cannot sit inline: strict JSON gets the leaf-based generator, every other
+// shape the line-based one. It must only be called for a [sidecarTarget]. Only
+// the JSON generator takes force - a text entry carries no source keys beyond
+// the provider, so there is no drift to repair.
 func proposeSidecar(file scan.File, force bool) (*AnnotateSidecar, []AnnotateSkip) {
 	if strictJSON(file.Path) {
 		return annotateSidecar(file, force)
@@ -83,10 +84,10 @@ func proposeSidecar(file scan.File, force bool) (*AnnotateSidecar, []AnnotateSki
 
 // AnnotateChange is one comment line annotate would write: At is the 0-based
 // line index it acts on, Line the comment text, Provider the provider the line
-// was inferred to track (for reporting). Existing distinguishes the two shapes -
-// a fresh insertion above a recognized line (Existing false), or a rewrite of an
-// existing directive comment at At into its canonical minimal form (Existing
-// true, only under --force).
+// was inferred to track (for reporting). Existing distinguishes the two
+// shapes - a fresh insertion above a recognized line (Existing false), or a
+// rewrite of an existing directive comment at At into its canonical minimal
+// form (Existing true, only under --force).
 type AnnotateChange struct {
 	At          int
 	Line        string
@@ -96,9 +97,10 @@ type AnnotateChange struct {
 	Existing    bool
 
 	// The claim pass reads these; they never leave the package. id and from are
-	// the inferred pairing keys (unnamespaced - the pass namespaces by repository
-	// root itself), and bareLine is the same comment rendered without the id, the
-	// form a producer degrades to when another file already claimed it.
+	// the inferred pairing keys (unnamespaced - the pass namespaces by
+	// repository root itself), and bareLine is the same comment rendered
+	// without the id, the form a producer degrades to when another file already
+	// claimed it.
 	id, from, bareLine string
 
 	// producerLine is the target line of the version pin a follower's pairing
@@ -117,9 +119,10 @@ type AnnotateSkip struct {
 }
 
 // AnnotateFile is the annotate outcome for one file: the comment lines it would
-// add or rewrite (for a commentable file), or the sidecar it would generate (for
-// a comment-less strict-JSON target), and whether they were written. The two are
-// mutually exclusive - a file either hosts inline comments or it does not.
+// add or rewrite (for a commentable file), or the sidecar it would generate
+// (for a comment-less strict-JSON target), and whether they were written. The
+// two are mutually exclusive - a file either hosts inline comments or it does
+// not.
 type AnnotateFile struct {
 	Path      string
 	Changes   []AnnotateChange
@@ -132,9 +135,9 @@ type AnnotateFile struct {
 
 // AnnotateSidecar is the sidecar annotate would write beside a comment-less
 // target: its path, the full canonical YAML to write, and one entry-change per
-// fresh or rewritten entry (for counts and reporting). Content is the exact bytes
-// `--write` lays down - a fresh document, or the existing one with new entries
-// appended.
+// fresh or rewritten entry (for counts and reporting). Content is the exact
+// bytes `--write` lays down - a fresh document, or the existing one with new
+// entries appended.
 type AnnotateSidecar struct {
 	Path    string
 	Content string
@@ -163,10 +166,12 @@ type AnnotateSummary struct {
 // Added reports how many fresh annotations annotate would insert.
 func (s AnnotateSummary) Added() int { return s.count(false) }
 
-// Updated reports how many existing annotations annotate would rewrite (--force).
+// Updated reports how many existing annotations annotate would rewrite
+// (--force).
 func (s AnnotateSummary) Updated() int { return s.count(true) }
 
-// Total reports the total number of comment lines annotate would add or rewrite.
+// Total reports the total number of comment lines annotate would add or
+// rewrite.
 func (s AnnotateSummary) Total() int { return s.Added() + s.Updated() }
 
 // Annotated reports how many recognized lines already carry an annotation and
@@ -203,14 +208,14 @@ func (s AnnotateSummary) count(existing bool) int {
 }
 
 // Annotate scans every text file under roots and, for each line that clover can
-// already track but is not yet annotated, proposes a `@clover`
-// comment above it - the inverse of the auto-detection that resolves such a
-// marker. It is the onboarding command: it leans on the same dispatch routes
-// [match.Infer] uses, so a line only earns an annotation that is guaranteed to
-// re-resolve. By default it never touches an existing annotation; with force it
-// also rewrites a recognized line's directive into its canonical minimal form,
-// collapsing keys inference supplies while preserving every rule key. With write
-// off it reports what it would do and writes nothing; otherwise it rewrites each
+// already track but is not yet annotated, proposes a `@clover` comment above
+// it - the inverse of the auto-detection that resolves such a marker. It is the
+// onboarding command: it leans on the same dispatch routes [match.Infer] uses,
+// so a line only earns an annotation that is guaranteed to re-resolve. By
+// default it never touches an existing annotation; with force it also rewrites
+// a recognized line's directive into its canonical minimal form, collapsing
+// keys inference supplies while preserving every rule key. With write off it
+// reports what it would do and writes nothing; otherwise it rewrites each
 // changed file atomically. With sidecars off it proposes inline comments only,
 // leaving sidecar targets untouched instead of generating sidecars.
 func Annotate(
@@ -234,31 +239,32 @@ func Annotate(
 	}
 
 	// Inferring and verifying each file's trackable lines is the slow half on a
-	// large tree; a transient line keeps it from looking hung. Its size is known,
-	// so it shows a fraction; it is erased on return, so the discovery log
-	// supplants it.
+	// large tree; a transient line keeps it from looking hung. Its size is
+	// known, so it shows a fraction; it is erased on return, so the discovery
+	// log supplants it.
 	verify := reporter.Track("Verifying annotation candidates", field.Progress, len(files))
 	defer verify.Stop()
 
-	// Each file is annotated independently - the per-file work only reads immutable
-	// shared state - so files are processed concurrently, each result kept at its
-	// own index to preserve order. A skipped sidecar file leaves a nil slot,
-	// compacted away below. Writing waits for the claim pass: which pair keeps its
-	// inferred id depends on every other file, so no file may be written before
-	// all have proposed.
+	// Each file is annotated independently - the per-file work only reads
+	// immutable shared state - so files are processed concurrently, each result
+	// kept at its own index to preserve order. A skipped sidecar file leaves a
+	// nil slot, compacted away below. Writing waits for the claim pass: which
+	// pair keeps its inferred id depends on every other file, so no file may be
+	// written before all have proposed.
 	results := make([]*AnnotateFile, len(files))
 	var done atomic.Int64
 	xsync.Parallel(parallelism, len(files), func(i int) {
-		// Count each file as it finishes - the closure defers the increment to exit
-		// (not defer-time), so the final tally reaches len(files); registered before
-		// the sidecar early-return so skipped files still count.
+		// Count each file as it finishes - the closure defers the increment to
+		// exit (not defer-time), so the final tally reaches len(files);
+		// registered before the sidecar early-return so skipped files still
+		// count.
 		defer func() { verify.Set(int(done.Add(1))) }()
 		file := files[i]
 		if scan.IsSidecar(file.Path) {
 			return // never propose inline directives inside a sidecar file
 		}
-		// A sidecar target cannot host an inline comment, so a recognized
-		// line earns a sidecar entry instead of a comment that would corrupt it.
+		// A sidecar target cannot host an inline comment, so a recognized line
+		// earns a sidecar entry instead of a comment that would corrupt it.
 		// With sidecars off the target is left untouched - it must not fall
 		// through to the inline path either.
 		if sidecarTarget(file.Path) {
@@ -307,20 +313,21 @@ type annotationClaim struct {
 	ambiguous bool
 }
 
-// claimAnnotationIDs settles, serially and in path order, which proposed changes
-// keep their inferred id - the parallel phase proposes each file blind to the
-// others, and two files pairing the same tool both want `id=go`. Without this
-// pass annotate would write config whose ambiguity the pipeline then has to
-// degrade, and which file won would depend on scheduling.
+// claimAnnotationIDs settles, serially and in path order, which proposed
+// changes keep their inferred id - the parallel phase proposes each file blind
+// to the others, and two files pairing the same tool both want `id=go`. Without
+// this pass annotate would write config whose ambiguity the pipeline then has
+// to degrade, and which file won would depend on scheduling.
 //
 // Claims are namespaced by repository root, like the pipeline's own ids, so the
-// same tool paired in two checkouts never contends. The set is seeded with every
-// id already written in a scanned file: a hand-written `id=go` anywhere in the
-// repository outranks every inferred claim, however early the claimant sorts.
+// same tool paired in two checkouts never contends. The set is seeded with
+// every id already written in a scanned file: a hand-written `id=go` anywhere
+// in the repository outranks every inferred claim, however early the claimant
+// sorts.
 //
-// A producer whose id is taken - by another file, or by a written id in its own
-// - is annotated in its bare form instead: the version stays tracked, which is
-// what annotate gave that line before pairing existed, and the follower that
+// A producer whose id is taken - by another file, or by a written id in its
+// own - is annotated in its bare form instead: the version stays tracked, which
+// is what annotate gave that line before pairing existed, and the follower that
 // needed the id is dropped with a reason naming the holder. A follower binds
 // only to a claim its own file holds: pairing is per-file evidence, so a
 // cross-file binding is precisely the guess this pass exists to rule out. A
@@ -339,8 +346,9 @@ func claimAnnotationIDs(files []scan.File, results []*AnnotateFile) {
 			}
 			k := key(f.Path, id)
 			if held, ok := claims[k]; ok {
-				// A written duplicate - same file or not - is lint's to hard-error,
-				// so no proposed follower may be written against it.
+				// A written duplicate - same file or not - is lint's to
+				// hard-error, so no proposed follower may be written against
+				// it.
 				held.ambiguous = true
 				continue
 			}
@@ -368,7 +376,8 @@ func claimAnnotationIDs(files []scan.File, results []*AnnotateFile) {
 		path := files[i].Path
 
 		// Ids first, in a pass of their own: a pair's sum line may precede its
-		// version line, and the follower must judge the file's claims as settled.
+		// version line, and the follower must judge the file's claims as
+		// settled.
 		for c := range annotated.Changes {
 			change := &annotated.Changes[c]
 			if change.id == "" {
@@ -380,8 +389,9 @@ func claimAnnotationIDs(files []scan.File, results []*AnnotateFile) {
 				claims[k] = &annotationClaim{path: path}
 				continue
 			}
-			// Another file's claim, or a written one anywhere: change.id is only ever
-			// inferred, so a written holder is always some other directive.
+			// Another file's claim, or a written one anywhere: change.id is
+			// only ever inferred, so a written holder is always some other
+			// directive.
 			if held.path != path || held.written {
 				if change.bareLine != "" {
 					change.Line = change.bareLine
@@ -396,18 +406,19 @@ func claimAnnotationIDs(files []scan.File, results []*AnnotateFile) {
 				k := key(path, change.from)
 				held, taken := claims[k]
 				if !taken {
-					// Nobody holds the id, so this file may: the pairing guarantees
-					// the producer is in this same file, just already annotated (a
-					// bare `@clover` re-infers the id at bind). Dropping here would
-					// leave the sum line untracked while reporting the file fully
-					// annotated - the follower a user writes by hand in exactly this
-					// shape lints clean.
+					// Nobody holds the id, so this file may: the pairing
+					// guarantees the producer is in this same file, just
+					// already annotated (a bare `@clover` re-infers the id at
+					// bind). Dropping here would leave the sum line untracked
+					// while reporting the file fully annotated - the follower a
+					// user writes by hand in exactly this shape lints clean.
 					claims[k] = &annotationClaim{path: path}
 					held = claims[k]
 				}
-				// A written id in this file binds the follower only when it governs the
-				// line its pairing names; on any other line it is an unrelated
-				// directive's id, and the follower would bind to the wrong upstream.
+				// A written id in this file binds the follower only when it
+				// governs the line its pairing names; on any other line it is
+				// an unrelated directive's id, and the follower would bind to
+				// the wrong upstream.
 				unrelated := held.written && held.line != change.producerLine
 				if held.path != path || held.ambiguous || unrelated {
 					annotated.Skips = append(annotated.Skips, AnnotateSkip{
@@ -423,9 +434,10 @@ func claimAnnotationIDs(files []scan.File, results []*AnnotateFile) {
 	}
 }
 
-// followerClaimReason says why a proposed follower was dropped and how to get it
-// back by hand. An unclaimed id is never a reason: the filter claims it for the
-// file instead, so by the time a drop is reported someone else holds the id.
+// followerClaimReason says why a proposed follower was dropped and how to get
+// it back by hand. An unclaimed id is never a reason: the filter claims it for
+// the file instead, so by the time a drop is reported someone else holds the
+// id.
 func followerClaimReason(id string, held *annotationClaim) string {
 	if held.ambiguous {
 		return fmt.Sprintf(
@@ -467,14 +479,15 @@ func annotateSidecarFile(file scan.File, force, write bool) *AnnotateFile {
 // annotateFile walks a file's lines and collects the annotations to add (and,
 // under force, the existing ones to canonicalize). A line bound to an existing
 // directive is left alone unless force is set; a line clover does not recognize
-// is never annotated, so manual, http, follow, and unrelated lines are untouched.
+// is never annotated, so manual, http, follow, and unrelated lines are
+// untouched.
 func annotateFile(file scan.File, force bool) AnnotateFile {
 	syntax := comment.For(file.Path)
 	recognizer := infer.NewRecognizer(file.Path)
 	annotated := AnnotateFile{Path: file.Path}
 
-	// A directive binds to the line below it, so its comment and target are both
-	// off-limits to a fresh insertion. existing maps a target line to its
+	// A directive binds to the line below it, so its comment and target are
+	// both off-limits to a fresh insertion. existing maps a target line to its
 	// directive so force can rewrite the comment above it.
 	governed := set.New[int]()
 	existing := map[int]scan.Located{}
@@ -483,14 +496,14 @@ func annotateFile(file scan.File, force bool) AnnotateFile {
 	// A follower tracks no upstream of its own, so its change reports the
 	// resource of the producer it follows. That producer is whatever the file
 	// will hold once annotated: its existing directives as a run binds them,
-	// overlaid with the rewrites and insertions proposed below. Its producer may
-	// sit below it (a sum line above its version line), so followers are
+	// overlaid with the rewrites and insertions proposed below. Its producer
+	// may sit below it (a sum line above its version line), so followers are
 	// resolved after the walk.
 	//
-	// Each directive is its own entry - existing ones at their file.Found index,
-	// a rewrite replacing only its own, an insert appended - never keyed by the
-	// line it governs: two directives may govern one line (offset=, target=), and
-	// both still publish their ids.
+	// Each directive is its own entry - existing ones at their file.Found
+	// index, a rewrite replacing only its own, an insert appended - never keyed
+	// by the line it governs: two directives may govern one line (offset=,
+	// target=), and both still publish their ids.
 	entries := make([]effectiveDirective, 0, len(file.Found))
 	for _, loc := range file.Found {
 		entries = append(entries, effectiveOf(file, resolvedTarget(file, loc), loc.Directive))
@@ -519,9 +532,9 @@ func annotateFile(file scan.File, force bool) AnnotateFile {
 			}
 			continue // a clover:ignore control opts this line out
 		}
-		// A commented-out example (# - uses: …, # image: …) is documentation, not a
-		// live field, so it is never a target - inference reads raw line text and
-		// would otherwise match inside the comment.
+		// A commented-out example (# - uses: …, # image: …) is documentation,
+		// not a live field, so it is never a target - inference reads raw line
+		// text and would otherwise match inside the comment.
 		if syntax.IsComment(line) {
 			if recognizer.Recognizable(file.Lines, i) {
 				annotated.Skips = append(annotated.Skips, skip(i, "commented out"))
@@ -530,8 +543,9 @@ func annotateFile(file scan.File, force bool) AnnotateFile {
 		}
 		// Recognize both matches the auto routes and runs the same offline
 		// resolution checks lint does, so annotate never emits a directive lint
-		// would reject: an incomplete reference, a resource that does not build,
-		// or a version the rewriter cannot locate all skip with the reason.
+		// would reject: an incomplete reference, a resource that does not
+		// build, or a version the rewriter cannot locate all skip with the
+		// reason.
 		inf, reason, ok := recognizer.Recognize(file.Lines, i)
 		if !ok {
 			continue
@@ -550,11 +564,12 @@ func annotateFile(file scan.File, force bool) AnnotateFile {
 
 		if loc, bound := existing[i]; bound {
 			annotated.Annotated++
-			// An existing annotation is only canonicalized under force, and only when
-			// it is one clover owns: provider=auto or a redundant explicit provider the
-			// line itself infers. A deliberate non-inferable directive (provider=http,
-			// a find/replace, a tracked ref) is left untouched - rewriting it to
-			// provider=auto would drop keys it needs and break the marker.
+			// An existing annotation is only canonicalized under force, and
+			// only when it is one clover owns: provider=auto or a redundant
+			// explicit provider the line itself infers. A deliberate
+			// non-inferable directive (provider=http, a find/replace, a tracked
+			// ref) is left untouched - rewriting it to provider=auto would drop
+			// keys it needs and break the marker.
 			if !force || !forceEligible(loc.Directive, inf.Provider) {
 				continue
 			}
@@ -611,8 +626,9 @@ type effectiveDirective struct {
 	directive directive.Directive
 }
 
-// resolvedTarget is the line loc's directive governs, or -1 when its target does
-// not resolve - the line a run binds it to, where it still publishes its id.
+// resolvedTarget is the line loc's directive governs, or -1 when its target
+// does not resolve - the line a run binds it to, where it still publishes its
+// id.
 func resolvedTarget(file scan.File, loc scan.Located) int {
 	target, err := loc.Target(file.Lines)
 	if err != nil {
@@ -653,11 +669,11 @@ func skip(line int, reason string) AnnotateSkip {
 	return AnnotateSkip{Line: line, Reason: reason}
 }
 
-// forceEligible reports whether an existing directive may be canonicalized under
-// --force. Only an annotation clover would itself produce qualifies: provider=auto
-// or an explicit provider equal to what the line infers, and never one carrying
-// find/replace or track, which select a different rewriter and are deliberate
-// choices a collapse to provider=auto would silently break.
+// forceEligible reports whether an existing directive may be canonicalized
+// under --force. Only an annotation clover would itself produce qualifies:
+// provider=auto or an explicit provider equal to what the line infers, and
+// never one carrying find/replace or track, which select a different rewriter
+// and are deliberate choices a collapse to provider=auto would silently break.
 func forceEligible(d directive.Directive, inferred string) bool {
 	if d.Has(constant.DirectiveFind) ||
 		d.Has(constant.DirectiveReplace) ||
@@ -691,12 +707,13 @@ func insert(syntax comment.Syntax, i int, line string, inf match.Inference) (Ann
 	return change, true
 }
 
-// bareAlternative renders the same annotation with the inferred id withheld: the
-// line a producer's change falls back to when the claim pass finds its id taken.
-// Pre-rendering it beside the preferred form keeps the pass a pure selection -
-// no re-rendering, no re-parsing of comment text - so it cannot disagree with
-// what the parallel phase would have written. Empty when the inference publishes
-// no id, or when the fallback fails to render where the original did not.
+// bareAlternative renders the same annotation with the inferred id withheld:
+// the line a producer's change falls back to when the claim pass finds its id
+// taken. Pre-rendering it beside the preferred form keeps the pass a pure
+// selection - no re-rendering, no re-parsing of comment text - so it cannot
+// disagree with what the parallel phase would have written. Empty when the
+// inference publishes no id, or when the fallback fails to render where the
+// original did not.
 func bareAlternative(
 	syntax comment.Syntax,
 	line string,
@@ -715,10 +732,11 @@ func bareAlternative(
 	return comment
 }
 
-// resourceFor derives the tracked resource's id and upstream landing page from a
-// directive, reusing the provider's [provider.Identifier] capability so the value
-// matches what a run reports. It returns empty strings when the provider is
-// unknown, the directive does not validate, or the provider names no resource.
+// resourceFor derives the tracked resource's id and upstream landing page from
+// a directive, reusing the provider's [provider.Identifier] capability so the
+// value matches what a run reports. It returns empty strings when the provider
+// is unknown, the directive does not validate, or the provider names no
+// resource.
 func resourceFor(d directive.Directive) (string, string) {
 	name, _ := d.Get(constant.DirectiveProvider)
 	return resourceOf(name, d)
@@ -766,7 +784,8 @@ func rewrite(
 		Existing:    true,
 	}
 	// A user-written id is the user's claim, not this change's: leadingPairs
-	// already deferred to it, so only a freshly inferred id enters the claim pass.
+	// already deferred to it, so only a freshly inferred id enters the claim
+	// pass.
 	if !loc.Directive.Has(constant.DirectiveID) {
 		change.id = inf.ID
 	}
@@ -804,13 +823,13 @@ func canonicalDirective(d directive.Directive, inf match.Inference) directive.Di
 }
 
 // leadingPairs are the keys the canonical directive opens with: the follow edge
-// for a line that projects another marker's value, else provider=auto plus the id
-// a producer publishes under. Only a pairing supplies an id, so an ordinary
+// for a line that projects another marker's value, else provider=auto plus the
+// id a producer publishes under. Only a pairing supplies an id, so an ordinary
 // recognized line still renders as the bare `@clover` shorthand.
 //
-// A key the existing directive already carries is left to it, so force canonicalizes
-// around a user's own id or asset pattern rather than overwriting it with the
-// inferred one.
+// A key the existing directive already carries is left to it, so force
+// canonicalizes around a user's own id or asset pattern rather than overwriting
+// it with the inferred one.
 func leadingPairs(d directive.Directive, inf match.Inference) []directive.KV {
 	var pairs []directive.KV
 	add := func(key, value string) {
@@ -895,12 +914,13 @@ type sidecarEntry struct {
 // annotateSidecar proposes the sidecar for a comment-less JSON target. It
 // enumerates the JSON's string leaves, keeps the ones that name a trackable
 // reference and are not already governed, and renders each as an explicit
-// directive (provider + repository, a jq locator, and a repository-anchored find
-// so a later edit of the line fails loud rather than tracking the wrong source).
-// Without force it appends only fresh entries, leaving an existing sidecar's bytes
-// untouched; with force it re-derives the source keys of every reproducible entry
-// too, repairing one that has drifted - preserving every other entry, locator, and
-// comment. It returns nil when there is nothing to add or rewrite.
+// directive (provider + repository, a jq locator, and a repository-anchored
+// find so a later edit of the line fails loud rather than tracking the wrong
+// source). Without force it appends only fresh entries, leaving an existing
+// sidecar's bytes untouched; with force it re-derives the source keys of every
+// reproducible entry too, repairing one that has drifted - preserving every
+// other entry, locator, and comment. It returns nil when there is nothing to
+// add or rewrite.
 func annotateSidecar(file scan.File, force bool) (*AnnotateSidecar, []AnnotateSkip) {
 	source := []byte(strings.Join(file.Lines, "\n"))
 	leaves, err := sidecar.Leaves(source)
@@ -959,14 +979,15 @@ func annotateSidecar(file scan.File, force bool) (*AnnotateSidecar, []AnnotateSk
 	return sidecar, skips
 }
 
-// annotateTextSidecar proposes the sidecar for a non-JSON target whose directive
-// cannot sit inline (a .python-version, .swift-version, .node-version, or
-// rust-toolchain pin, or a SwiftPM manifest): each line auto-detection recognizes
-// earns an entry carrying the inferred directive and a find locator. A whole-line
-// pin is the version itself, so its find is the bare version placeholder - which
-// also means a second recognized line would make every locator ambiguous, and
-// such a file is skipped. A shape holding other version-shaped lines names its
-// target with a more specific find (see [match.SidecarFind]).
+// annotateTextSidecar proposes the sidecar for a non-JSON target whose
+// directive cannot sit inline (a .python-version, .swift-version,
+// .node-version, or rust-toolchain pin, or a SwiftPM manifest): each line
+// auto-detection recognizes earns an entry carrying the inferred directive and
+// a find locator. A whole-line pin is the version itself, so its find is the
+// bare version placeholder - which also means a second recognized line would
+// make every locator ambiguous, and such a file is skipped. A shape holding
+// other version-shaped lines names its target with a more specific find (see
+// [match.SidecarFind]).
 func annotateTextSidecar(file scan.File) (*AnnotateSidecar, []AnnotateSkip) {
 	governed := set.New[int]()
 	for _, loc := range file.Found {
@@ -1013,11 +1034,11 @@ func annotateTextSidecar(file scan.File) (*AnnotateSidecar, []AnnotateSkip) {
 		return nil, skips
 	}
 
-	// A find is unambiguous only against the whole file, so an entry that clears
-	// the count above can still collide with a line that is not trackable at all:
-	// a manifest comment naming the very key the entry tracks. Resolving each
-	// locator the way a run does keeps the contract that annotate never writes an
-	// entry lint would reject.
+	// A find is unambiguous only against the whole file, so an entry that
+	// clears the count above can still collide with a line that is not
+	// trackable at all: a manifest comment naming the very key the entry
+	// tracks. Resolving each locator the way a run does keeps the contract that
+	// annotate never writes an entry lint would reject.
 	kept := fresh[:0]
 	for _, e := range fresh {
 		if reason := sidecarLocatorReason(locator, e.directive, e.target); reason != "" {
@@ -1037,10 +1058,11 @@ func annotateTextSidecar(file scan.File) (*AnnotateSidecar, []AnnotateSkip) {
 }
 
 // recognizeLeaf builds the explicit directive a JSON leaf earns, or reports ok
-// false when the leaf names no trackable reference. It infers the source from the
-// leaf (see [inferLeaf]), pairs the jq locator with a repository-anchored find,
-// then validates exactly what run will do - the provider's resource builds and the
-// find locates a version on the line - so a generated entry is one lint accepts.
+// false when the leaf names no trackable reference. It infers the source from
+// the leaf (see [inferLeaf]), pairs the jq locator with a repository-anchored
+// find, then validates exactly what run will do - the provider's resource
+// builds and the find locates a version on the line - so a generated entry is
+// one lint accepts.
 func recognizeLeaf(line string, leaf sidecar.Leaf) (directive.Directive, string, bool) {
 	inf, reason, ok := inferLeaf(leaf)
 	if !ok {
@@ -1109,13 +1131,14 @@ func sourceKeyPairs(inf match.Inference) []directive.KV {
 }
 
 // explicitDirective builds the sidecar entry for an inferred reference: the
-// resolved provider and its parameters written explicitly (a sidecar entry has no
-// line adjacency to re-infer from at bind time), the jq locator that pins it to
-// its line, and - for a docker image - a repository-anchored find. The find both
-// disambiguates the version where a registry port adds a second number-shaped
-// token and makes drift loud: if the image is later changed, the find no longer
-// matches and run errors instead of tracking the wrong repository. RenderYAML
-// imposes canonical key order, so the field order here is immaterial.
+// resolved provider and its parameters written explicitly (a sidecar entry has
+// no line adjacency to re-infer from at bind time), the jq locator that pins it
+// to its line, and - for a docker image - a repository-anchored find. The find
+// both disambiguates the version where a registry port adds a second
+// number-shaped token and makes drift loud: if the image is later changed, the
+// find no longer matches and run errors instead of tracking the wrong
+// repository. RenderYAML imposes canonical key order, so the field order here
+// is immaterial.
 func explicitDirective(inf match.Inference, jqExpr string) directive.Directive {
 	pairs := sourceKeyPairs(inf)
 	pairs = append(pairs, directive.KV{Key: constant.DirectiveJQ, Value: jqExpr})
@@ -1126,8 +1149,8 @@ func explicitDirective(inf match.Inference, jqExpr string) directive.Directive {
 }
 
 // imageFind builds the repository-anchored find for a docker image leaf:
-// `<registry>/<repository>:<version>`, the form the image reference takes on the
-// line, with the version as the placeholder the rewriter rewrites.
+// `<registry>/<repository>:<version>`, the form the image reference takes on
+// the line, with the version as the placeholder the rewriter rewrites.
 func imageFind(inf match.Inference) string {
 	prefix := inf.Repository
 	if inf.Registry != "" {
@@ -1137,8 +1160,8 @@ func imageFind(inf match.Inference) string {
 }
 
 // sidecarUnresolvedReason reports why a generated entry would not actually
-// resolve, running the same offline checks lint and run perform. An empty reason
-// means the entry is safe to emit.
+// resolve, running the same offline checks lint and run perform. An empty
+// reason means the entry is safe to emit.
 func sidecarUnresolvedReason(inf match.Inference, d directive.Directive, line string) string {
 	return infer.Unresolved(inf.Provider, d, line, func() (match.Rewriter, error) {
 		return sidecarRewriter(inf, d, line)
@@ -1150,8 +1173,8 @@ func sidecarUnresolvedReason(inf match.Inference, d directive.Directive, line st
 // resolved with the same code a run uses, which is what keeps the contract that
 // annotate never writes an entry lint would reject: a find is unambiguous only
 // against the whole file, so a second line merely mentioning the tracked key -
-// prose in a manifest, a duplicated pin - is caught here rather than at the next
-// lint.
+// prose in a manifest, a duplicated pin - is caught here rather than at the
+// next lint.
 func sidecarLocatorReason(locator *sidecar.Locator, d directive.Directive, target int) string {
 	line, err := locator.Locate(d)
 	switch {
@@ -1216,14 +1239,14 @@ func appendSidecar(
 	return &AnnotateSidecar{Path: path, Content: content, Entries: entryChanges(fresh)}, ""
 }
 
-// forceSidecar repairs drift by round-tripping the existing sidecar's parsed tree:
-// an entry whose line still names a recognized reference has its source keys
-// re-derived (its locator and selection rules preserved), every other entry - and
-// every comment - is kept verbatim, and the fresh entries are appended. A
-// structurally broken existing sidecar (not a YAML list) is left untouched for
-// lint, exactly as the non-force path - force repairs drift, it never clobbers. It
-// returns nil when nothing drifted and nothing is new, so force stays a no-op on an
-// already-correct sidecar.
+// forceSidecar repairs drift by round-tripping the existing sidecar's parsed
+// tree: an entry whose line still names a recognized reference has its source
+// keys re-derived (its locator and selection rules preserved), every other
+// entry - and every comment - is kept verbatim, and the fresh entries are
+// appended. A structurally broken existing sidecar (not a YAML list) is left
+// untouched for lint, exactly as the non-force path - force repairs drift, it
+// never clobbers. It returns nil when nothing drifted and nothing is new, so
+// force stays a no-op on an already-correct sidecar.
 func forceSidecar(
 	file scan.File,
 	leaves []sidecar.Leaf,
@@ -1278,10 +1301,11 @@ func forceSidecar(
 	return &AnnotateSidecar{Path: path, Content: string(content), Entries: changes}, ""
 }
 
-// sourceDrifted reports whether an existing entry's source keys disagree with what
-// the line now infers - the signal force should re-derive them. The host and
-// product are compared only when the line infers one, mirroring [inferenceOwns]:
-// an explicit value inference does not supply is deliberate, not drift.
+// sourceDrifted reports whether an existing entry's source keys disagree with
+// what the line now infers - the signal force should re-derive them. The host
+// and product are compared only when the line infers one, mirroring
+// [inferenceOwns]: an explicit value inference does not supply is deliberate,
+// not drift.
 func sourceDrifted(existing directive.Directive, inf match.Inference) bool {
 	provider, _ := existing.Get(constant.DirectiveProvider)
 	repository, _ := existing.Get(constant.DirectiveRepository)
@@ -1298,11 +1322,12 @@ func sourceDrifted(existing directive.Directive, inf match.Inference) bool {
 		(inf.TagPrefix != "" && tagPrefix != inf.TagPrefix)
 }
 
-// refreshSource re-derives an entry's source keys from the line while preserving
-// its locator and selection rules: the provider, repository, and registry are
-// replaced, every other key (the jq/find locator, constraint, include, ...) is
-// kept in its written order. The locator is preserved deliberately - it still
-// resolves to the line, so only the drifted source needs repair.
+// refreshSource re-derives an entry's source keys from the line while
+// preserving its locator and selection rules: the provider, repository, and
+// registry are replaced, every other key (the jq/find locator, constraint,
+// include, ...) is kept in its written order. The locator is preserved
+// deliberately - it still resolves to the line, so only the drifted source
+// needs repair.
 func refreshSource(existing directive.Directive, inf match.Inference) directive.Directive {
 	pairs := sourceKeyPairs(inf)
 	for _, kv := range existing.Pairs {
@@ -1339,8 +1364,9 @@ func entryChanges(entries []sidecarEntry) []SidecarEntryChange {
 }
 
 // loadSidecar finds the sidecar governing target: the first existing candidate
-// name (.yaml before .yml) with its bytes, or - when none exists - the preferred
-// .yaml name with found false, the path a fresh sidecar is created at.
+// name (.yaml before .yml) with its bytes, or - when none exists - the
+// preferred .yaml name with found false, the path a fresh sidecar is created
+// at.
 func loadSidecar(target string) (string, []byte, bool) {
 	names := sidecar.Names(target)
 	for _, name := range names {

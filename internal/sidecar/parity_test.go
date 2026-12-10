@@ -10,8 +10,8 @@ import (
 )
 
 // TestLocatorMatchesByteWalk resolves every locator Leaves generates through
-// both the shared index and the per-entry byte walk, so the fast path can
-// never silently drift from the last-value-wins reference resolution.
+// both the shared index and the per-entry byte walk, so the fast path can never
+// silently drift from the last-value-wins reference resolution.
 func TestLocatorMatchesByteWalk(t *testing.T) {
 	t.Parallel()
 

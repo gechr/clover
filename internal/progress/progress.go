@@ -5,22 +5,24 @@
 // pipeline and its pure core never depend on a terminal.
 package progress
 
-// Reporter renders the progress of a batch of work whose size is known up front.
+// Reporter renders the progress of a batch of work whose size is known up
+// front.
 type Reporter interface {
-	// Track starts a transient progress line labeled label, reporting the running
-	// count through the named field. A total of zero shows an open counter, for
-	// work whose size is unknown up front (a directory walk); a positive total
-	// shows a fraction (N/total) with the same gradient the resolve line uses.
-	// Stop ends the line, and the next log line supplants it.
+	// Track starts a transient progress line labeled label, reporting the
+	// running count through the named field. A total of zero shows an open
+	// counter, for work whose size is unknown up front (a directory walk); a
+	// positive total shows a fraction (N/total) with the same gradient the
+	// resolve line uses. Stop ends the line, and the next log line supplants
+	// it.
 	Track(label, field string, total int) Tracker
-	// Discovered reports the scan totals - how many files were scanned, how many
-	// carried directives, and how many directives in all - before resolution
-	// begins.
+	// Discovered reports the scan totals - how many files were scanned, how
+	// many carried directives, and how many directives in all - before
+	// resolution begins.
 	Discovered(scanned, files, comments int)
 	// Begin registers one task per name, in order, and starts rendering. It
-	// returns the task handles aligned to names and a wait function to call once
-	// every task has reached a terminal state (Done, Fail, or Skip), which blocks
-	// until rendering has drained.
+	// returns the task handles aligned to names and a wait function to call
+	// once every task has reached a terminal state (Done, Fail, or Skip), which
+	// blocks until rendering has drained.
 	Begin(names []string) (tasks []Task, wait func())
 }
 
@@ -33,8 +35,8 @@ type Tracker interface {
 	Stop()
 }
 
-// Task is a handle to one unit of work. Any number of Update calls may precede a
-// single terminal call - Done, Fail, or Skip.
+// Task is a handle to one unit of work. Any number of Update calls may precede
+// a single terminal call - Done, Fail, or Skip.
 type Task interface {
 	// Update sets the live message shown while the task runs.
 	Update(msg string)

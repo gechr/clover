@@ -139,8 +139,9 @@ func TestFixtureNomadMusl(t *testing.T) {
 	})
 }
 
-// TestFixtureConsulFipsAndPrereleases covers consul, whose FIPS token is fips1402
-// (not vault's fips1403) and whose page includes enterprise prereleases.
+// TestFixtureConsulFipsAndPrereleases covers consul, whose FIPS token is
+// fips1402 (not vault's fips1403) and whose page includes enterprise
+// prereleases.
 func TestFixtureConsulFipsAndPrereleases(t *testing.T) {
 	t.Parallel()
 

@@ -120,8 +120,8 @@ func TestLocateJQDuplicateKey(t *testing.T) {
 	require.Equal(t, 2, line, "the last pkg (2.0.0), matching gojq's value")
 }
 
-// Last-wins also applies to a duplicated ancestor key: descent follows the final
-// matching member at each object level.
+// Last-wins also applies to a duplicated ancestor key: descent follows the
+// final matching member at each object level.
 func TestLocateJQDuplicateAncestorKey(t *testing.T) {
 	t.Parallel()
 

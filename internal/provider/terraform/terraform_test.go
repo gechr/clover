@@ -73,8 +73,9 @@ func TestResource(t *testing.T) {
 			wantErr: `terraform: "source" must be namespace/name or namespace/name/target, got "aws"`,
 		},
 		{
-			// A fully-qualified provider address is three segments like a module
-			// address; the dotted first segment is what tells them apart.
+			// A fully-qualified provider address is three segments like a
+			// module address; the dotted first segment is what tells them
+			// apart.
 			name:    "source naming a registry host",
 			pairs:   []directive.KV{{Key: "source", Value: "registry.terraform.io/hashicorp/aws"}},
 			wantErr: `terraform: "source" names the registry host "registry.terraform.io", which belongs in "host"`,
@@ -118,8 +119,8 @@ func TestDescribeInvalidResource(t *testing.T) {
 	require.Equal(t, "terraform", p.Describe("not a resource"))
 }
 
-// TestIdentify confirms the namespace/name id and that the landing page is built
-// only for a public registry, dropping the trailing version segment.
+// TestIdentify confirms the namespace/name id and that the landing page is
+// built only for a public registry, dropping the trailing version segment.
 func TestIdentify(t *testing.T) {
 	t.Parallel()
 

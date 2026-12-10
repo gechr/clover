@@ -1,7 +1,7 @@
 package mode_test
 
-// clover:ignore-file - the fixtures below embed clover: directives as test data,
-// not real markers for clover to act on.
+// clover:ignore-file - the fixtures below embed clover: directives as test
+// data, not real markers for clover to act on.
 
 import (
 	"context"
@@ -38,8 +38,8 @@ import (
 // sha is a 40-hex commit, the shape the action-pin route keys on.
 const sha = "a0dfaeb072753c3d48cd4df5fdacfd035b2281bf"
 
-// testWorkers exercises the per-file concurrency path in the mode tests; results
-// must be identical and correctly ordered regardless of worker count.
+// testWorkers exercises the per-file concurrency path in the mode tests;
+// results must be identical and correctly ordered regardless of worker count.
 const testWorkers = 8
 
 // TestMain registers the real providers annotate's verify gate validates
@@ -231,11 +231,11 @@ func TestAnnotateInsertsForRecognizedLines(t *testing.T) {
 		readFile(t, filepath.Join(root, "compose.yaml")))
 }
 
-// TestAnnotateReportsResource confirms an inserted annotation carries the tracked
-// resource id and its landing URL, derived through the provider's Identifier
-// capability, so the report can show a hyperlinked resource=. It runs serially and
-// re-registers the real github provider, since a sibling run test overwrites it in
-// the shared registry with a fake that names no resource.
+// TestAnnotateReportsResource confirms an inserted annotation carries the
+// tracked resource id and its landing URL, derived through the provider's
+// Identifier capability, so the report can show a hyperlinked resource=. It
+// runs serially and re-registers the real github provider, since a sibling run
+// test overwrites it in the shared registry with a fake that names no resource.
 func TestAnnotateReportsResource(t *testing.T) {
 	provider.Register(github.New())
 
@@ -770,8 +770,8 @@ func TestAnnotateForceCanonicalises(t *testing.T) {
 
 // TestAnnotateForceLeavesNonInferableProvider guards the blocker: --force must
 // not rewrite a deliberate non-inferable directive (here provider=http with
-// find/replace) into provider=auto just because its target line is docker-shaped
-// - that would drop the keys it needs and break the marker.
+// find/replace) into provider=auto just because its target line is
+// docker-shaped - that would drop the keys it needs and break the marker.
 func TestAnnotateForceLeavesNonInferableProvider(t *testing.T) {
 	t.Parallel()
 
@@ -783,9 +783,9 @@ func TestAnnotateForceLeavesNonInferableProvider(t *testing.T) {
 	require.Equal(t, original, readFile(t, filepath.Join(root, "Dockerfile")))
 }
 
-// TestAnnotateSkipsMalformedReference guards the verify gate: a recognized shape
-// whose inferred resource is invalid (a repository with whitespace) is not
-// annotated, since lint would reject the resulting provider=auto.
+// TestAnnotateSkipsMalformedReference guards the verify gate: a recognized
+// shape whose inferred resource is invalid (a repository with whitespace) is
+// not annotated, since lint would reject the resulting provider=auto.
 func TestAnnotateSkipsMalformedReference(t *testing.T) {
 	t.Parallel()
 
@@ -835,10 +835,11 @@ func TestAnnotateForceLeavesUnrecognizedUntouched(t *testing.T) {
 }
 
 // TestAnnotateSkipsUnlocatableLines confirms the verify-before-write gate: a
-// line clover recognizes by shape but that carries no trackable version is never
-// annotated, so annotate cannot emit a directive that lint would reject. A docker
-// FROM with no tag has no anchor; an undocumented action pin, by contrast, IS
-// locatable (run resolves and adds the comment), so it is annotated.
+// line clover recognizes by shape but that carries no trackable version is
+// never annotated, so annotate cannot emit a directive that lint would reject.
+// A docker FROM with no tag has no anchor; an undocumented action pin, by
+// contrast, IS locatable (run resolves and adds the comment), so it is
+// annotated.
 func TestAnnotateSkipsUnlocatableLines(t *testing.T) {
 	t.Parallel()
 
@@ -862,8 +863,8 @@ func TestAnnotateSkipsUnlocatableLines(t *testing.T) {
 }
 
 // TestAnnotateRecordsSkippedCandidates keeps the quiet-by-default diagnostics
-// useful: a line that matched an annotate route but failed a safety gate records
-// the reason for verbose reporting.
+// useful: a line that matched an annotate route but failed a safety gate
+// records the reason for verbose reporting.
 func TestAnnotateRecordsSkippedCandidates(t *testing.T) {
 	t.Parallel()
 

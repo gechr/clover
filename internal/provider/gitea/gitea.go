@@ -23,8 +23,8 @@ import (
 
 // tokenEnv is the namespaced environment variable that overrides every other
 // credential source. GITEA_TOKEN is read too (the ecosystem default the tea CLI
-// uses), but only after the clover-namespaced var, so a project's CI token cannot
-// silently shadow an explicit clover credential.
+// uses), but only after the clover-namespaced var, so a project's CI token
+// cannot silently shadow an explicit clover credential.
 const tokenEnv = "CLOVER_GITEA_TOKEN" //nolint:gosec // env var name, not a credential
 
 // fallbackEnv is the ecosystem-standard token variable, consulted last.
@@ -52,8 +52,8 @@ var flavorHosts = map[string]string{
 }
 
 // errAnonymous reports that no Gitea credentials were found, so requests fall
-// back to anonymous (rate-limited) access. It is informational, not fatal: public
-// reads still work.
+// back to anonymous (rate-limited) access. It is informational, not fatal:
+// public reads still work.
 var errAnonymous = errors.New("no Gitea credentials, using anonymous access")
 
 // Directive keys the provider accepts beyond the forge-shared source key.
@@ -62,12 +62,12 @@ const (
 	keyFlavor     = constant.DirectiveFlavor
 )
 
-// Provider resolves versions from a Gitea/Forgejo project's tags or releases over
-// a single cached REST client shared across a run. The host is per-marker (the
-// API is the same on every instance), so the client is host-agnostic, each
-// request carries its own absolute URL, and the credential is resolved per host -
-// an env-var PAT is host-independent, but a token minted by `clover login` is
-// stored under the host it authenticated.
+// Provider resolves versions from a Gitea/Forgejo project's tags or releases
+// over a single cached REST client shared across a run. The host is per-marker
+// (the API is the same on every instance), so the client is host-agnostic, each
+// request carries its own absolute URL, and the credential is resolved per
+// host - an env-var PAT is host-independent, but a token minted by
+// `clover login` is stored under the host it authenticated.
 type Provider struct {
 	transport http.RoundTripper // overridable for tests; nil uses the cached default
 	tokenOpt  string            // injected PAT, for tests; bypasses the env chain
@@ -77,18 +77,18 @@ type Provider struct {
 	refreshMu sync.Map // host -> *sync.Mutex, serializing token refresh per host
 }
 
-// tokenStore is the read/write side of the token store: read a stored login, and
-// write back the rotated token after a refresh.
+// tokenStore is the read/write side of the token store: read a stored login,
+// and write back the rotated token after a refresh.
 type tokenStore interface {
 	Get(host string) (string, bool)
 	Set(host, token string) error
 }
 
-// New returns the Gitea provider. A token comes from CLOVER_GITEA_TOKEN, a login
-// minted by `clover login gitea` (stored per host), or anonymous access applies.
-// The default keychain store is wired only on the real transport: a test
-// transport keeps auth explicit (WithToken/WithStore), so the machine's stored
-// token never leaks into a test.
+// New returns the Gitea provider. A token comes from CLOVER_GITEA_TOKEN, a
+// login minted by `clover login gitea` (stored per host), or anonymous access
+// applies. The default keychain store is wired only on the real transport: a
+// test transport keeps auth explicit (WithToken/WithStore), so the machine's
+// stored token never leaks into a test.
 func New(opts ...Option) *Provider {
 	p := &Provider{}
 	for _, o := range opts {
@@ -130,8 +130,8 @@ func (p *Provider) Keys() []provider.Key {
 }
 
 // Resource validates a directive into a Gitea resource. The repository is a
-// strict owner/name: Gitea and Forgejo organize repos under a flat owner, with no
-// nested subgroups, unlike GitLab.
+// strict owner/name: Gitea and Forgejo organize repos under a flat owner, with
+// no nested subgroups, unlike GitLab.
 func (p *Provider) Resource(d directive.Directive) (provider.Resource, error) {
 	owner, name, err := forge.OwnerName(constant.ProviderGitea, d)
 	if err != nil {
@@ -192,11 +192,11 @@ func (p *Provider) Describe(r provider.Resource) string {
 }
 
 // Authenticate reports whether a credential is available, without verifying it
-// over the network or blocking on a prompt. It sees the host-independent PAT and a
-// login stored under the default host; a login under a non-default host is keyed
-// by host and only resolved at discovery, so this may under-report for those.
-// Absence is reported as errAnonymous - informational, not fatal, since anonymous
-// reads still work.
+// over the network or blocking on a prompt. It sees the host-independent PAT
+// and a login stored under the default host; a login under a non-default host
+// is keyed by host and only resolved at discovery, so this may under-report for
+// those. Absence is reported as errAnonymous - informational, not fatal, since
+// anonymous reads still work.
 func (p *Provider) Authenticate(context.Context) error {
 	if p.staticCredential() != "" {
 		return nil
@@ -223,10 +223,11 @@ func (p *Provider) authorization(ctx context.Context, host string) string {
 }
 
 // auth resolves the credential for a host into a token and the Authorization
-// scheme it uses. A PAT (env var or test) is sent as `token`, but only to the one
-// host it is bound to - a marker-controlled host= must not redirect it. A login
-// minted by `clover login` is an OAuth access token sent as `Bearer`, refreshed
-// and re-persisted when it has expired. An empty token means anonymous access.
+// scheme it uses. A PAT (env var or test) is sent as `token`, but only to the
+// one host it is bound to - a marker-controlled host= must not redirect it. A
+// login minted by `clover login` is an OAuth access token sent as `Bearer`,
+// refreshed and re-persisted when it has expired. An empty token means
+// anonymous access.
 func (p *Provider) auth(ctx context.Context, host string) (string, string) {
 	if pat := p.staticCredential(); pat != "" && host == p.patHost() {
 		return pat, "token"
@@ -248,10 +249,10 @@ func (p *Provider) auth(ctx context.Context, host string) (string, string) {
 }
 
 // refreshAndStore renews an expired credential under a per-host lock, so
-// concurrent markers for the same host spend the rotating refresh token once. It
-// re-reads the store after locking: a sibling goroutine may already have
-// refreshed, in which case that fresh credential is used and no second refresh is
-// spent.
+// concurrent markers for the same host spend the rotating refresh token once.
+// It re-reads the store after locking: a sibling goroutine may already have
+// refreshed, in which case that fresh credential is used and no second refresh
+// is spent.
 func (p *Provider) refreshAndStore(
 	ctx context.Context,
 	host string,
@@ -306,15 +307,15 @@ func (p *Provider) hostLock(host string) *sync.Mutex {
 
 // patHost is the single host a PAT may be sent to: the default flavor's host,
 // codeberg.org. A marker-controlled flavor= names a fixed host from a closed
-// enum, but the env-var PAT stays bound to codeberg, so a flavor= cannot redirect
-// it to another instance - authenticate those with `clover login`.
+// enum, but the env-var PAT stays bound to codeberg, so a flavor= cannot
+// redirect it to another instance - authenticate those with `clover login`.
 func (p *Provider) patHost() string {
 	return flavorHosts[defaultFlavor]
 }
 
 // staticCredential resolves a host-independent PAT, first non-empty wins: an
-// injected test token, then CLOVER_GITEA_TOKEN, then the ecosystem GITEA_TOKEN. A
-// test transport pins resolution away from ambient env vars so a test stays
+// injected test token, then CLOVER_GITEA_TOKEN, then the ecosystem GITEA_TOKEN.
+// A test transport pins resolution away from ambient env vars so a test stays
 // hermetic.
 func (p *Provider) staticCredential() string {
 	if p.tokenOpt != "" {
@@ -326,8 +327,8 @@ func (p *Provider) staticCredential() string {
 	return cmp.Or(os.Getenv(tokenEnv), os.Getenv(fallbackEnv))
 }
 
-// resource is Gitea's validated descriptor: the forge host, the owner/name repo,
-// and whether to list its tags or releases.
+// resource is Gitea's validated descriptor: the forge host, the owner/name
+// repo, and whether to list its tags or releases.
 type resource struct {
 	host   string
 	owner  string

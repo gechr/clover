@@ -15,9 +15,8 @@ import (
 // registry serves, mapping service ids to their base URLs.
 const wellKnownPath = "/.well-known/terraform.json"
 
-// discovery is the subset of the service discovery document the provider
-// reads: the providers.v1 base, either a path on the same host or an absolute
-// URL.
+// discovery is the subset of the service discovery document the provider reads:
+// the providers.v1 base, either a path on the same host or an absolute URL.
 type discovery struct {
 	Modules   string `json:"modules.v1"`
 	Providers string `json:"providers.v1"`
@@ -55,9 +54,9 @@ func (r versionsResponse) versions() []versionEntry {
 }
 
 // Discover lists candidate versions for a provider source. The versions
-// endpoint returns the whole history in one response, so there is no
-// pagination and nothing is ever left unread - --deep has no work to do here.
-// The response carries no publication dates, so cooldown is inert.
+// endpoint returns the whole history in one response, so there is no pagination
+// and nothing is ever left unread - --deep has no work to do here. The response
+// carries no publication dates, so cooldown is inert.
 func (p *Provider) Discover(ctx context.Context, r provider.Resource) ([]model.Candidate, error) {
 	res, ok := r.(resource)
 	if !ok {

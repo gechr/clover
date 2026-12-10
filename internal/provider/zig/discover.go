@@ -17,20 +17,22 @@ const (
 	// host is the web origin for Zig, used as the Describe label and the Linker
 	// URL root.
 	host = "ziglang.org"
-	// indexURL is the public download index: every Zig release keyed by version in
-	// one JSON object, each with its per-platform checksums and publication date.
+	// indexURL is the public download index: every Zig release keyed by version
+	// in one JSON object, each with its per-platform checksums and publication
+	// date.
 	indexURL = "https://ziglang.org/download/index.json"
-	// downloadBase is the directory a release's files are served from; the Linker
-	// hangs the version off it.
+	// downloadBase is the directory a release's files are served from; the
+	// Linker hangs the version off it.
 	downloadBase = "https://ziglang.org/download/"
-	// masterKey is the moving nightly pointer in the index, not a release, so it is
-	// skipped.
+	// masterKey is the moving nightly pointer in the index, not a release, so
+	// it is skipped.
 	masterKey = "master"
 )
 
 // asset is one downloadable artifact of a release, as returned by a platform
 // sub-object of an index entry. The version-level metadata fields (docs, notes,
-// version, ...) are strings, so they fail this struct-unmarshal and are skipped.
+// version, ...) are strings, so they fail this struct-unmarshal and are
+// skipped.
 type asset struct {
 	Tarball string `json:"tarball"`
 	Shasum  string `json:"shasum"`
@@ -43,11 +45,11 @@ type entry struct {
 	Date dates.ReleaseTime `json:"date"`
 }
 
-// Discover lists candidate Zig versions, reading the download index in one fetch.
-// The index holds the whole release history in a single object keyed by version,
-// so there is no pagination and nothing is ever left unread - --deep has no work
-// to do here. The map iteration order is nondeterministic, so candidates are
-// returned unordered; selection sorts regardless.
+// Discover lists candidate Zig versions, reading the download index in one
+// fetch. The index holds the whole release history in a single object keyed by
+// version, so there is no pagination and nothing is ever left unread - --deep
+// has no work to do here. The map iteration order is nondeterministic, so
+// candidates are returned unordered; selection sorts regardless.
 func (p *Provider) Discover(ctx context.Context, r provider.Resource) ([]model.Candidate, error) {
 	if _, ok := r.(resource); !ok {
 		return nil, fmt.Errorf("zig: invalid resource %T", r)
@@ -76,7 +78,8 @@ func (p *Provider) Discover(ctx context.Context, r provider.Resource) ([]model.C
 	return candidates, nil
 }
 
-// fetch downloads and decodes the download index into its version-keyed entries.
+// fetch downloads and decodes the download index into its version-keyed
+// entries.
 func (p *Provider) fetch(ctx context.Context) (map[string]json.RawMessage, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, indexURL, nil)
 	if err != nil {
@@ -99,12 +102,13 @@ func (p *Provider) fetch(ctx context.Context) (map[string]json.RawMessage, error
 	return index, nil
 }
 
-// candidate builds a model.Candidate from an index entry: the key is the version
-// (clean semver, so Version and Ref are the same), Date feeds cooldown, and each
-// platform sub-object with a tarball becomes an asset carrying the inline sha256
-// so a follower can source its digest for free with no download. The asset Name is
-// the stable platform key (x86_64-linux), not the tarball filename, which drifts
-// across versions (zig-x86_64-linux-0.16.0 vs zig-linux-x86_64-0.12.0).
+// candidate builds a model.Candidate from an index entry: the key is the
+// version (clean semver, so Version and Ref are the same), Date feeds cooldown,
+// and each platform sub-object with a tarball becomes an asset carrying the
+// inline sha256 so a follower can source its digest for free with no download.
+// The asset Name is the stable platform key (x86_64-linux), not the tarball
+// filename, which drifts across versions (zig-x86_64-linux-0.16.0 vs
+// zig-linux-x86_64-0.12.0).
 func candidate(key string, semver *version.Version, raw json.RawMessage) (model.Candidate, error) {
 	var meta entry
 	if err := json.Unmarshal(raw, &meta); err != nil {

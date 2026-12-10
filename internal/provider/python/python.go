@@ -55,15 +55,15 @@ func (p *Provider) BareMajor() {}
 // date, so cooldown applies.
 func (p *Provider) Dated() {}
 
-// Keys reports the directive keys the provider accepts. python.org needs none of
-// its own: the whole listing arrives in one fetch and it publishes no
+// Keys reports the directive keys the provider accepts. python.org needs none
+// of its own: the whole listing arrives in one fetch and it publishes no
 // per-platform options.
 func (p *Provider) Keys() []provider.Key { return nil }
 
 // Resource validates a directive into a Python resource. python.org takes no
 // provider-specific keys, so every directive resolves to the same descriptor.
-// It rejects asset= up front: the downloads API publishes no release assets,
-// so the filter could never match and every selection would fail confusingly.
+// It rejects asset= up front: the downloads API publishes no release assets, so
+// the filter could never match and every selection would fail confusingly.
 func (p *Provider) Resource(d directive.Directive) (provider.Resource, error) {
 	if _, ok := d.Get(constant.RuleAsset); ok {
 		return nil, fmt.Errorf(

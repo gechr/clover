@@ -1,9 +1,9 @@
-// This file holds the verification helpers shared by the forges whose REST
-// APIs expose the same shapes (GitHub and Gitea): a repository document
-// carrying default_branch, a Link-header-paginated branch list, and a compare
-// endpoint whose total_commits counts the head's commits beyond the base. Each
-// provider supplies its own URL builder and authorization; GitLab's API
-// differs (X-Next-Page pagination, a merge_base endpoint), so it keeps its own
+// This file holds the verification helpers shared by the forges whose REST APIs
+// expose the same shapes (GitHub and Gitea): a repository document carrying
+// default_branch, a Link-header-paginated branch list, and a compare endpoint
+// whose total_commits counts the head's commits beyond the base. Each provider
+// supplies its own URL builder and authorization; GitLab's API differs
+// (X-Next-Page pagination, a merge_base endpoint), so it keeps its own
 // implementation.
 
 package forge
@@ -38,10 +38,10 @@ func DefaultBranch(
 
 // Branches lists a repository's branches with their tip commits, for matching
 // an allowed-branch pattern and the tip-equality fast path. It always paginates
-// to exhaustion - a release branch can sort well past the first page - following
-// the Link header, since a partial list could silently miss the allowed branch.
-// The tip is read from whichever field the forge spells it as: sha (GitHub) or
-// id (Gitea).
+// to exhaustion - a release branch can sort well past the first page -
+// following the Link header, since a partial list could silently miss the
+// allowed branch. The tip is read from whichever field the forge spells it as:
+// sha (GitHub) or id (Gitea).
 func Branches(
 	ctx context.Context,
 	rest RESTClient,
@@ -68,8 +68,8 @@ func Branches(
 			})
 		}
 		next := xhttp.NextLink(header)
-		// Never follow a next page to a different origin: the credential must not
-		// leak off the host the lookup started on.
+		// Never follow a next page to a different origin: the credential must
+		// not leak off the host the lookup started on.
 		if next != "" && !SameOrigin(start, next) {
 			next = ""
 		}

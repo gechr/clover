@@ -45,8 +45,8 @@ func readFixture(t *testing.T, name string) string {
 }
 
 // TestFixtureTags covers tag discovery against the real listing: each tag
-// surfaces newest-first in the order the query asked for, carrying its commit SHA
-// and committed date.
+// surfaces newest-first in the order the query asked for, carrying its commit
+// SHA and committed date.
 func TestFixtureTags(t *testing.T) {
 	t.Parallel()
 
@@ -65,9 +65,9 @@ func TestFixtureTags(t *testing.T) {
 	}
 
 	// The captured listing has a real mix: GitLab returns created_at for some
-	// tags and null for others, even within one project. A present date populates
-	// PublishedAt (for cooldown); a null one leaves it zero, rather than falling
-	// back to the target commit's date.
+	// tags and null for others, even within one project. A present date
+	// populates PublishedAt (for cooldown); a null one leaves it zero, rather
+	// than falling back to the target commit's date.
 	byVersion := map[string]time.Time{}
 	for _, c := range got {
 		byVersion[c.Version] = c.PublishedAt
@@ -79,8 +79,8 @@ func TestFixtureTags(t *testing.T) {
 }
 
 // TestFixtureReleases covers release discovery against the real listing: each
-// release carries its commit SHA, release date, and asset links - the latter with
-// no digest, which GitLab does not supply.
+// release carries its commit SHA, release date, and asset links - the latter
+// with no digest, which GitLab does not supply.
 func TestFixtureReleases(t *testing.T) {
 	t.Parallel()
 

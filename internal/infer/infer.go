@@ -1,7 +1,7 @@
 // Package infer bridges auto-detection and the provider registry: it decides
 // whether a line Clover recognizes would actually resolve, offline. The one
-// gate is shared by annotate, which writes a directive above each passing
-// line, and by run --infer, which synthesizes a marker for it without writing
+// gate is shared by annotate, which writes a directive above each passing line,
+// and by run --infer, which synthesizes a marker for it without writing
 // anything - so the two features can never disagree about what is trackable.
 package infer
 
@@ -12,8 +12,8 @@ import (
 	"github.com/gechr/clover/internal/provider"
 )
 
-// Recognizer is the gate scoped to one file: it holds the file's dispatch
-// table so a loop over the file's lines never re-matches path globs.
+// Recognizer is the gate scoped to one file: it holds the file's dispatch table
+// so a loop over the file's lines never re-matches path globs.
 type Recognizer struct {
 	path  string
 	table match.Table
@@ -48,8 +48,8 @@ func (r Recognizer) Recognizable(lines []string, i int) bool {
 	return ok && inf.Missing() == ""
 }
 
-// Recognize is the one-shot form of [Recognizer.Recognize], for a caller
-// gating a single line.
+// Recognize is the one-shot form of [Recognizer.Recognize], for a caller gating
+// a single line.
 func Recognize(path string, lines []string, i int) (match.Inference, string, bool) {
 	return NewRecognizer(path).Recognize(lines, i)
 }
@@ -89,10 +89,11 @@ func Unresolved(
 	line string,
 	rewriter func() (match.Rewriter, error),
 ) string {
-	// A follower has no provider to build a resource from - it projects the value
-	// another marker resolved - so the resource check is skipped and the rewriter
-	// carries the whole gate. That is the same exemption validation makes for a
-	// follower's keys, kept here so annotate and lint agree about one.
+	// A follower has no provider to build a resource from - it projects the
+	// value another marker resolved - so the resource check is skipped and the
+	// rewriter carries the whole gate. That is the same exemption validation
+	// makes for a follower's keys, kept here so annotate and lint agree about
+	// one.
 	if providerName != constant.ProviderFollow {
 		prov, ok := provider.Get(providerName)
 		if !ok {

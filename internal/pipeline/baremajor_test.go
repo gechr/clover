@@ -10,18 +10,18 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// semverProvider declares the BareMajorer capability, standing in for a toolchain
-// provider whose upstream never publishes a calendar tag.
+// semverProvider declares the BareMajorer capability, standing in for a
+// toolchain provider whose upstream never publishes a calendar tag.
 type semverProvider struct{ fakeProvider }
 
 func (semverProvider) BareMajor() {}
 
 // A bare single-number pin (node-version: 20) is ambiguous between a
 // major-precision pin and a calendar tag, and selection's scheme guard reads it
-// as the latter by default - so every dotted candidate is rejected and the marker
-// resolves to nothing. Two independent things lift that guard: a mise file, where
-// the shape carries the meaning whatever provider resolves it, and a BareMajorer
-// provider, whose upstream has no calendar tags to guard against.
+// as the latter by default - so every dotted candidate is rejected and the
+// marker resolves to nothing. Two independent things lift that guard: a mise
+// file, where the shape carries the meaning whatever provider resolves it, and
+// a BareMajorer provider, whose upstream has no calendar tags to guard against.
 func TestBareMajorPin(t *testing.T) {
 	t.Run("a BareMajorer resolves a bare pin outside a mise file", func(t *testing.T) {
 		provider.Register(semverProvider{fakeProvider{
@@ -36,8 +36,9 @@ func TestBareMajorPin(t *testing.T) {
 		require.NoError(t, err)
 		require.Len(t, files, 1)
 		require.Len(t, files[0].Results, 1)
-		// The pin keeps its precision: a bare major resolves to the newest 24.x and
-		// is written back as a bare major, so 20 becomes 24 rather than 24.3.0.
+		// The pin keeps its precision: a bare major resolves to the newest 24.x
+		// and is written back as a bare major, so 20 becomes 24 rather than
+		// 24.3.0.
 		require.Equal(t, "24.3.0", files[0].Results[0].Resolved)
 		require.Equal(t, "24", files[0].Results[0].Written)
 	})

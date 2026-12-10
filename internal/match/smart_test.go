@@ -83,9 +83,9 @@ func TestSmartRender(t *testing.T) {
 			wantChanged: true,
 		},
 		{
-			// A prerelease is only ever selected deliberately (prerelease=true),
-			// so it must be rendered even onto a clean line; trimming it would
-			// write a stable version that does not exist yet.
+			// A prerelease is only ever selected deliberately
+			// (prerelease=true), so it must be rendered even onto a clean line;
+			// trimming it would write a stable version that does not exist yet.
 			name:        "prerelease kept when current clean",
 			line:        "app:1.2.3",
 			resolved:    "1.3.0-rc.1",
@@ -100,8 +100,9 @@ func TestSmartRender(t *testing.T) {
 			wantChanged: true,
 		},
 		{
-			// The go provider's canonical dashless prerelease: a clean 3-part Go
-			// line with prerelease=true must render the rc, not a fake 1.27.0.
+			// The go provider's canonical dashless prerelease: a clean 3-part
+			// Go line with prerelease=true must render the rc, not a fake
+			// 1.27.0.
 			name:        "go prerelease onto clean toolchain line",
 			line:        "GO_VERSION=1.26.5",
 			resolved:    "1.27.0-rc2",

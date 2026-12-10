@@ -14,8 +14,8 @@ func jqDirective(expr string) directive.Directive {
 }
 
 // TestLocatorSharedAcrossEntries confirms one Locator resolves many entries
-// against the same document, successes and per-entry failures alike - the
-// shape resolveSidecar drives.
+// against the same document, successes and per-entry failures alike - the shape
+// resolveSidecar drives.
 func TestLocatorSharedAcrossEntries(t *testing.T) {
 	t.Parallel()
 
@@ -122,8 +122,8 @@ func TestLocatorSegmentKinds(t *testing.T) {
 }
 
 // TestLocatorRootWithLeadingWhitespace confirms the root locator resolves to
-// the root value's own line - not line 0 - when blank lines precede it, in
-// both the offset index and the per-entry byte walk.
+// the root value's own line - not line 0 - when blank lines precede it, in both
+// the offset index and the per-entry byte walk.
 func TestLocatorRootWithLeadingWhitespace(t *testing.T) {
 	t.Parallel()
 
@@ -219,8 +219,8 @@ func TestLocatorEmptyExpression(t *testing.T) {
 	require.EqualError(t, err, `"jq" expression is empty`)
 }
 
-// TestLocatorNoLocator confirms an entry carrying neither find nor jq is a
-// hard error.
+// TestLocatorNoLocator confirms an entry carrying neither find nor jq is a hard
+// error.
 func TestLocatorNoLocator(t *testing.T) {
 	t.Parallel()
 
@@ -229,8 +229,8 @@ func TestLocatorNoLocator(t *testing.T) {
 	require.EqualError(t, err, `needs a "find" or "jq" locator`)
 }
 
-// TestLocatorEmptyTarget confirms an empty target is the non-JSON-target
-// error, not a panic or a zero line.
+// TestLocatorEmptyTarget confirms an empty target is the non-JSON-target error,
+// not a panic or a zero line.
 func TestLocatorEmptyTarget(t *testing.T) {
 	t.Parallel()
 
@@ -268,8 +268,8 @@ func TestLocatorDuplicateKeySharedState(t *testing.T) {
 	require.EqualError(t, err, `"jq" locator key "nosuch" not found`)
 }
 
-// TestLocatorRecoversAfterErrors confirms failed lookups leave the shared
-// index intact for later entries.
+// TestLocatorRecoversAfterErrors confirms failed lookups leave the shared index
+// intact for later entries.
 func TestLocatorRecoversAfterErrors(t *testing.T) {
 	t.Parallel()
 

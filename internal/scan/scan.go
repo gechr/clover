@@ -42,10 +42,10 @@ type scanJob struct {
 	size int64
 }
 
-// Scan walks roots and returns the files carrying a clover: directive, sorted by
-// path for deterministic output, along with the total number of files examined.
-// A single walker produces paths that a pool of workers reads and scans
-// concurrently.
+// Scan walks roots and returns the files carrying a clover: directive, sorted
+// by path for deterministic output, along with the total number of files
+// examined. A single walker produces paths that a pool of workers reads and
+// scans concurrently.
 func Scan(ctx context.Context, roots []string, opts ...Option) ([]File, int, error) {
 	cfg := config{
 		workers:          runtime.NumCPU(),
@@ -61,14 +61,16 @@ func Scan(ctx context.Context, roots []string, opts ...Option) ([]File, int, err
 		cfg.workers = 1
 	}
 
-	// Coalesce overlapping roots (exact duplicates and paths nested under another)
-	// so a file reachable from two roots is walked once. Symlinks are skipped in
-	// the walk, so a lexical merge suffices - no two surviving roots can alias.
+	// Coalesce overlapping roots (exact duplicates and paths nested under
+	// another) so a file reachable from two roots is walked once. Symlinks are
+	// skipped in the walk, so a lexical merge suffices - no two surviving roots
+	// can alias.
 	roots = xfilepath.Merge(roots)
 	// A scan rooted directly at a target (clover run package.json) must still
-	// discover its sidecar: a single-file root's walk never visits the sibling, so
-	// add the sidecar as its own root. Re-merge so naming both the target and its
-	// sidecar does not walk the sidecar twice. Directory roots already see siblings.
+	// discover its sidecar: a single-file root's walk never visits the sibling,
+	// so add the sidecar as its own root. Re-merge so naming both the target
+	// and its sidecar does not walk the sidecar twice. Directory roots already
+	// see siblings.
 	roots = xfilepath.Merge(append(roots, sidecarRootsFor(roots)...))
 	if err := checkRoots(roots); err != nil {
 		return nil, 0, err
@@ -140,8 +142,9 @@ func checkRoots(roots []string) error {
 	return nil
 }
 
-// walk traverses root, sending scannable file paths to paths. Unreadable entries
-// are skipped rather than aborting; VCS and ignored directories are pruned.
+// walk traverses root, sending scannable file paths to paths. Unreadable
+// entries are skipped rather than aborting; VCS and ignored directories are
+// pruned.
 func walk(ctx context.Context, root string, cfg config, jobs chan<- scanJob) error {
 	return filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {

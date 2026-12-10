@@ -22,7 +22,8 @@ func TestYAMLScalar(t *testing.T) {
 		"double quoted comment": {in: `"nginx:1.27" # pinned`, want: "nginx:1.27"},
 		"single quoted":         {in: `'nginx:1.27'`, want: "nginx:1.27"},
 		"single quoted comment": {in: `'nginx:1.27' # pinned`, want: "nginx:1.27"},
-		// A \" is an escaped quote, not the close, so the real closing quote is found.
+		// A \" is an escaped quote, not the close, so the real closing quote is
+		// found.
 		"double escaped quote": {in: `"a\"b"`, want: `a"b`},
 		"double escaped slash": {in: `"a\\b"`, want: `a\b`},
 		// '' is YAML's escape for a literal single quote.

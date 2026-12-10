@@ -59,10 +59,10 @@ func splitHost(repository string) (string, string) {
 
 // newReference validates and normalizes a registry host and repository path. An
 // empty or Docker Hub registry routes to the Hub API; a bare single-segment
-// repository on Docker Hub gains the implicit library/ namespace
-// (nginx -> library/nginx), matching docker's own resolution. With no explicit
-// registry, an inline host on the repository (ghcr.io/owner/img) is split out, so
-// a `docker pull`-shaped reference works without a separate registry=.
+// repository on Docker Hub gains the implicit library/ namespace (nginx ->
+// library/nginx), matching docker's own resolution. With no explicit registry,
+// an inline host on the repository (ghcr.io/owner/img) is split out, so a
+// `docker pull`-shaped reference works without a separate registry=.
 func newReference(registry, repository, platform string) (reference, error) {
 	registry = strings.TrimSuffix(strings.TrimPrefix(registry, constant.SchemeHTTPS), "/")
 	repository = strings.Trim(repository, "/")
@@ -85,7 +85,8 @@ func newReference(registry, repository, platform string) (reference, error) {
 		return reference{}, err
 	}
 
-	// Explicit registry= always wins; only an unset registry parses an inline host.
+	// Explicit registry= always wins; only an unset registry parses an inline
+	// host.
 	if registry == "" {
 		if host, repo := splitHost(repository); host != "" {
 			registry, repository = host, repo
@@ -160,15 +161,15 @@ func (r reference) authHost() string {
 	return r.registry
 }
 
-// ociRepo is the repository for tag discovery on a (non-Hub) OCI registry, where
-// the registry host both serves /v2 and keys credentials.
+// ociRepo is the repository for tag discovery on a (non-Hub) OCI registry,
+// where the registry host both serves /v2 and keys credentials.
 func (r reference) ociRepo() oci.Repo {
 	return oci.Repo{Host: r.registry, Repository: r.repository}
 }
 
 // manifestRepo is the repository for digest resolution: manifests come from the
-// registry v2 host, but credentials are keyed under the (possibly distinct) auth
-// host - the two diverge for Docker Hub.
+// registry v2 host, but credentials are keyed under the (possibly distinct)
+// auth host - the two diverge for Docker Hub.
 func (r reference) manifestRepo() oci.Repo {
 	return oci.Repo{
 		Host:       r.registryV2Host(),

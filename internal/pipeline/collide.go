@@ -7,10 +7,10 @@ import (
 	xslices "github.com/gechr/x/slices"
 )
 
-// idVerdicts is what the collision pre-pass decided for the markers publishing a
-// duplicated id, keyed by marker index. Errs are the hard failures - a duplicate
-// the user wrote - and Skips the followers degraded alongside a manufactured one.
-// A marker in neither map is unaffected.
+// idVerdicts is what the collision pre-pass decided for the markers publishing
+// a duplicated id, keyed by marker index. Errs are the hard failures - a
+// duplicate the user wrote - and Skips the followers degraded alongside a
+// manufactured one. A marker in neither map is unaffected.
 type idVerdicts struct {
 	Errs  map[int]error
 	Skips map[int]string
@@ -25,14 +25,14 @@ type idVerdicts struct {
 //
 // The policy is tiered by provenance, which [Marker.WrittenID] records:
 //
-//   - A duplicated id the user wrote is a hard error on every written publisher.
-//     They created the ambiguity, and only they know which line was meant; the
-//     fix is a rename.
+//   - A duplicated id the user wrote is a hard error on every written
+//     publisher. They created the ambiguity, and only they know which line was
+//     meant; the fix is a rename.
 //   - An id Clover inferred yields. The marker keeps resolving - the version
 //     stays tracked, exactly as it was before pairing existed - but stops
-//     publishing, and every same-file follower whose inferred `from` named it is
-//     skipped with a reason. The inferred edge dies with the inferred id it was
-//     born beside, so a dangling cross-wire is unrepresentable; a *written*
+//     publishing, and every same-file follower whose inferred `from` named it
+//     is skipped with a reason. The inferred edge dies with the inferred id it
+//     was born beside, so a dangling cross-wire is unrepresentable; a *written*
 //     `from=` is left alone and binds to the surviving publisher, which is what
 //     writing it means. Erroring instead would punish the user for Clover's own
 //     inference: two files that each pair GO_VERSION with GO_SHA256 are both
@@ -94,8 +94,8 @@ func duplicateIDError(markers []Marker, id string, written []int) error {
 }
 
 // degradeInferredID takes back an id Clover manufactured: marker i stops
-// publishing, and every same-file follower whose inferred `from` named the id is
-// skipped with a pointer at the survivor and the handwritten way out.
+// publishing, and every same-file follower whose inferred `from` named the id
+// is skipped with a pointer at the survivor and the handwritten way out.
 func degradeInferredID(markers []Marker, i int, id string, survivor int, v *idVerdicts) {
 	markers[i].ID = ""
 	reason := fmt.Sprintf(

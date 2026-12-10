@@ -44,7 +44,8 @@ func annotate(level, file string, line int, msg string) string {
 	}
 }
 
-// escapeData escapes a workflow-command message, where %, CR, and LF are special.
+// escapeData escapes a workflow-command message, where %, CR, and LF are
+// special.
 func escapeData(s string) string {
 	return strings.NewReplacer(
 		"%", "%25",

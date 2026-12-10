@@ -15,9 +15,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// failingProvider resolves its resource but errors on Discover, so a marker that
-// reaches the network fails - used to prove a resolved sidecar entry's failure is
-// not softened at run.
+// failingProvider resolves its resource but errors on Discover, so a marker
+// that reaches the network fails - used to prove a resolved sidecar entry's
+// failure is not softened at run.
 type failingProvider struct{ name string }
 
 func (p failingProvider) Name() string { return p.name }
@@ -38,8 +38,8 @@ func (p failingProvider) Discover(context.Context, provider.Resource) ([]model.C
 	return nil, errors.New("upstream down")
 }
 
-// writeTree writes named files under a fresh temp dir, for sidecar fixtures that
-// need a target plus its <target>.clover.yaml sibling.
+// writeTree writes named files under a fresh temp dir, for sidecar fixtures
+// that need a target plus its <target>.clover.yaml sibling.
 func writeTree(t *testing.T, files map[string]string) string {
 	t.Helper()
 	dir := t.TempDir()
@@ -54,8 +54,8 @@ const schemaTarget = `{
 }
 `
 
-// A broken sidecar (a find that matches no line) fails lint: a hard, CI-blocking
-// error reported against the sidecar file, not the target.
+// A broken sidecar (a find that matches no line) fails lint: a hard,
+// CI-blocking error reported against the sidecar file, not the target.
 func TestLintBrokenSidecarErrors(t *testing.T) {
 	dir := writeTree(t, map[string]string{
 		"tsconfig.json": schemaTarget,
@@ -116,9 +116,9 @@ func TestLintIgnoreSuppressedSidecarSkips(t *testing.T) {
 	require.Equal(t, 1, summary.Skipped(), "the suppressed entry is a visible skip")
 }
 
-// A resolved sidecar entry whose upstream resolution fails stays a hard error at
-// run, exactly like the inline equivalent: only structural sidecar diagnostics
-// are softened to skips, not genuine resolution failures.
+// A resolved sidecar entry whose upstream resolution fails stays a hard error
+// at run, exactly like the inline equivalent: only structural sidecar
+// diagnostics are softened to skips, not genuine resolution failures.
 func TestRunResolvedSidecarFailureStaysHard(t *testing.T) {
 	provider.Register(failingProvider{name: "parityfake"})
 	dir := writeTree(t, map[string]string{
@@ -173,7 +173,8 @@ func TestLintSidecarAnchorKeyErrors(t *testing.T) {
 	}
 }
 
-// A dangling sidecar (no target sibling) fails lint and names the missing target.
+// A dangling sidecar (no target sibling) fails lint and names the missing
+// target.
 func TestLintDanglingSidecarErrors(t *testing.T) {
 	dir := writeTree(t, map[string]string{
 		"orphan.json.clover.yaml": "- provider: github\n  find: x\n",

@@ -24,6 +24,7 @@ func WithStore(s Store) Option { return func(c *config) { c.store = s } }
 // WithTimeout sets the client's total per-request timeout.
 func WithTimeout(d time.Duration) Option { return func(c *config) { c.timeout = d } }
 
-// WithTransport sets the underlying transport the cache wraps on a miss. Compose
-// a rate-limit-aware transport here so cache hits never consume rate limit.
+// WithTransport sets the underlying transport the cache wraps on a miss.
+// Compose a rate-limit-aware transport here so cache hits never consume rate
+// limit.
 func WithTransport(rt http.RoundTripper) Option { return func(c *config) { c.base = rt } }

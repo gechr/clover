@@ -16,19 +16,19 @@ import (
 
 // FindReplace is the explicit find/replace rewriter. find locates the region to
 // rewrite: a glob with <placeholders> (each a capturing group of its shape), or
-// a /regex/ (strict, no placeholders; group 1 is the value). replace is optional:
-// without it each captured value is substituted in place, preserving the rest;
-// with it the whole matched region is re-rendered from the template. A token
-// renders its resolved value when clover computes one, else the text find
-// captured, so a match-only <hex> is preserved.
+// a /regex/ (strict, no placeholders; group 1 is the value). replace is
+// optional: without it each captured value is substituted in place, preserving
+// the rest; with it the whole matched region is re-rendered from the template.
+// A token renders its resolved value when clover computes one, else the text
+// find captured, so a match-only <hex> is preserved.
 type FindReplace struct {
 	find    *regexp.Regexp
 	replace string
 	tokens  pattern.Tokens // capture-group token names; nil in regex mode
 }
 
-// NewFindReplace compiles a find/replace pair through the shared pattern grammar:
-// a /regex/ find is strict (nil tokens), any other find is a glob with
+// NewFindReplace compiles a find/replace pair through the shared pattern
+// grammar: a /regex/ find is strict (nil tokens), any other find is a glob with
 // placeholders.
 func NewFindReplace(find, replace string) (FindReplace, error) {
 	pat, err := pattern.Compile(find)
@@ -81,9 +81,9 @@ func (l findReplaceLocated) Render(line string, candidate model.Candidate) (stri
 	return newLine, newLine != line, nil
 }
 
-// anchor returns the start (end=0) or end (end=1) offset of the value used as the
-// selection anchor: the first version-family capture, else group 1, else the
-// whole match.
+// anchor returns the start (end=0) or end (end=1) offset of the value used as
+// the selection anchor: the first version-family capture, else group 1, else
+// the whole match.
 func (fr FindReplace) anchor(m []int, end int) int {
 	if g := fr.versionGroup(); g > 0 && m[2*g] >= 0 {
 		return m[2*g+end]
@@ -127,8 +127,8 @@ func (fr FindReplace) region(
 		return out, nil
 	}
 
-	// In place: regex mode rewrites just the value span; glob mode rewrites each
-	// captured token, preserving the literal/glob text between captures.
+	// In place: regex mode rewrites just the value span; glob mode rewrites
+	// each captured token, preserving the literal/glob text between captures.
 	if fr.tokens == nil {
 		vs, ve := fr.anchor(m, 0), fr.anchor(m, 1)
 		styled := restyle(decompose(line[vs:ve]), candidate.Version)

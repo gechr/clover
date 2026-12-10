@@ -6,8 +6,8 @@ import (
 	"github.com/gechr/clover/internal/model"
 )
 
-// Entry pairs a producer's value before the run with the value it resolved, so a
-// follow marker can request either the old or the new value.
+// Entry pairs a producer's value before the run with the value it resolved, so
+// a follow marker can request either the old or the new value.
 type Entry struct {
 	Old model.Candidate // the value currently in the file, before the run
 	New model.Candidate // the value the producer resolved

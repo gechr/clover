@@ -8,8 +8,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestForFallsBackToSmart confirms the dispatch table returns the smart rewriter
-// for an ordinary line - the only route until format-specific rewriters land.
+// TestForFallsBackToSmart confirms the dispatch table returns the smart
+// rewriter for an ordinary line - the only route until format-specific
+// rewriters land.
 func TestForFallsBackToSmart(t *testing.T) {
 	t.Parallel()
 

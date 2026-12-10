@@ -13,8 +13,8 @@ import (
 // docs/find-replace.md to the behavior it documents. Each case is one
 // annotation block from the page: the find/replace pair, the input line, and
 // the documented Result. The resolved candidate (the version a provider would
-// return) is supplied directly so the test stays hermetic. Keep this in lockstep
-// with the doc - if an example changes, the test must change with it.
+// return) is supplied directly so the test stays hermetic. Keep this in
+// lockstep with the doc - if an example changes, the test must change with it.
 func TestDocFindReplaceExamples(t *testing.T) {
 	t.Parallel()
 

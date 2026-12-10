@@ -37,8 +37,9 @@ func TestSplitVariant(t *testing.T) {
 func TestVariantTagOutranksPrerelease(t *testing.T) {
 	t.Parallel()
 
-	// A variant tag parses to its core, so it is NOT treated as a prerelease and
-	// is not dropped by the default prerelease filter (the docker selection bug).
+	// A variant tag parses to its core, so it is NOT treated as a prerelease
+	// and is not dropped by the default prerelease filter (the docker
+	// selection bug).
 	base, _ := version.SplitVariant("1.28-alpine")
 	v, err := version.Parse(base)
 	require.NoError(t, err)

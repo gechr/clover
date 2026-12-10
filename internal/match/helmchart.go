@@ -6,15 +6,15 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// helmDependency extracts the chart name and repository governing the Chart.yaml
-// dependencies version scalar at lines[target], parsing the whole file as YAML
-// and locating the dependency entry whose version sits on that line. The line
-// alone names nothing - the chart name and repository live on sibling fields of
-// the entry - so this is a context-aware inference like terraformSource. It
-// returns empty strings when the file does not parse or the line belongs to no
-// dependencies entry (the chart's own top-level version, for instance, pins the
-// chart itself, not a dependency). It returns the chart name and repository, in
-// that order.
+// helmDependency extracts the chart name and repository governing the
+// Chart.yaml dependencies version scalar at lines[target], parsing the whole
+// file as YAML and locating the dependency entry whose version sits on that
+// line. The line alone names nothing - the chart name and repository live on
+// sibling fields of the entry - so this is a context-aware inference like
+// terraformSource. It returns empty strings when the file does not parse or the
+// line belongs to no dependencies entry (the chart's own top-level version, for
+// instance, pins the chart itself, not a dependency). It returns the chart name
+// and repository, in that order.
 func helmDependency(lines []string, target int) (string, string) {
 	var doc yaml.Node
 	if err := yaml.Unmarshal([]byte(strings.Join(lines, "\n")), &doc); err != nil {
@@ -66,8 +66,8 @@ func mappingValue(node *yaml.Node, key string) *yaml.Node {
 	return nil
 }
 
-// scalarValue returns a scalar node's value, or "" when the node is nil or not a
-// scalar (a source only ever names a plain string).
+// scalarValue returns a scalar node's value, or "" when the node is nil or not
+// a scalar (a source only ever names a plain string).
 func scalarValue(node *yaml.Node) string {
 	if node == nil || node.Kind != yaml.ScalarNode {
 		return ""

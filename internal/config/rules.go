@@ -22,8 +22,8 @@ type Marker struct {
 
 // Rule scopes run defaults to the markers its selectors match. At least one
 // selector (paths, providers, tags) must be set. A setting left unset falls
-// through to the next matching rule and then to the run block's own default,
-// so orthogonal rules compose instead of shadowing each other.
+// through to the next matching rule and then to the run block's own default, so
+// orthogonal rules compose instead of shadowing each other.
 type Rule struct {
 	Paths     []string `yaml:"paths"`
 	Providers []string `yaml:"providers"`
@@ -103,8 +103,8 @@ func ruleKey(i int, field string) string {
 }
 
 // VerifyFor resolves the run.verify default for marker m: the first matching
-// rule that sets verify wins, else the run block's own value. Like every
-// scoped accessor it is nil-safe on the config.
+// rule that sets verify wins, else the run block's own value. Like every scoped
+// accessor it is nil-safe on the config.
 func (c *Config) VerifyFor(m Marker) *bool {
 	return c.scopedBool(m, func(r Rule) *bool { return r.Verify }, c.run().Verify)
 }

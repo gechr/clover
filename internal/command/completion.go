@@ -40,7 +40,8 @@ func completeProviders() {
 
 // completeTags scans the working tree for directives and prints each unique tag
 // label, naturally sorted, so `clover run --tag <TAB>` offers the tags the
-// codebase actually uses. Any scan error yields no candidates rather than noise.
+// codebase actually uses. Any scan error yields no candidates rather than
+// noise.
 func completeTags() {
 	files, _, err := pipeline.Scan(context.Background(), []string{"."},
 		pipeline.WithConfig(config.NewResolver(nil, "", true)))

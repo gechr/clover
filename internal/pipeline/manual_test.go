@@ -12,8 +12,8 @@ import (
 )
 
 // A manual root publishes the value already on its line under its id, and never
-// rewrites its own line - a person owns it. A follower in another file reads the
-// published value and renders it onto its own line.
+// rewrites its own line - a person owns it. A follower in another file reads
+// the published value and renders it onto its own line.
 func TestRunManualPublishesToFollower(t *testing.T) {
 	provider.Register(manual.New())
 
@@ -26,7 +26,8 @@ func TestRunManualPublishesToFollower(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, files, 2)
 
-	// a.txt sorts before b.txt: the manual root resolves to the line's own value.
+	// a.txt sorts before b.txt: the manual root resolves to the line's own
+	// value.
 	root := files[0].Results[0]
 	require.NoError(t, root.Err)
 	require.False(t, root.Changed, "a manual root never rewrites its own line")
@@ -43,8 +44,8 @@ func TestRunManualPublishesToFollower(t *testing.T) {
 }
 
 // The key safety property: a manual marker on a digest-pinned line leaves the
-// whole line - tag and @sha256 - byte-identical. It only publishes; rendering it
-// would risk dropping the digest the candidate does not carry.
+// whole line - tag and @sha256 - byte-identical. It only publishes; rendering
+// it would risk dropping the digest the candidate does not carry.
 func TestRunManualLeavesDigestPinIntact(t *testing.T) {
 	provider.Register(manual.New())
 

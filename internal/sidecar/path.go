@@ -9,10 +9,10 @@ import (
 )
 
 // parsePath parses a literal jq path expression - the bracket and dot forms
-// pathToJQ emits and hand-written locators overwhelmingly use (.a.b,
-// .["k"][0], .versions[-1]) - into path segments. ok is false for anything
-// beyond a literal path (a pipe, a wildcard, a slice, a function call), which
-// gojq derivation owns.
+// pathToJQ emits and hand-written locators overwhelmingly use (.a.b, .["k"][0],
+// .versions[-1]) - into path segments. ok is false for anything beyond a
+// literal path (a pipe, a wildcard, a slice, a function call), which gojq
+// derivation owns.
 func parsePath(expr string) ([]any, bool) {
 	rest, found := strings.CutPrefix(expr, ".")
 	if !found {
@@ -98,8 +98,8 @@ func jsonStringEnd(s string) int {
 	return -1
 }
 
-// identLen returns the length of the jq identifier prefixing s: an ASCII
-// letter or underscore, then letters, digits, or underscores.
+// identLen returns the length of the jq identifier prefixing s: an ASCII letter
+// or underscore, then letters, digits, or underscores.
 func identLen(s string) int {
 	for i := range len(s) {
 		b := s[i]

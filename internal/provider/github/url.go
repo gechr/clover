@@ -7,8 +7,8 @@ import (
 	"github.com/gechr/clover/internal/provider"
 )
 
-// URL builds the web page for a resolved candidate: the release/tag page for the
-// candidate's ref. The releases/tag form renders for a plain tag too, so it
+// URL builds the web page for a resolved candidate: the release/tag page for
+// the candidate's ref. The releases/tag form renders for a plain tag too, so it
 // serves both source=tags and source=releases. Empty when the ref is unknown.
 func (p *Provider) URL(r provider.Resource, c model.Candidate) string {
 	res, ok := r.(resource)

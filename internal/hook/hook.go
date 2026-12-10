@@ -54,8 +54,8 @@ func Post(ctx context.Context, shell, command string, changed, success bool) err
 		strconv.FormatBool(changed), strconv.FormatBool(success))
 }
 
-// DefaultShell returns the platform's default hook shell, which the --exec-shell
-// flag advertises and falls back to.
+// DefaultShell returns the platform's default hook shell, which the
+// --exec-shell flag advertises and falls back to.
 func DefaultShell() string {
 	if xos.IsWindows() {
 		return "cmd.exe"

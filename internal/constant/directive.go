@@ -1,9 +1,9 @@
 package constant
 
 // DirectiveAutoKeyword is the shorthand sigil for auto mode: a bare `@clover`
-// means `clover: provider=auto`. Pairs may follow after a colon (`@clover:
-// key=value`) and are parsed as usual; an explicit provider pair overrides the
-// implied auto.
+// means `clover: provider=auto`. Pairs may follow after a colon
+// (`@clover: key=value`) and are parsed as usual; an explicit provider pair
+// overrides the implied auto.
 const DirectiveAutoKeyword = "@" + DirectiveStem
 
 // DirectiveColon closes a directive keyword before its pairs. It mirrors
@@ -21,8 +21,8 @@ const DirectiveEqual = '='
 const DirectiveKeyword = DirectiveStem + string(DirectiveColon)
 
 // DirectiveSeparator separates a rendered directive's key=value pairs from one
-// another and from the comment marker. It mirrors [DirectiveEqual]: a rune, used
-// via string(DirectiveSeparator) where a string is needed.
+// another and from the comment marker. It mirrors [DirectiveEqual]: a rune,
+// used via string(DirectiveSeparator) where a string is needed.
 const DirectiveSeparator = ' '
 
 // DirectiveStem is the directive word without its closing colon. It is the

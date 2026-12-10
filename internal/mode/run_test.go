@@ -20,8 +20,8 @@ import (
 
 // TestRunInferUpdatesUnannotatedLines covers run --infer: a recognized line
 // with no directive earns a synthetic provider=auto marker and is updated in
-// place, an unrecognized line is left alone, a clover:ignore control still
-// opts a line out, and no comments are written.
+// place, an unrecognized line is left alone, a clover:ignore control still opts
+// a line out, and no comments are written.
 func TestRunInferUpdatesUnannotatedLines(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, ".mise.toml")
@@ -135,10 +135,10 @@ func write(t *testing.T, body string) string {
 	return dir
 }
 
-// TestRunCooldownPrecedence covers the --cooldown override chain: the CLI
-// value replaces even a directive's own cooldown (zero disables it), the
-// config default fills in only when the directive is silent, and a written
-// cooldown stands otherwise.
+// TestRunCooldownPrecedence covers the --cooldown override chain: the CLI value
+// replaces even a directive's own cooldown (zero disables it), the config
+// default fills in only when the directive is silent, and a written cooldown
+// stands otherwise.
 func TestRunCooldownPrecedence(t *testing.T) {
 	now := time.Date(2026, 7, 7, 0, 0, 0, 0, time.UTC)
 	fresh := candidate(t, "2.0.0")
@@ -222,9 +222,9 @@ func TestRunCooldownPrecedence(t *testing.T) {
 	})
 }
 
-// TestRunCooldownUnsupportedSkips covers a cooldown set on a source that returns
-// no publication dates: clover holds the line and skips with a warning rather
-// than blindly updating past a cooldown it cannot check.
+// TestRunCooldownUnsupportedSkips covers a cooldown set on a source that
+// returns no publication dates: clover holds the line and skips with a warning
+// rather than blindly updating past a cooldown it cannot check.
 func TestRunCooldownUnsupportedSkips(t *testing.T) {
 	// Candidates carry no PublishedAt - the shape of a GitHub tag listing.
 	provider.Register(fakeProvider{

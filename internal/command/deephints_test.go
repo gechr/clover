@@ -24,8 +24,8 @@ func TestDeepHintsShallowDeduplicates(t *testing.T) {
 		URL:      "https://ghcr.io/owner/redis",
 	}
 
-	// Only shallow lookups feed the truncation sink, so every truncated resource
-	// warrants a warning, deduplicated.
+	// Only shallow lookups feed the truncation sink, so every truncated
+	// resource warrants a warning, deduplicated.
 	resources := command.DeepHints([]provider.Truncation{nginx, nginx, redis})
 	require.Equal(t, []provider.Truncation{nginx, redis}, resources)
 }

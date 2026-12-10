@@ -33,8 +33,8 @@ func TestResource(t *testing.T) {
 
 	p := zig.New()
 
-	// ziglang.org takes no provider-specific keys, so every directive resolves to
-	// the same descriptor with the same label.
+	// ziglang.org takes no provider-specific keys, so every directive resolves
+	// to the same descriptor with the same label.
 	res, err := p.Resource(directiveOf())
 	require.NoError(t, err)
 	require.Equal(t, "ziglang.org", p.Describe(res))
@@ -72,8 +72,9 @@ func TestURL(t *testing.T) {
 }
 
 // TestNotRecencyOrderer locks the leaner design: the index returns the whole
-// history in one response, so nothing is ever truncated and the provider does not
-// claim the recency-ordered capability that only routes a truncation signal.
+// history in one response, so nothing is ever truncated and the provider does
+// not claim the recency-ordered capability that only routes a truncation
+// signal.
 func TestNotRecencyOrderer(t *testing.T) {
 	t.Parallel()
 

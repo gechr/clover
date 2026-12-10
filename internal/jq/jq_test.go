@@ -8,8 +8,8 @@ import (
 )
 
 // TestCompileValid confirms a well-formed path program compiles and runs over a
-// decoded JSON value, so a returned code is genuinely executable rather than just
-// non-nil.
+// decoded JSON value, so a returned code is genuinely executable rather than
+// just non-nil.
 func TestCompileValid(t *testing.T) {
 	t.Parallel()
 

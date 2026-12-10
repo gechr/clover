@@ -18,10 +18,10 @@ import (
 // exhaustion.
 const perPage = 50
 
-// tag is the subset of the /tags response clover reads. Gitea reports no creation
-// time for a tag - only the target commit's date - so PublishedAt is left zero
-// rather than aged by a commit that may predate the tag by months; cooldown is
-// then inert for a tag, matching the github provider.
+// tag is the subset of the /tags response clover reads. Gitea reports no
+// creation time for a tag - only the target commit's date - so PublishedAt is
+// left zero rather than aged by a commit that may predate the tag by months;
+// cooldown is then inert for a tag, matching the github provider.
 type tag struct {
 	Name   string `json:"name"`
 	Commit struct {
@@ -31,12 +31,12 @@ type tag struct {
 
 // release is the subset of the /releases response clover reads. Draft releases
 // are unpublished and not candidates; Prerelease flags a release the upstream
-// marks pre-release out of band of its tag, which selection must honor even when
-// the tag itself looks stable. PublishedAt is the release's own publication time
-// (cooldown's basis). target_commitish is deliberately not read: it may be empty
-// or a branch name, not a commit SHA, so it must not feed Candidate.Commit.
-// Assets carry no content digest, so a follower cannot source a sha256 without a
-// download.
+// marks pre-release out of band of its tag, which selection must honor even
+// when the tag itself looks stable. PublishedAt is the release's own
+// publication time (cooldown's basis). target_commitish is deliberately not
+// read: it may be empty or a branch name, not a commit SHA, so it must not feed
+// Candidate.Commit. Assets carry no content digest, so a follower cannot source
+// a sha256 without a download.
 type release struct {
 	TagName     string            `json:"tag_name"`
 	Draft       bool              `json:"draft"`
@@ -65,9 +65,9 @@ func (p *Provider) Discover(ctx context.Context, r provider.Resource) ([]model.C
 }
 
 // discoverTags lists a project's tags as candidates. Gitea orders tags by
-// creation date, not version, and offers no version-sort parameter, so the first
-// page is not guaranteed to hold the highest version - which is why the provider
-// does not implement RecencyOrderer and keeps the blanket --deep hint.
+// creation date, not version, and offers no version-sort parameter, so the
+// first page is not guaranteed to hold the highest version - which is why the
+// provider does not implement RecencyOrderer and keeps the blanket --deep hint.
 func (p *Provider) discoverTags(ctx context.Context, res resource) ([]model.Candidate, error) {
 	start := apiURL(
 		res.host,
@@ -110,8 +110,8 @@ func (p *Provider) discoverReleases(ctx context.Context, res resource) ([]model.
 
 	candidates := make([]model.Candidate, 0, len(releases))
 	for _, rel := range releases {
-		// A draft release is unpublished, so it is not a candidate - mirroring the
-		// github provider.
+		// A draft release is unpublished, so it is not a candidate - mirroring
+		// the github provider.
 		if rel.TagName == "" || rel.Draft {
 			continue
 		}
@@ -119,8 +119,9 @@ func (p *Provider) discoverReleases(ctx context.Context, res resource) ([]model.
 		for _, a := range rel.Assets {
 			assets = append(assets, model.Asset{Name: a.Name, URL: a.URL})
 		}
-		// target_commitish is not a reliable commit SHA (often empty or a branch
-		// name), so Commit is left empty for releases rather than misreporting it.
+		// target_commitish is not a reliable commit SHA (often empty or a
+		// branch name), so Commit is left empty for releases rather than
+		// misreporting it.
 		candidates = append(
 			candidates,
 			candidate(rel.TagName, "", rel.Prerelease, rel.PublishedAt.Time, assets),
@@ -129,11 +130,11 @@ func (p *Provider) discoverReleases(ctx context.Context, res resource) ([]model.
 	return candidates, nil
 }
 
-// listAll fetches the first page at start, or every page when ctx requests a deep
-// lookup, following Gitea's Link header rather than guessing from the item count.
-// The second return reports a truncated shallow lookup - a first page with more
-// behind it - so a constrained marker that finds no candidate can be hinted toward
-// --deep.
+// listAll fetches the first page at start, or every page when ctx requests a
+// deep lookup, following Gitea's Link header rather than guessing from the item
+// count. The second return reports a truncated shallow lookup - a first page
+// with more behind it - so a constrained marker that finds no candidate can be
+// hinted toward --deep.
 func listAll[T any](
 	ctx context.Context,
 	rest forge.RESTClient,
@@ -148,8 +149,8 @@ func listAll[T any](
 		}
 		all = append(all, batch...)
 		next := xhttp.NextLink(header)
-		// Never follow a next page to a different origin: the credential must not
-		// leak off the host the lookup started on.
+		// Never follow a next page to a different origin: the credential must
+		// not leak off the host the lookup started on.
 		if next != "" && !forge.SameOrigin(start, next) {
 			next = ""
 		}
@@ -161,8 +162,9 @@ func listAll[T any](
 }
 
 // candidate builds a model.Candidate, parsing the raw tag for comparison and
-// carrying the commit SHA, prerelease flag, and date the API supplied for free. A
-// tag that is not semver-shaped yields a nil Semver and is skipped by selection.
+// carrying the commit SHA, prerelease flag, and date the API supplied for free.
+// A tag that is not semver-shaped yields a nil Semver and is skipped by
+// selection.
 func candidate(
 	raw, commit string,
 	prerelease bool,

@@ -12,11 +12,11 @@ import (
 	"github.com/gechr/x/terminal"
 )
 
-// Configure applies Clover's clog customizations on top of conductor's
-// defaults (env prefix, stderr output, duration formats); conductor runs it
-// via App.ConfigureLog before any command logs. It is the single place CLI
-// logging policy lives, so levels and other tweaks can grow here without
-// touching command code.
+// Configure applies Clover's clog customizations on top of conductor's defaults
+// (env prefix, stderr output, duration formats); conductor runs it via
+// App.ConfigureLog before any command logs. It is the single place CLI logging
+// policy lives, so levels and other tweaks can grow here without touching
+// command code.
 func Configure() {
 	// Pick a quote delimiter per value (" then ' then `) so quoted fields avoid
 	// escaping; the default preference order is used.

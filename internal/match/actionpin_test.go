@@ -32,8 +32,8 @@ func TestActionPinRoundTrip(t *testing.T) {
 }
 
 // TestActionPinUndocumented covers a SHA pin with no version comment: Locate
-// succeeds with no current-version anchor, and Render appends a fresh v-prefixed
-// comment for the version run resolved rather than erroring.
+// succeeds with no current-version anchor, and Render appends a fresh
+// v-prefixed comment for the version run resolved rather than erroring.
 func TestActionPinUndocumented(t *testing.T) {
 	t.Parallel()
 
@@ -50,9 +50,9 @@ func TestActionPinUndocumented(t *testing.T) {
 	require.Equal(t, "  - uses: actions/checkout@"+newSHA+" # v4.2.0", got)
 }
 
-// TestActionPinUndocumentedQuoted covers a quoted, comment-less pin: the closing
-// quote after the SHA is allowed (not treated as stray text), and Render appends
-// the comment after it.
+// TestActionPinUndocumentedQuoted covers a quoted, comment-less pin: the
+// closing quote after the SHA is allowed (not treated as stray text), and
+// Render appends the comment after it.
 func TestActionPinUndocumentedQuoted(t *testing.T) {
 	t.Parallel()
 
@@ -69,7 +69,8 @@ func TestActionPinUndocumentedQuoted(t *testing.T) {
 func TestActionPinSubdirAndQuotes(t *testing.T) {
 	t.Parallel()
 
-	// A subpath action still pins on the SHA after @, and the comment anchors it.
+	// A subpath action still pins on the SHA after @, and the comment anchors
+	// it.
 	line := `  - uses: "owner/repo/path@` + oldSHA + `" # v1.0.0`
 
 	located, err := match.NewActionPin().Locate(line)
@@ -194,9 +195,10 @@ func TestForLeavesNonPinToSmart(t *testing.T) {
 }
 
 // TestActionPinMultiComment covers a pin whose line carries a directive comment
-// beside the version comment. The version is whichever #-delimited segment holds
-// a version token and nothing else, so it is found and rewritten wherever it
-// sits, and a version-shaped number inside the directive's prose is left alone.
+// beside the version comment. The version is whichever #-delimited segment
+// holds a version token and nothing else, so it is found and rewritten wherever
+// it sits, and a version-shaped number inside the directive's prose is left
+// alone.
 func TestActionPinMultiComment(t *testing.T) {
 	t.Parallel()
 

@@ -10,8 +10,9 @@ import (
 // oauthClientID is the public Application ID of the "clover" OAuth application
 // registered on gitlab.com (User Settings > Applications, Device authorization
 // grant enabled, read_api scope). Device flow is a public client - no client
-// secret - so the ID is safe to embed. It is gitlab.com-specific: a self-managed
-// instance has its own application and ID, supplied via --client-id.
+// secret - so the ID is safe to embed. It is gitlab.com-specific: a
+// self-managed instance has its own application and ID, supplied via
+// --client-id.
 const oauthClientID = "44645c75a26f9ad0817f292aef95996b65618d2343e4e0a04a549df4ae75f4f4"
 
 // deviceConfig describes GitLab's device flow. A self-managed instance serves

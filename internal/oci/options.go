@@ -10,8 +10,9 @@ import (
 // Option configures a [Client].
 type Option func(*Client)
 
-// WithErrorContext sets the prefix for the client's errors and the hint appended
-// to auth and rate-limit failures, so guidance lands in the consumer's voice.
+// WithErrorContext sets the prefix for the client's errors and the hint
+// appended to auth and rate-limit failures, so guidance lands in the consumer's
+// voice.
 func WithErrorContext(label, hint string) Option {
 	return func(c *Client) {
 		c.label = label

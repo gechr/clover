@@ -12,9 +12,9 @@ import (
 
 // Provider resolves Go toolchain versions from go.dev's public, unauthenticated
 // download index. The index is a single newest-first JSON listing of every
-// release, so the provider fetches it once and lets the framework own selection;
-// it only lists candidates and tags each with the archive checksums the index
-// returns for free.
+// release, so the provider fetches it once and lets the framework own
+// selection; it only lists candidates and tags each with the archive checksums
+// the index returns for free.
 type Provider struct {
 	transport http.RoundTripper // overridable for tests; nil uses the cached default
 
@@ -50,8 +50,8 @@ func (p *Provider) Color(dark bool) color.Color {
 // calendar stamp, so a dotted candidate may replace one.
 func (p *Provider) BareMajor() {}
 
-// Keys reports the directive keys the provider accepts. go.dev needs none of its
-// own: the whole listing arrives in one fetch, and per-platform checksum
+// Keys reports the directive keys the provider accepts. go.dev needs none of
+// its own: the whole listing arrives in one fetch, and per-platform checksum
 // selection is a follower's job via its pattern, not a provider option.
 func (p *Provider) Keys() []provider.Key { return nil }
 

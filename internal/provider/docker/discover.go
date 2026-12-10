@@ -3,27 +3,31 @@ package docker
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/gechr/clover/internal/model"
 	"github.com/gechr/clover/internal/provider"
 )
 
-// pageSize bounds tag discovery to one page. The Hub API orders newest-first, so
-// its page is the most recent tags; the OCI registry path orders lexically and
-// follows pagination under --deep (see [oci.Client.Tags]).
+// pageSize bounds tag discovery to one page. The Hub and Quay APIs order
+// newest-first, so their page is the most recent tags; the OCI registry path
+// orders lexically and follows pagination under --deep (see [oci.Client.Tags]).
 const pageSize = 100
 
 // Discover lists candidate versions for a resource from its registry tags,
-// routing Docker Hub to its richer API and every other registry to the shared
-// OCI registry v2 tags endpoint.
+// routing Docker Hub and Quay to their richer, dated APIs and every other
+// registry to the shared OCI registry v2 tags endpoint.
 func (p *Provider) Discover(ctx context.Context, r provider.Resource) ([]model.Candidate, error) {
 	ref, ok := r.(reference)
 	if !ok {
 		return nil, fmt.Errorf("docker: invalid resource %T", r)
 	}
-	if ref.dockerHub {
+	switch {
+	case ref.dockerHub:
 		return p.discoverHub(ctx, ref)
+	case strings.EqualFold(ref.registry, quayHost):
+		return p.discoverQuay(ctx, ref)
 	}
 	return p.discoverRegistry(ctx, ref)
 }

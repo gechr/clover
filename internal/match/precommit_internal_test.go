@@ -73,7 +73,8 @@ func TestForgeReference(t *testing.T) {
 			ok:         true,
 		},
 		{
-			// pre-commit's pseudo-repositories for repository-local and meta hooks.
+			// pre-commit's pseudo-repositories for repository-local and meta
+			// hooks.
 			name: "local is no reference",
 			raw:  "local",
 		},
@@ -129,8 +130,8 @@ func TestRevCommitSpan(t *testing.T) {
 			want: sha,
 		},
 		{
-			// A space before the colon is unusual but valid YAML, and the key is
-			// still rev.
+			// A space before the colon is unusual but valid YAML, and the key
+			// is still rev.
 			name: "space before the colon",
 			line: "    rev : " + sha,
 			want: sha,

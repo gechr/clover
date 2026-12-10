@@ -152,15 +152,15 @@ func (c *cmdRun) Run(configs *config.Resolver, workers parallelism) error {
 	c.applyOffline()
 	enableHTTPCache(c.Cache, configs, c.Paths)
 
-	// Only an explicit --deep triggers the confirmation; a configured run.deep or
-	// a verify-implied deep proceed without prompting, like --verify.
+	// Only an explicit --deep triggers the confirmation; a configured run.deep
+	// or a verify-implied deep proceed without prompting, like --verify.
 	if ptr.Deref(c.Deep) && !confirmDeep(c.Yes) {
 		clog.Info().Symbol("🛑").Msg("Deep lookup canceled")
 		return nil
 	}
 
-	// The pre-exec hook runs only once the invocation is valid and confirmed, so
-	// a canceled or misconfigured run triggers no side effects; its failure
+	// The pre-exec hook runs only once the invocation is valid and confirmed,
+	// so a canceled or misconfigured run triggers no side effects; its failure
 	// aborts before any lookup or write.
 	if err = c.preHook(ctx); err != nil {
 		return err
@@ -172,9 +172,9 @@ func (c *cmdRun) Run(configs *config.Resolver, workers parallelism) error {
 		mu        sync.Mutex
 		truncated []provider.Truncation
 	)
-	// The selection toggles resolve per repository root inside the pipeline; only
-	// the CLI overrides and the running version (for the per-root required-version
-	// gate) pass through here.
+	// The selection toggles resolve per repository root inside the pipeline;
+	// only the CLI overrides and the running version (for the per-root
+	// required-version gate) pass through here.
 	summary, err := mode.Run(ctx, roots(c.Paths), c.DryRun, int(workers),
 		pipeline.WithConfig(configs),
 		pipeline.WithCooldown(cooldown),
@@ -208,8 +208,8 @@ func (c *cmdRun) Run(configs *config.Resolver, workers parallelism) error {
 	// Output detail is per-invocation, resolved after the scan: a single-repo
 	// scan honors that repo's config, a multi-repo scan the user default.
 	detail := configs.Primary().RunOutput(c.Output)
-	// GitHub mode emits machine-parseable annotations only; the human hints would
-	// be noise in a CI log.
+	// GitHub mode emits machine-parseable annotations only; the human hints
+	// would be noise in a CI log.
 	if detail == output.GitHub {
 		report.GitHub(os.Stdout, summary, c.DryRun)
 		return c.finish(ctx, summary)
@@ -265,8 +265,8 @@ func (c *cmdRun) finish(ctx context.Context, summary mode.Summary) error {
 
 // postHook runs the --post-exec hook, telling it whether anything changed and
 // whether the run was clean. Changed means a write landed on disk, not merely
-// that a render differed, so a failed write never reports itself as a change.
-// A dry run skips the hook, like the pre-exec hook.
+// that a render differed, so a failed write never reports itself as a change. A
+// dry run skips the hook, like the pre-exec hook.
 func (c *cmdRun) postHook(ctx context.Context, summary mode.Summary) error {
 	if c.PostExec == "" || c.DryRun {
 		return nil
@@ -289,9 +289,8 @@ func succeeded(summary mode.Summary) bool {
 	return summary.Errored() == 0 && summary.WriteFailures() == 0
 }
 
-// hookShellEnv overrides the default hook shell; an explicit --exec-shell
-// still wins. It is spelled again in the flag's env tag, which must be a
-// literal.
+// hookShellEnv overrides the default hook shell; an explicit --exec-shell still
+// wins. It is spelled again in the flag's env tag, which must be a literal.
 const hookShellEnv = "CLOVER_HOOK_SHELL"
 
 // setExecShellDefault overrides the --exec-shell parse default with
@@ -309,8 +308,8 @@ func setExecShellDefault(parser *kong.Kong) {
 	}
 }
 
-// noCacheEnv disables the cross-run HTTP cache when set to any non-empty
-// value, the same escape-hatch shape as CLOVER_NO_UPDATE_CHECK.
+// noCacheEnv disables the cross-run HTTP cache when set to any non-empty value,
+// the same escape-hatch shape as CLOVER_NO_UPDATE_CHECK.
 const noCacheEnv = "CLOVER_NO_CACHE"
 
 // enableHTTPCache opens the cross-run HTTP cache under the XDG cache dir,
@@ -347,9 +346,10 @@ func cacheEnabled(cache *bool, noCache bool, cfg *config.Config) bool {
 	return ptr.Deref(cmp.Or(cache, new(true)))
 }
 
-// failuresError is the exit-status error a command returns when its run finished
-// but some markers failed. It carries the count so the top-level handler renders
-// one friendly summary line; the per-marker errors are already reported.
+// failuresError is the exit-status error a command returns when its run
+// finished but some markers failed. It carries the count so the top-level
+// handler renders one friendly summary line; the per-marker errors are already
+// reported.
 type failuresError int
 
 func (e failuresError) Error() string { return fmt.Sprintf("%d failed", int(e)) }
@@ -376,9 +376,9 @@ func runErr(summary mode.Summary) error {
 // for the two kinds of source. A lexically-ordered source (an OCI registry)
 // reports truncation through the run-wide sink: its newest tag may sit on an
 // unread page even when one resolved, so every truncated resource is warned. A
-// recency-ordered source (newest-first) holds the latest on its first page, so it
-// is warned only when a constrained marker resolved to no candidate while more
-// pages remained - the one case where --deep can rescue it.
+// recency-ordered source (newest-first) holds the latest on its first page, so
+// it is warned only when a constrained marker resolved to no candidate while
+// more pages remained - the one case where --deep can rescue it.
 func reportDeep(summary mode.Summary, truncated []provider.Truncation) {
 	for _, t := range deepHints(truncated) {
 		clog.Warn().
@@ -394,18 +394,18 @@ func reportDeep(summary mode.Summary, truncated []provider.Truncation) {
 	}
 }
 
-// deepHints is the pure decision behind the blanket warning: the unique truncated
-// resources to warn about. Only shallow lookups feed the truncation sink - a
-// deep lookup pages to exhaustion - so every collected truncation warrants a
-// hint, even when other roots in the same run went deep.
+// deepHints is the pure decision behind the blanket warning: the unique
+// truncated resources to warn about. Only shallow lookups feed the truncation
+// sink - a deep lookup pages to exhaustion - so every collected truncation
+// warrants a hint, even when other roots in the same run went deep.
 func deepHints(truncated []provider.Truncation) []provider.Truncation {
 	return xslices.Unique(truncated)
 }
 
 // noCandidateDeep returns the results where --deep can rescue a recency-ordered
-// lookup: a no-candidate failure whose shallow page was truncated. Result.Truncated
-// is set only for recency-ordered providers, so this never duplicates the blanket
-// warning above.
+// lookup: a no-candidate failure whose shallow page was truncated.
+// Result.Truncated is set only for recency-ordered providers, so this never
+// duplicates the blanket warning above.
 func noCandidateDeep(summary mode.Summary) []pipeline.Result {
 	var out []pipeline.Result
 	for _, o := range summary.Outcomes {

@@ -170,9 +170,9 @@ const withRC = `[
 ]`
 
 // TestDiscoverSkipsUnstableStableShaped covers the stable-flag guard: an entry
-// the index marks unstable whose version parses as stable semver would slip past
-// the prerelease gate, so it is dropped. The dashless rc stays: its version
-// parses as a prerelease, which the gate already handles.
+// the index marks unstable whose version parses as stable semver would slip
+// past the prerelease gate, so it is dropped. The dashless rc stays: its
+// version parses as a prerelease, which the gate already handles.
 func TestDiscoverSkipsUnstableStableShaped(t *testing.T) {
 	t.Parallel()
 

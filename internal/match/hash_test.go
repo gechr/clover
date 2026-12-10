@@ -94,7 +94,8 @@ func TestFollowerDispatchIsNotShadowed(t *testing.T) {
 		value string
 	}{
 		{
-			// The frozen pre-commit route matches a bare hex rev in this very file.
+			// The frozen pre-commit route matches a bare hex rev in this very
+			// file.
 			name:  "commit follower on a pre-commit rev line",
 			path:  ".pre-commit-config.yaml",
 			line:  "  rev: " + sha,

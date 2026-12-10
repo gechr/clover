@@ -100,8 +100,8 @@ func (p *Provider) Describe(r provider.Resource) string {
 	return host + "/" + res.name
 }
 
-// normalize canonicalizes a package name per PEP 503: lowercase, with every
-// run of dots, dashes, and underscores collapsed to a single dash.
+// normalize canonicalizes a package name per PEP 503: lowercase, with every run
+// of dots, dashes, and underscores collapsed to a single dash.
 func normalize(name string) string {
 	return separators.ReplaceAllString(strings.ToLower(name), "-")
 }

@@ -34,8 +34,8 @@ var defaultExcludes = []string{"vendor/**", "**/testdata/**"}
 // copy.
 func CommonExcludes() []string { return slices.Clone(commonExcludes) }
 
-// DefaultExcludes returns the exclude globs preselected by the init wizard, as a
-// fresh copy.
+// DefaultExcludes returns the exclude globs preselected by the init wizard, as
+// a fresh copy.
 func DefaultExcludes() []string { return slices.Clone(defaultExcludes) }
 
 // Starter renders a commented starter .clover.yaml. A non-empty requiredVersion

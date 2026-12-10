@@ -187,8 +187,9 @@ func TestLayeredStoreSetWritesBothLayers(t *testing.T) {
 	require.True(t, ok)
 }
 
-// TestEnableSharedDisk is deliberately not parallel: it toggles the process-wide
-// store, so it must never overlap tests relying on the in-memory default.
+// TestEnableSharedDisk is deliberately not parallel: it toggles the
+// process-wide store, so it must never overlap tests relying on the in-memory
+// default.
 func TestEnableSharedDisk(t *testing.T) { //nolint:paralleltest // mutates the shared store
 	dir := t.TempDir()
 	require.NoError(t, httpcache.EnableSharedDisk(dir))

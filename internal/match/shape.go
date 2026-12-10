@@ -166,8 +166,9 @@ func scanDashlessPre(line string, start int) (string, int, bool) {
 	return line[start:j], j, true
 }
 
-// scanCore reads 1 to maxComponents dot-separated numeric components and returns
-// the core string. A multi-digit component with a leading zero is rejected.
+// scanCore reads 1 to maxComponents dot-separated numeric components and
+// returns the core string. A multi-digit component with a leading zero is
+// rejected.
 func scanCore(line string, start int) (string, int, bool) {
 	i, components := start, 0
 	for components < maxComponents {

@@ -21,8 +21,8 @@ type stubStore struct {
 func (s stubStore) Get(string) (string, bool) { return s.token, s.ok }
 
 // TestAuthenticateWithStoredToken confirms a stored token satisfies
-// Authenticate. A test transport pins the credential to the explicit store, so it
-// is hermetic regardless of the machine's keychain or environment.
+// Authenticate. A test transport pins the credential to the explicit store, so
+// it is hermetic regardless of the machine's keychain or environment.
 func TestAuthenticateWithStoredToken(t *testing.T) {
 	t.Parallel()
 
@@ -49,10 +49,10 @@ func TestAuthenticateAnonymous(t *testing.T) {
 	require.Error(t, p.Authenticate(context.Background()))
 }
 
-// TestAuthorizationHeaderIsBearer locks the auth header to Authorization: Bearer,
-// the one form GitLab accepts for both an OAuth token (device flow) and a personal
-// access token. PRIVATE-TOKEN works only for PATs, so a stored OAuth token sent
-// that way 401s - the bug this test guards against.
+// TestAuthorizationHeaderIsBearer locks the auth header to Authorization:
+// Bearer, the one form GitLab accepts for both an OAuth token (device flow) and
+// a personal access token. PRIVATE-TOKEN works only for PATs, so a stored OAuth
+// token sent that way 401s - the bug this test guards against.
 func TestAuthorizationHeaderIsBearer(t *testing.T) {
 	t.Parallel()
 
@@ -73,9 +73,10 @@ func TestAuthorizationHeaderIsBearer(t *testing.T) {
 	require.Equal(t, "Bearer oauth-token", auth)
 }
 
-// TestExpiredTokenFallsBackToAnonymous covers an expired or revoked stored token:
-// the first credentialed request 401s, and the provider retries once without the
-// credential so a public read still succeeds rather than failing outright.
+// TestExpiredTokenFallsBackToAnonymous covers an expired or revoked stored
+// token: the first credentialed request 401s, and the provider retries once
+// without the credential so a public read still succeeds rather than failing
+// outright.
 func TestExpiredTokenFallsBackToAnonymous(t *testing.T) {
 	t.Parallel()
 

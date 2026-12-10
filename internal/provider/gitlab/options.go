@@ -18,9 +18,10 @@ func WithToken(tok string) Option {
 	return func(p *Provider) { p.tokenOpt = tok }
 }
 
-// WithTransport overrides the HTTP transport, for tests. It also pins credential
-// resolution to the injected PAT and explicit store (see credential), so a test
-// never reaches the network and its auth path stays deterministic.
+// WithTransport overrides the HTTP transport, for tests. It also pins
+// credential resolution to the injected PAT and explicit store (see
+// credential), so a test never reaches the network and its auth path stays
+// deterministic.
 func WithTransport(rt http.RoundTripper) Option {
 	return func(p *Provider) { p.transport = rt }
 }

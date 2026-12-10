@@ -36,9 +36,9 @@ type config struct {
 	maxEntryBytes int64
 }
 
-// New returns an *http.Client whose transport caches and coalesces GET requests.
-// Providers use the returned client like any other and remain unaware of the
-// cache.
+// New returns an *http.Client whose transport caches and coalesces GET
+// requests. Providers use the returned client like any other and remain unaware
+// of the cache.
 func New(opts ...Option) *http.Client {
 	cfg := config{
 		base:          NewBaseTransport(),
@@ -264,8 +264,8 @@ func (e *Entry) response(req *http.Request) *http.Response {
 	}
 }
 
-// newEntry buffers a bounded response body so it can be cached and replayed. The
-// caller owns closing the original response body.
+// newEntry buffers a bounded response body so it can be cached and replayed.
+// The caller owns closing the original response body.
 func newEntry(resp *http.Response, limit int64) (*Entry, error) {
 	if limit <= 0 {
 		return nil, errTooLarge
@@ -385,10 +385,10 @@ func closeRequestBody(req *http.Request) {
 	}
 }
 
-// NewBaseTransport clones the default transport but caps connection setup, so an
-// unreachable host fails fast instead of hanging on the OS default. It is the
-// default base for [New]; pass it as the innermost transport when composing via
-// [WithTransport], so the dial caps still apply.
+// NewBaseTransport clones the default transport but caps connection setup, so
+// an unreachable host fails fast instead of hanging on the OS default. It is
+// the default base for [New]; pass it as the innermost transport when composing
+// via [WithTransport], so the dial caps still apply.
 func NewBaseTransport() http.RoundTripper {
 	dialer := &net.Dialer{Timeout: dialTimeout, KeepAlive: keepAlive}
 	if base, ok := http.DefaultTransport.(*http.Transport); ok {

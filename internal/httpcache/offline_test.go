@@ -9,8 +9,8 @@ import (
 )
 
 // TestOfflineServesCacheAndFailsMisses flips the process into offline mode and
-// confirms a cached response answers without a round trip while an uncached
-// URL fails with ErrOffline. Not parallel: the offline switch is process-wide.
+// confirms a cached response answers without a round trip while an uncached URL
+// fails with ErrOffline. Not parallel: the offline switch is process-wide.
 func TestOfflineServesCacheAndFailsMisses(t *testing.T) {
 	fake := &fakeTransport{body: "v1.2.3"}
 	client := httpcache.New(httpcache.WithTransport(fake))

@@ -79,9 +79,9 @@ static.rust-lang.org/dist/2026-07-09/channel-rust-1.97.0.toml
 `
 
 // TestDiscoverStable covers the core transform: only the full X.Y.Z manifests
-// become candidates - the channel pointer and the minor alias (1.75, which would
-// parse to the same 1.75.0) are dropped - and a version re-published under a
-// later directory keeps its first date.
+// become candidates - the channel pointer and the minor alias (1.75, which
+// would parse to the same 1.75.0) are dropped - and a version re-published
+// under a later directory keeps its first date.
 func TestDiscoverStable(t *testing.T) {
 	t.Parallel()
 

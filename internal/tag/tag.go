@@ -1,8 +1,8 @@
 // Package tag parses and evaluates the --tag marker filter. A marker carries
 // its own labels (tags=prod,ci); a filter built from one or more --tag values
 // decides which markers a run touches. Within a single --tag value, "/"
-// separates OR alternatives and "," separates AND requirements, and a "!" prefix
-// excludes a tag; repeated values accumulate. The filter is pure and the
+// separates OR alternatives and "," separates AND requirements, and a "!"
+// prefix excludes a tag; repeated values accumulate. The filter is pure and the
 // rendering is human-readable, so the CLI can log exactly what it will act on.
 package tag
 
@@ -15,8 +15,8 @@ import (
 )
 
 // orSeparator splits a --tag value into OR alternatives; andSeparator splits it
-// into AND requirements. A value is read as OR when it contains a slash, else as
-// AND, so prod/ci means "prod or ci" and prod,ci means "prod and ci". A term
+// into AND requirements. A value is read as OR when it contains a slash, else
+// as AND, so prod/ci means "prod or ci" and prod,ci means "prod and ci". A term
 // carrying notPrefix is an exclusion regardless of the separator.
 const (
 	orSeparator  = "/"
@@ -91,9 +91,9 @@ func (f Filter) Empty() bool {
 }
 
 // Match reports whether a marker carrying tags satisfies the filter. An empty
-// filter matches everything. An exclusion vetoes a marker carrying that tag;
-// an include requirement (All/Any) is never satisfied by an untagged marker, so
-// a filter with includes targets exactly the tagged markers, while a
+// filter matches everything. An exclusion vetoes a marker carrying that tag; an
+// include requirement (All/Any) is never satisfied by an untagged marker, so a
+// filter with includes targets exactly the tagged markers, while a
 // pure-exclusion filter keeps everything except the excluded.
 func (f Filter) Match(tags []string) bool {
 	for _, excluded := range f.Not {
@@ -117,8 +117,8 @@ func (f Filter) Match(tags []string) bool {
 	return false
 }
 
-// String renders the filter as a boolean expression, e.g. "prod AND ci",
-// "eu OR us", "(prod AND ci) AND (eu OR us)", or "prod AND NOT legacy". The zero
+// String renders the filter as a boolean expression, e.g. "prod AND ci", "eu OR
+// us", "(prod AND ci) AND (eu OR us)", or "prod AND NOT legacy". The zero
 // Filter renders empty.
 func (f Filter) String() string {
 	groups := len(f.Not)

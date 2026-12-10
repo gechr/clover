@@ -12,9 +12,9 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// suffixYAML and suffixYML are the names that make a file a sidecar. They mirror
-// the project config names (config.projectFileNames) used as suffixes, so the
-// bare .clover.yaml / .clover.yml configs are never themselves sidecars.
+// suffixYAML and suffixYML are the names that make a file a sidecar. They
+// mirror the project config names (config.projectFileNames) used as suffixes,
+// so the bare .clover.yaml / .clover.yml configs are never themselves sidecars.
 const (
 	suffixYAML = ".clover.yaml"
 	suffixYML  = ".clover.yml"
@@ -54,10 +54,11 @@ func Names(target string) []string {
 	})
 }
 
-// Entries decodes a sidecar document into one entry per top-level list item. The
-// document must be a YAML sequence; each item is decoded with directive.ParseYAML,
-// and a single malformed item is reported in its own Entry.Err rather than
-// failing the whole document. A document that is not a sequence is a hard error.
+// Entries decodes a sidecar document into one entry per top-level list item.
+// The document must be a YAML sequence; each item is decoded with
+// directive.ParseYAML, and a single malformed item is reported in its own
+// Entry.Err rather than failing the whole document. A document that is not a
+// sequence is a hard error.
 func Entries(data []byte) ([]Entry, error) {
 	var doc yaml.Node
 	if err := yaml.Unmarshal(data, &doc); err != nil {
@@ -86,8 +87,8 @@ func Entries(data []byte) ([]Entry, error) {
 
 // Locate resolves a sidecar entry's target line within lines via its locator
 // (see [Locator.Locate]). Callers resolving several entries against the same
-// file should share a [Locator], which amortizes the per-file parse work
-// across entries.
+// file should share a [Locator], which amortizes the per-file parse work across
+// entries.
 func Locate(lines []string, d directive.Directive) (int, error) {
 	return NewLocator(lines).Locate(d)
 }

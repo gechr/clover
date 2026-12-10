@@ -11,11 +11,11 @@ import (
 	"github.com/gechr/clover/internal/constant"
 )
 
-// docIndex is a one-pass position index of a JSON document: every value's
-// byte offset keyed by its canonical jq path, each array's length for
-// negative-index resolution, and the line starts that map offsets to lines.
-// Resolving a locator against it is a lookup, so a sidecar with many entries
-// tokenizes its target once instead of once per entry per path segment.
+// docIndex is a one-pass position index of a JSON document: every value's byte
+// offset keyed by its canonical jq path, each array's length for negative-index
+// resolution, and the line starts that map offsets to lines. Resolving a
+// locator against it is a lookup, so a sidecar with many entries tokenizes its
+// target once instead of once per entry per path segment.
 type docIndex struct {
 	values map[string]docValue
 	starts []int
@@ -33,9 +33,9 @@ type docValue struct {
 	kind byte
 }
 
-// indexDocument walks source once, recording every value under its canonical
-// jq path. A source that does not parse as JSON - including trailing content
-// after the top-level value - is the locator's non-JSON-target error.
+// indexDocument walks source once, recording every value under its canonical jq
+// path. A source that does not parse as JSON - including trailing content after
+// the top-level value - is the locator's non-JSON-target error.
 func indexDocument(source []byte) (*docIndex, error) {
 	idx := &docIndex{
 		values: make(map[string]docValue),
@@ -110,10 +110,10 @@ func (d *docIndex) record(key string, val docValue) {
 	d.values[key] = val
 }
 
-// offsetAt resolves a gojq-derived path to its value's byte offset, walking
-// the index segment by segment so a miss reports the same error the byte walk
-// did: the missing key, the out-of-range index, or a structural mismatch. A
-// negative array index counts from the end, as in jq.
+// offsetAt resolves a gojq-derived path to its value's byte offset, walking the
+// index segment by segment so a miss reports the same error the byte walk did:
+// the missing key, the out-of-range index, or a structural mismatch. A negative
+// array index counts from the end, as in jq.
 func (d *docIndex) offsetAt(path []any) (int, error) {
 	key := "."
 	for _, seg := range path {

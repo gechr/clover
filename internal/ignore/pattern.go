@@ -117,8 +117,8 @@ func translateGlob(glob string) string {
 	return b.String()
 }
 
-// charClass copies a [...] class starting at open, translating a leading ! to ^.
-// It returns the regex class and the index of the closing ]; an unterminated
+// charClass copies a [...] class starting at open, translating a leading ! to
+// ^. It returns the regex class and the index of the closing ]; an unterminated
 // class is treated as a literal [.
 func charClass(runes []rune, open int) (string, int) {
 	i := open + 1

@@ -27,8 +27,8 @@ const (
 // progress=done/total field. On a TTY clog updates the line in place; off a TTY
 // (CI, pipes) it is suppressed entirely, since a progress line that never
 // animates is just noise there. The per-marker detail the seam reports is
-// aggregated into the one counter for now; a richer per-marker view can be added
-// later without changing the seam.
+// aggregated into the one counter for now; a richer per-marker view can be
+// added later without changing the seam.
 type Reporter struct {
 	ctx context.Context //nolint:containedctx // the reporter drives a background render loop bound to this ctx
 
@@ -50,8 +50,8 @@ func New(ctx context.Context, logger *clog.Logger, opts ...Option) *Reporter {
 // the work drives with its running count. On a TTY clog animates a spinner
 // carrying the live count - an open field=n when total is zero, a field=n/total
 // fraction (with the resolve line's gradient) when it is positive - erased when
-// the handle stops so the next log line supplants it; off a TTY (NonTTYSilent) it
-// renders nothing.
+// the handle stops so the next log line supplants it; off a TTY (NonTTYSilent)
+// it renders nothing.
 func (r *Reporter) Track(label, field string, total int) progress.Tracker {
 	group := r.logger.Group(r.ctx, fx.WithRenderDelay(trackRenderDelay))
 	update, finish := group.Add(
@@ -78,9 +78,9 @@ func (r *Reporter) Track(label, field string, total int) progress.Tracker {
 }
 
 // tracker is a transient progress line. The work reports its running count
-// through Set (lock-free, into an atomic); a single render goroutine reads it on
-// a ticker and refreshes the count field, so the shared Update - which is not
-// safe for concurrent mutation - is only ever touched by one goroutine.
+// through Set (lock-free, into an atomic); a single render goroutine reads it
+// on a ticker and refreshes the count field, so the shared Update - which is
+// not safe for concurrent mutation - is only ever touched by one goroutine.
 type tracker struct {
 	update   *fx.Update
 	finish   func(error)
@@ -96,8 +96,8 @@ type tracker struct {
 // Set records the running count so far.
 func (t *tracker) Set(n int) { t.count.Store(int64(n)) }
 
-// run refreshes the line on a ticker until Stop closes stop, batching the work's
-// increments into one render-rate update.
+// run refreshes the line on a ticker until Stop closes stop, batching the
+// work's increments into one render-rate update.
 func (t *tracker) run() {
 	defer close(t.runDone)
 	ticker := time.NewTicker(trackInterval)
@@ -128,9 +128,9 @@ func (t *tracker) flush() {
 	}
 }
 
-// Stop ends the line. It waits for the render goroutine to exit before the final
-// flush, so flush stays single-goroutine, then finishes the task and blocks
-// until rendering has drained.
+// Stop ends the line. It waits for the render goroutine to exit before the
+// final flush, so flush stays single-goroutine, then finishes the task and
+// blocks until rendering has drained.
 func (t *tracker) Stop() {
 	close(t.stop)
 	<-t.runDone
@@ -144,8 +144,8 @@ func (t *tracker) Stop() {
 func (r *Reporter) Discovered(scanned, files, comments int) {
 	if comments == 0 {
 		if r.infer {
-			// Inference needs no comments, so an unannotated tree is the expected
-			// input, not a problem.
+			// Inference needs no comments, so an unannotated tree is the
+			// expected input, not a problem.
 			r.logger.Info().Symbol("🔮").Int(field.Scanned, scanned).Msg("No Clover comments found")
 			return
 		}

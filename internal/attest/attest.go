@@ -15,8 +15,8 @@ import (
 )
 
 const (
-	// BundleMediaTypePrefix matches modern Sigstore bundle artifact media types,
-	// including version parameters and versioned subtype spellings.
+	// BundleMediaTypePrefix matches modern Sigstore bundle artifact media
+	// types, including version parameters and versioned subtype spellings.
 	BundleMediaTypePrefix = "application/vnd.dev.sigstore.bundle"
 
 	// DefaultIssuer is GitHub Actions' OIDC token issuer.
@@ -123,8 +123,8 @@ func certificateIdentity(identity, issuer string) (verify.CertificateIdentity, e
 	}
 	// Anchor both dialects to a full-string match. sigstore matches the SAN
 	// regex as an unanchored substring, so an unanchored identity (a raw
-	// /regex/) would accept an attacker SAN that merely contains it - to require
-	// a substring the user writes the wildcards explicitly.
+	// /regex/) would accept an attacker SAN that merely contains it - to
+	// require a substring the user writes the wildcards explicitly.
 	sanRegex := "^(?:" + pat.Regexp().String() + ")$"
 	if issuer == "" {
 		issuer = DefaultIssuer

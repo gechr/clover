@@ -432,7 +432,8 @@ func TestStaleEntryRevalidatedNotModified(t *testing.T) {
 	require.Len(t, conditional, 1)
 	require.Equal(t, `W/"v1"`, conditional[0].Header.Get("If-None-Match"))
 
-	// The 304 reset the entry's store time, so further requests are in-run hits.
+	// The 304 reset the entry's store time, so further requests are in-run
+	// hits.
 	require.Equal(t, "cached", get(t, client, "https://example.test/a"))
 	require.Equal(
 		t,

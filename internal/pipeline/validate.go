@@ -14,14 +14,14 @@ import (
 )
 
 // validate checks each marker offline, then asks the executor - running no-op
-// tasks - to flag dangling or cyclic follow edges. The no-ops always succeed, so
-// the executor never cascades one marker's failure into another's: each result
-// carries the marker's own intrinsic problem, and only genuine graph faults add
-// a skip on top.
+// tasks - to flag dangling or cyclic follow edges. The no-ops always succeed,
+// so the executor never cascades one marker's failure into another's: each
+// result carries the marker's own intrinsic problem, and only genuine graph
+// faults add a skip on top.
 func (p *plan) validate(ctx context.Context) {
 	// Each marker's offline check writes only its own result slot and reads
-	// immutable shared state (the provider registry, its marker, its file lines),
-	// so the checks run concurrently, bounded by the worker count.
+	// immutable shared state (the provider registry, its marker, its file
+	// lines), so the checks run concurrently, bounded by the worker count.
 	xsync.Parallel(p.workers, len(p.markers), func(i int) {
 		p.results[i].Err = p.check(i)
 	})
@@ -42,9 +42,9 @@ func (p *plan) validate(ctx context.Context) {
 		}
 	}
 
-	// A follower degraded alongside its manufactured id is a skip, not a failure:
-	// the pairing was Clover's inference, so its retreat must not fail a lint the
-	// user did nothing to earn.
+	// A follower degraded alongside its manufactured id is a skip, not a
+	// failure: the pairing was Clover's inference, so its retreat must not fail
+	// a lint the user did nothing to earn.
 	for i, reason := range p.idVerdicts.Skips {
 		if p.results[i].Err == nil {
 			p.results[i].Skipped = true
@@ -60,8 +60,8 @@ func (p *plan) check(i int) error {
 	if err := checkKeys(m); err != nil {
 		return err
 	}
-	// A written duplicate id fails every publisher: which one a follower binds to
-	// is unknowable, and resolving either would guess.
+	// A written duplicate id fails every publisher: which one a follower binds
+	// to is unknowable, and resolving either would guess.
 	if err := p.idVerdicts.Errs[i]; err != nil {
 		return err
 	}
@@ -79,12 +79,13 @@ func (p *plan) check(i int) error {
 
 // checkKeys rejects a marker carrying a key outside the common vocabulary and
 // its resolved provider's own keys - a typo or a stale annotation from another
-// tool. It is the one validation both lint and run apply up front, so an unknown
-// key is caught (logged, its line left untouched) rather than surviving as inert
-// configuration that silently changes nothing. A producer whose provider does
-// not resolve is deferred entirely - without the provider's keys its own keys
-// (repository, chart, …) would look unknown, so the dedicated provider check
-// reports the real fault. A follower carries only common keys, so it still gates.
+// tool. It is the one validation both lint and run apply up front, so an
+// unknown key is caught (logged, its line left untouched) rather than surviving
+// as inert configuration that silently changes nothing. A producer whose
+// provider does not resolve is deferred entirely - without the provider's keys
+// its own keys (repository, chart, …) would look unknown, so the dedicated
+// provider check reports the real fault. A follower carries only common keys,
+// so it still gates.
 func checkKeys(m Marker) error {
 	var providerKeys []string
 	if !m.IsFollower() {
@@ -126,8 +127,9 @@ var trackConflicts = []string{
 // trackPreconditions checks the invariants a track= marker must satisfy
 // regardless of provider: it needs an explicit provider (an omitted one means
 // follow, but track resolves rather than follows), a ref name or the * infer
-// sentinel, and none of the selection, follower, or checksum keys it is mutually
-// exclusive with. It is pure, so both lint and the resolve path enforce it.
+// sentinel, and none of the selection, follower, or checksum keys it is
+// mutually exclusive with. It is pure, so both lint and the resolve path
+// enforce it.
 func trackPreconditions(m Marker) error {
 	if m.IsFollower() {
 		return fmt.Errorf(
@@ -173,9 +175,9 @@ func (p *plan) checkTrack(i int, m Marker) error {
 	return trackCapable(prov, m.Provider, located.NeedsDigest())
 }
 
-// trackCapable reports whether prov can resolve the secure value the located pin
-// needs: a content digest (Digester) for a tracked tag, or a branch-head commit
-// (Committer) for a tracked branch.
+// trackCapable reports whether prov can resolve the secure value the located
+// pin needs: a content digest (Digester) for a tracked tag, or a branch-head
+// commit (Committer) for a tracked branch.
 func trackCapable(prov provider.Provider, name string, needsDigest bool) error {
 	if needsDigest {
 		if _, ok := prov.(provider.Digester); !ok {
@@ -220,18 +222,19 @@ func (p *plan) checkProducer(i int, m Marker) error {
 // checkProducerValue rejects a side value on a marker that resolves an upstream
 // of its own, which only a follower can project.
 //
-// It is a guard against a silent wrong write, not a limitation being enforced for
-// its own sake. A digest or commit is rendered by the hash rewriter, which splices
-// the candidate's version text, and only [followerCandidate] retypes that text as
-// the projected value. So `provider=docker … value=sha256` over a 64-character
-// digest resolved the newest tag and wrote *the tag* into the digest field - a
-// line that still parses, still looks pinned, and pins nothing.
+// It is a guard against a silent wrong write, not a limitation being enforced
+// for its own sake. A digest or commit is rendered by the hash rewriter, which
+// splices the candidate's version text, and only [followerCandidate] retypes
+// that text as the projected value. So `provider=docker … value=sha256` over a
+// 64-character digest resolved the newest tag and wrote *the tag* into the
+// digest field - a line that still parses, still looks pinned, and pins
+// nothing.
 //
 // The fix is `from=`, not a second implementation: the guarantee a side value
-// carries - refreshed only when the version it belongs to actually changed, so a
-// re-published artifact cannot move a pin on its own - is the producer/follower
-// edge itself. A marker resolving its own upstream has no prior version to hold
-// against and could not honour it.
+// carries - refreshed only when the version it belongs to actually changed, so
+// a re-published artifact cannot move a pin on its own - is the
+// producer/follower edge itself. A marker resolving its own upstream has no
+// prior version to hold against and could not honour it.
 func checkProducerValue(m Marker) error {
 	if m.Value == "" || m.Value == constant.ValueVersion {
 		return nil
@@ -276,8 +279,8 @@ func (p *plan) checkFollower(i int, m Marker) error {
 // checkAssetSource rejects a value=sha256 follower that needs the producer's
 // release assets when that producer is a forge reading tags. A tag carries no
 // assets, so the follower would match pattern= against an empty list and fail
-// at run time with no hint why. Only a published checksums file, fetched from
-// a sha256-url under the auto or checksums source, does without assets; digest,
+// at run time with no hint why. Only a published checksums file, fetched from a
+// sha256-url under the auto or checksums source, does without assets; digest,
 // download and verify read the asset itself whatever the URL. A chain is judged
 // by its terminal producer, whose candidate every hop republishes; one that
 // cannot be walked is left to the follow-edge checks to report.

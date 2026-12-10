@@ -16,8 +16,8 @@ import (
 )
 
 // fixtureProvider serves the real, verbatim testdata captures: the service
-// discovery document for the well-known path and a trimmed-but-unmodified
-// slice of hashicorp/aws's versions response (spanning the oldest release,
+// discovery document for the well-known path and a trimmed-but-unmodified slice
+// of hashicorp/aws's versions response (spanning the oldest release,
 // prereleases, and non-sorted ordering) for everything else. It fails the test
 // on any unexpected request path.
 func fixtureProvider(t *testing.T, reg terraform.Registry) *terraform.Provider {
@@ -79,8 +79,8 @@ func TestFixtureDiscover(t *testing.T) {
 	}
 }
 
-// TestDiscoverRequestsGoToTheResourceHost confirms both fetches target the
-// host the resource carries, so a host override reaches the private registry.
+// TestDiscoverRequestsGoToTheResourceHost confirms both fetches target the host
+// the resource carries, so a host override reaches the private registry.
 func TestDiscoverRequestsGoToTheResourceHost(t *testing.T) {
 	t.Parallel()
 

@@ -38,8 +38,8 @@ func TestRender(t *testing.T) {
 	)
 }
 
-// TestRenderEmpty confirms an empty entry list renders the empty sequence, which
-// decodes back to no entries.
+// TestRenderEmpty confirms an empty entry list renders the empty sequence,
+// which decodes back to no entries.
 func TestRenderEmpty(t *testing.T) {
 	t.Parallel()
 
@@ -52,8 +52,9 @@ func TestRenderEmpty(t *testing.T) {
 	require.Empty(t, entries)
 }
 
-// TestRenderNoProviderKey confirms an entry without a provider key still renders,
-// with keysFor consulted for the empty provider name (which supplies no keys).
+// TestRenderNoProviderKey confirms an entry without a provider key still
+// renders, with keysFor consulted for the empty provider name (which supplies
+// no keys).
 func TestRenderNoProviderKey(t *testing.T) {
 	t.Parallel()
 
@@ -69,8 +70,8 @@ func TestRenderNoProviderKey(t *testing.T) {
 // TestCanonicalize walks the re-emit outcomes: an already-canonical document is
 // unchanged, an out-of-order one is reordered, comments survive the reorder, an
 // unknown key is rejected without prune and pruned with it, and a structurally
-// broken document is left untouched (zero value, no error) since lint owns those
-// diagnostics.
+// broken document is left untouched (zero value, no error) since lint owns
+// those diagnostics.
 func TestCanonicalize(t *testing.T) {
 	t.Parallel()
 
@@ -149,9 +150,9 @@ func TestCanonicalize(t *testing.T) {
 	}
 }
 
-// TestRefreshPatchesLocatedEntry confirms a located entry whose refresh returns a
-// replacement is re-rendered canonically, and that refresh is handed the entry's
-// 0-based located line.
+// TestRefreshPatchesLocatedEntry confirms a located entry whose refresh returns
+// a replacement is re-rendered canonically, and that refresh is handed the
+// entry's 0-based located line.
 func TestRefreshPatchesLocatedEntry(t *testing.T) {
 	t.Parallel()
 
@@ -245,8 +246,8 @@ func TestRefreshAppendsFresh(t *testing.T) {
 	)
 }
 
-// TestRefreshUnparseableYAML confirms a document that does not parse as YAML is a
-// hard error, unlike Canonicalize which stays silent for lint to report.
+// TestRefreshUnparseableYAML confirms a document that does not parse as YAML is
+// a hard error, unlike Canonicalize which stays silent for lint to report.
 func TestRefreshUnparseableYAML(t *testing.T) {
 	t.Parallel()
 

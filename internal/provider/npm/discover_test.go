@@ -115,8 +115,8 @@ func TestDiscoverEscapesScopedPackagePath(t *testing.T) {
 	require.Equal(t, "https://registry.npmjs.org/@vue%2Freactivity", requested)
 }
 
-// TestDiscoverCustomRegistry covers the registry key: the packument URL is built
-// on the custom base (trailing slash trimmed), with the same scoped-name
+// TestDiscoverCustomRegistry covers the registry key: the packument URL is
+// built on the custom base (trailing slash trimmed), with the same scoped-name
 // escaping as the public registry.
 func TestDiscoverCustomRegistry(t *testing.T) {
 	t.Parallel()

@@ -41,9 +41,9 @@ func runFormat(t *testing.T, root string, dry bool, prune *bool) mode.FormatSumm
 
 const schemaJSON = "{\n  \"$schema\": \"https://example.test/schemas/1.5.3/schema.json\"\n}\n"
 
-// TestFormatSidecarReordersAndIsIdempotent is Plan 5's re-emit case: a mis-ordered
-// hand-written sidecar is rewritten into canonical key order, and a second pass
-// finds nothing to change.
+// TestFormatSidecarReordersAndIsIdempotent is Plan 5's re-emit case: a
+// mis-ordered hand-written sidecar is rewritten into canonical key order, and a
+// second pass finds nothing to change.
 func TestFormatSidecarReordersAndIsIdempotent(t *testing.T) {
 	t.Parallel()
 
@@ -83,9 +83,10 @@ func TestFormatSidecarPreservesComments(t *testing.T) {
 	)
 }
 
-// TestFormatSidecarPreservesKeyComments confirms a note attached to an individual
-// key or value - not just one above the entry - survives the re-emit and follows
-// its key into canonical order, since the reorder rebuilds the mapping node.
+// TestFormatSidecarPreservesKeyComments confirms a note attached to an
+// individual key or value - not just one above the entry - survives the re-emit
+// and follows its key into canonical order, since the reorder rebuilds the
+// mapping node.
 func TestFormatSidecarPreservesKeyComments(t *testing.T) {
 	t.Parallel()
 
@@ -144,8 +145,9 @@ func TestFormatSidecarRejectsUnknownKey(t *testing.T) {
 	require.Equal(t, original, readFile(t, path))
 }
 
-// TestFormatSidecarPruneRemovesUnknownKey confirms --prune strips an unknown key
-// from a sidecar entry while keeping jq, which a sidecar legitimately carries.
+// TestFormatSidecarPruneRemovesUnknownKey confirms --prune strips an unknown
+// key from a sidecar entry while keeping jq, which a sidecar legitimately
+// carries.
 func TestFormatSidecarPruneRemovesUnknownKey(t *testing.T) {
 	t.Parallel()
 
@@ -168,7 +170,8 @@ func TestFormatSidecarPruneRemovesUnknownKey(t *testing.T) {
 func TestFormatSidecarLeavesBrokenToLint(t *testing.T) {
 	t.Parallel()
 
-	// An entry that is not a mapping is structurally broken; format leaves it be.
+	// An entry that is not a mapping is structurally broken; format leaves it
+	// be.
 	original := "- provider: github\n  repository: a/b\n  find: schemas/<version>/schema.json\n- just a string\n"
 	root, path := formatSidecarTree(t, original)
 

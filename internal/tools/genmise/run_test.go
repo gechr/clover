@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestRunWritesMap seeds a registry with one GitHub-backed tool and confirms run
-// renders the exact generated map to the output file.
+// TestRunWritesMap seeds a registry with one GitHub-backed tool and confirms
+// run renders the exact generated map to the output file.
 func TestRunWritesMap(t *testing.T) {
 	t.Parallel()
 

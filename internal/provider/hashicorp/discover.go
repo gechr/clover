@@ -23,8 +23,9 @@ const (
 	// releases newest-first.
 	apiBaseURL = "https://api.releases.hashicorp.com/v1/releases"
 
-	// licenseClassOSS and licenseClassEnterprise are the two values the releases
-	// API reports for a release's license_class. An empty class is treated as OSS.
+	// licenseClassOSS and licenseClassEnterprise are the two values the
+	// releases API reports for a release's license_class. An empty class is
+	// treated as OSS.
 	licenseClassOSS        = "oss"
 	licenseClassEnterprise = "enterprise"
 )
@@ -32,8 +33,9 @@ const (
 const (
 	// pageLimit is the page size requested from the list endpoint.
 	pageLimit = 20
-	// maxPages bounds a deep walk so a product with a long history cannot make a
-	// run page through the entire archive; the common case is satisfied far sooner.
+	// maxPages bounds a deep walk so a product with a long history cannot make
+	// a run page through the entire archive; the common case is satisfied far
+	// sooner.
 	maxPages = 25
 )
 
@@ -47,8 +49,8 @@ type release struct {
 
 // Discover lists candidate versions for a product, reading the releases API
 // newest-first. A shallow lookup reads only the first page - the latest release
-// is always on it, since the listing is newest-first; --deep walks the cursor to
-// exhaustion for a constraint pinned to an older release.
+// is always on it, since the listing is newest-first; --deep walks the cursor
+// to exhaustion for a constraint pinned to an older release.
 func (p *Provider) Discover(ctx context.Context, r provider.Resource) ([]model.Candidate, error) {
 	res, ok := r.(resource)
 	if !ok {
@@ -60,8 +62,9 @@ func (p *Provider) Discover(ctx context.Context, r provider.Resource) ([]model.C
 		return nil, err
 	}
 	// Report a truncated shallow lookup so a constrained marker that finds no
-	// candidate can be hinted toward --deep. The listing is newest-first, so this
-	// never drives the blanket "missed newer versions" warning (see RecencyOrdered).
+	// candidate can be hinted toward --deep. The listing is newest-first, so
+	// this never drives the blanket "missed newer versions" warning (see
+	// RecencyOrdered).
 	if truncated {
 		provider.NoteTruncated(ctx, p.Describe(res), "https://"+host+"/"+res.product)
 	}
@@ -77,8 +80,8 @@ func (p *Provider) Discover(ctx context.Context, r provider.Resource) ([]model.C
 			continue
 		}
 		// A build flavor renders the full +metadata version; otherwise the bare
-		// semver, so a release's enterprise flavors (+ent, +ent.hsm, ...) collapse
-		// to one candidate.
+		// semver, so a release's enterprise flavors (+ent, +ent.hsm, ...)
+		// collapse to one candidate.
 		ver := base
 		if res.build != "" {
 			ver = rel.Version
@@ -92,10 +95,10 @@ func (p *Provider) Discover(ctx context.Context, r provider.Resource) ([]model.C
 	return candidates, nil
 }
 
-// fetch walks the newest-first list endpoint, returning the releases gathered and
-// whether more remained unread. A shallow lookup reads one page; a deep lookup
-// follows the timestamp cursor up to maxPages, stopping early on a short page that
-// signals the end of the archive.
+// fetch walks the newest-first list endpoint, returning the releases gathered
+// and whether more remained unread. A shallow lookup reads one page; a deep
+// lookup follows the timestamp cursor up to maxPages, stopping early on a short
+// page that signals the end of the archive.
 func (p *Provider) fetch(ctx context.Context, product string) ([]release, bool, error) {
 	var all []release
 	after := ""
@@ -117,12 +120,12 @@ func (p *Provider) fetch(ctx context.Context, product string) ([]release, bool, 
 		if !provider.Deep(ctx) || !full {
 			return all, !provider.Deep(ctx) && full, nil
 		}
-		// Page older releases using the last item's creation timestamp as cursor.
-		// after is strictly exclusive, so a sibling sharing the boundary
-		// timestamp would be skipped - a theoretical risk the API offers no
-		// alternative cursor for. Observed live 2026-07-14: millisecond
-		// precision, zero duplicate timestamps across 800 releases of
-		// vault/terraform/consul/nomad.
+		// Page older releases using the last item's creation timestamp as
+		// cursor. after is strictly exclusive, so a sibling sharing the
+		// boundary timestamp would be skipped - a theoretical risk the API
+		// offers no alternative cursor for. Observed live 2026-07-14:
+		// millisecond precision, zero duplicate timestamps across 800 releases
+		// of vault/terraform/consul/nomad.
 		last := releases[len(releases)-1]
 		if last.TimestampCreated == "" {
 			return all, false, nil
@@ -160,10 +163,10 @@ func (p *Provider) page(ctx context.Context, listURL, product string) ([]release
 
 // candidate builds a model.Candidate from a release for the rendered version
 // (bare semver, or the full +metadata form for a build flavor), parsing it for
-// comparison and carrying the prerelease flag and creation date the API supplied
-// for free. The Semver is parsed from the base, ignoring any build metadata; a
-// version that is not semver-shaped yields a nil Semver and is skipped by
-// selection.
+// comparison and carrying the prerelease flag and creation date the API
+// supplied for free. The Semver is parsed from the base, ignoring any build
+// metadata; a version that is not semver-shaped yields a nil Semver and is
+// skipped by selection.
 func candidate(ver string, rel release) model.Candidate {
 	base, _, _ := strings.Cut(ver, "+")
 	semver, _ := version.Parse(base)
@@ -178,9 +181,10 @@ func candidate(ver string, rel release) model.Candidate {
 }
 
 // matches reports whether a release belongs to the requested edition. A build
-// flavor matches releases whose +metadata suffix equals it exactly (an inherently
-// enterprise build); enterprise matches the enterprise license class; the default
-// matches open-source builds (oss, or an empty/unspecified class).
+// flavor matches releases whose +metadata suffix equals it exactly (an
+// inherently enterprise build); enterprise matches the enterprise license
+// class; the default matches open-source builds (oss, or an empty/unspecified
+// class).
 func (res resource) matches(rel release, suffix string) bool {
 	if res.build != "" {
 		return suffix == res.build

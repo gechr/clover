@@ -7,9 +7,9 @@ import (
 	xslices "github.com/gechr/x/slices"
 )
 
-// Lint validates every marker under roots offline - no network, no writes -
-// and reports each one's problems. It is the CI gate: a clean summary proves
-// every directive will resolve, an errored or skipped marker proves it will not.
+// Lint validates every marker under roots offline - no network, no writes - and
+// reports each one's problems. It is the CI gate: a clean summary proves every
+// directive will resolve, an errored or skipped marker proves it will not.
 func Lint(ctx context.Context, roots []string, opts ...pipeline.Option) (Summary, error) {
 	files, err := pipeline.Validate(ctx, roots, opts...)
 	if err != nil {

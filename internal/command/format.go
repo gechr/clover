@@ -14,9 +14,9 @@ import (
 	"github.com/gechr/x/human"
 )
 
-// cmdFormat canonicalises directive comments. With --check it reports what would
-// change and exits non-zero without writing - the formatting CI gate; --dry-run
-// previews the same rewrites but exits zero.
+// cmdFormat canonicalises directive comments. With --check it reports what
+// would change and exits non-zero without writing - the formatting CI gate;
+// --dry-run previews the same rewrites but exits zero.
 type cmdFormat struct {
 	Paths    []string `name:"path" help:"Files or directories to scan"                                            arg:"" optional:"" clib:"terse='Paths to scan'"                                          predictor:"path"`
 	Check    bool     `            help:"Report directives that need formatting and exit non-zero (do not write)"                    clib:"terse='Check only',group='Options/Mode'"`
@@ -37,8 +37,8 @@ An unknown key fails the run unless ` + "`--prune`" + ` removes it.`
 }
 
 // Run canonicalises (or, with --check/--dry-run, previews) the directives under
-// the paths. Both --check and --dry-run suppress writing; only --check escalates
-// pending changes to a non-zero exit.
+// the paths. Both --check and --dry-run suppress writing; only --check
+// escalates pending changes to a non-zero exit.
 func (c *cmdFormat) Run(configs *config.Resolver, workers parallelism) error {
 	launch(false)
 	ctx := context.Background()
@@ -63,8 +63,8 @@ func (c *cmdFormat) Run(configs *config.Resolver, workers parallelism) error {
 
 	report.Format(clog.Default(), summary, dry)
 	// An unknown key fails format like it fails lint and run, so a stale or
-	// mistyped key cannot pass a CI gate; --prune removes them instead, so there
-	// is nothing left to reject.
+	// mistyped key cannot pass a CI gate; --prune removes them instead, so
+	// there is nothing left to reject.
 	if summary.Errored() > 0 {
 		return fmt.Errorf(
 			"%s with an unknown key (use --prune to remove)",

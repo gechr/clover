@@ -16,9 +16,10 @@ var pyTag = regexp.MustCompile(`\bpy(\d)(\d+)\b`)
 
 // PythonTag rewrites a compact Python target-version token - py314 for Python
 // 3.14. The token is not version-shaped (no dots), so the smart rewriter cannot
-// see it; this rewriter parses the major and minor out of the pyXY form, anchors
-// selection on that line, and renders the resolved version back into the same
-// compact form (dropping patch and prerelease, which the form does not carry).
+// see it; this rewriter parses the major and minor out of the pyXY form,
+// anchors selection on that line, and renders the resolved version back into
+// the same compact form (dropping patch and prerelease, which the form does not
+// carry).
 type PythonTag struct{}
 
 // NewPythonTag returns the compact Python target-version rewriter (stateless
@@ -26,8 +27,8 @@ type PythonTag struct{}
 func NewPythonTag() PythonTag { return PythonTag{} }
 
 // Locate finds the single py<major><minor> token on the line. It errors when
-// none is present, or when more than one is - an array like
-// target-version = ["py311", "py312"] is ambiguous, so it is left alone.
+// none is present, or when more than one is - an array like target-version =
+// ["py311", "py312"] is ambiguous, so it is left alone.
 func (PythonTag) Locate(line string) (Location, error) {
 	matches := pyTag.FindAllStringSubmatchIndex(line, -1)
 	switch len(matches) {
@@ -58,15 +59,16 @@ type pythonTagLocated struct {
 	start, end int
 }
 
-// Rendered reports the compact form Render will write, so the report matches the
-// file.
+// Rendered reports the compact form Render will write, so the report matches
+// the file.
 func (l pythonTagLocated) Rendered(candidate model.Candidate) string {
 	return pyForm(candidate)
 }
 
-// Render rewrites the py-token to the resolved candidate's compact form. It is a
-// no-op when the minor line is unchanged (py314 -> py314 for a 3.14 patch bump),
-// and errors when the candidate has no parseable semver or the span no longer fits.
+// Render rewrites the py-token to the resolved candidate's compact form. It is
+// a no-op when the minor line is unchanged (py314 -> py314 for a 3.14 patch
+// bump), and errors when the candidate has no parseable semver or the span no
+// longer fits.
 func (l pythonTagLocated) Render(line string, candidate model.Candidate) (string, bool, error) {
 	if l.start < 0 || l.end > len(line) {
 		return "", false, errors.New("located py target span no longer fits the line")
@@ -81,9 +83,9 @@ func (l pythonTagLocated) Render(line string, candidate model.Candidate) (string
 	return line[:l.start] + rendered + line[l.end:], true, nil
 }
 
-// pyForm renders a candidate as py<major><minor>, dropping patch and prerelease:
-// the compact form carries only the minor line. Empty when the candidate has no
-// parseable semver.
+// pyForm renders a candidate as py<major><minor>, dropping patch and
+// prerelease: the compact form carries only the minor line. Empty when the
+// candidate has no parseable semver.
 func pyForm(candidate model.Candidate) string {
 	v := candidate.Semver
 	if v == nil {

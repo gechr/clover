@@ -95,8 +95,9 @@ func TestURL(t *testing.T) {
 		"https://nodejs.org/dist/v22.3.0/",
 		p.URL(res, model.Candidate{Version: "v22.3.0"}),
 	)
-	// The current-version candidate carries the bare on-line value in Version and
-	// the v-prefixed upstream form in Ref; the link must use the ref's prefix.
+	// The current-version candidate carries the bare on-line value in Version
+	// and the v-prefixed upstream form in Ref; the link must use the ref's
+	// prefix.
 	require.Equal(t,
 		"https://nodejs.org/dist/v24.18.0/",
 		p.URL(res, model.Candidate{Version: "24.18.0", Ref: "v24.18.0"}),
@@ -106,8 +107,9 @@ func TestURL(t *testing.T) {
 }
 
 // TestNotRecencyOrderer locks the leaner design: the index returns the whole
-// history in one response, so nothing is ever truncated and the provider does not
-// claim the recency-ordered capability that only routes a truncation signal.
+// history in one response, so nothing is ever truncated and the provider does
+// not claim the recency-ordered capability that only routes a truncation
+// signal.
 func TestNotRecencyOrderer(t *testing.T) {
 	t.Parallel()
 

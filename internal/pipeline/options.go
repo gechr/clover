@@ -52,14 +52,15 @@ func WithConfig(r *config.Resolver) Option {
 
 // WithDeep overrides the per-root run.deep default for every marker: a deep
 // lookup follows pagination to exhaustion instead of reading only the first
-// (newest) page - more accurate, at the cost of more requests that may be slow or
-// hit rate limits. A non-nil value forces it on or off run-wide; nil leaves each
-// root's run.deep (and a verify-implied deep) in force. The default is shallow.
+// (newest) page - more accurate, at the cost of more requests that may be slow
+// or hit rate limits. A non-nil value forces it on or off run-wide; nil leaves
+// each root's run.deep (and a verify-implied deep) in force. The default is
+// shallow.
 func WithDeep(deep *bool) Option { return func(s *settings) { s.deep = deep } }
 
-// WithDowngrade overrides the per-directive downgrade rule for every
-// marker: a non-nil allow forces downgrades on or off run-wide, while nil leaves
-// each directive's own setting in force.
+// WithDowngrade overrides the per-directive downgrade rule for every marker: a
+// non-nil allow forces downgrades on or off run-wide, while nil leaves each
+// directive's own setting in force.
 func WithDowngrade(allow *bool) Option {
 	return func(s *settings) { s.downgrade = allow }
 }
@@ -96,8 +97,8 @@ func WithNoIgnore(on bool) Option {
 // deterministic. Unset, the current time is used.
 func WithNow(t time.Time) Option { return func(s *settings) { s.now = t } }
 
-// WithPrerelease overrides the per-directive prerelease rule for every marker: a
-// non-nil allow forces prereleases on or off run-wide, while nil leaves each
+// WithPrerelease overrides the per-directive prerelease rule for every marker:
+// a non-nil allow forces prereleases on or off run-wide, while nil leaves each
 // directive's own setting in force.
 func WithPrerelease(allow *bool) Option {
 	return func(s *settings) { s.prerelease = allow }
@@ -111,8 +112,8 @@ func WithProviderFilter(f provider.Filter) Option {
 	return func(s *settings) { s.providerFilter = f }
 }
 
-// WithReporter sets the progress reporter that observes markers as they resolve.
-// The default discards everything; the CLI supplies a live display.
+// WithReporter sets the progress reporter that observes markers as they
+// resolve. The default discards everything; the CLI supplies a live display.
 func WithReporter(r progress.Reporter) Option {
 	return func(s *settings) { s.reporter = r }
 }
@@ -132,31 +133,31 @@ func WithInfer(on bool) Option {
 	return func(s *settings) { s.infer = on }
 }
 
-// WithRequireDirective sets whether the scan keeps only files that already carry
-// a clover: directive (the default, for run/lint/format) or returns every text
-// file (for annotate, which proposes directives where none exist).
+// WithRequireDirective sets whether the scan keeps only files that already
+// carry a clover: directive (the default, for run/lint/format) or returns every
+// text file (for annotate, which proposes directives where none exist).
 func WithRequireDirective(on bool) Option {
 	return func(s *settings) { s.requireDirective = on }
 }
 
-// WithScanLabel sets the message shown on the transient scan-progress line - the
-// live "Scanning ..." spinner that precedes resolution. Each command supplies its
-// own phrasing; the default is generic.
+// WithScanLabel sets the message shown on the transient scan-progress line -
+// the live "Scanning ..." spinner that precedes resolution. Each command
+// supplies its own phrasing; the default is generic.
 func WithScanLabel(label string) Option {
 	return func(s *settings) { s.scanLabel = label }
 }
 
-// WithTagFilter restricts the run to markers the filter matches. The zero filter
-// matches every marker; a non-empty one drops markers whose tags do not satisfy
-// it, including untagged markers.
+// WithTagFilter restricts the run to markers the filter matches. The zero
+// filter matches every marker; a non-empty one drops markers whose tags do not
+// satisfy it, including untagged markers.
 func WithTagFilter(filter tag.Filter) Option {
 	return func(s *settings) { s.filter = filter }
 }
 
-// WithTo pins every version-selected marker to the one version named,
-// bypassing each directive's selection rules - the targeted-pin mode behind
-// `run --to`. Markers that do not select a version (manual anchors, track=
-// refs, followers) resolve as usual. Empty leaves normal selection in force.
+// WithTo pins every version-selected marker to the one version named, bypassing
+// each directive's selection rules - the targeted-pin mode behind `run --to`.
+// Markers that do not select a version (manual anchors, track= refs, followers)
+// resolve as usual. Empty leaves normal selection in force.
 func WithTo(v string) Option { return func(s *settings) { s.to = v } }
 
 // WithTruncationSink sets a callback invoked with a truncated resource (its
@@ -167,20 +168,21 @@ func WithTruncationSink(sink func(provider.Truncation)) Option {
 	return func(s *settings) { s.truncationSink = sink }
 }
 
-// WithVerify overrides the per-directive verify rule for every marker: a non-nil
-// value forces the deep tag-on-branch check on or off run-wide, while nil leaves
-// each directive's own verify/verify-branch setting in force.
+// WithVerify overrides the per-directive verify rule for every marker: a
+// non-nil value forces the deep tag-on-branch check on or off run-wide, while
+// nil leaves each directive's own verify/verify-branch setting in force.
 func WithVerify(on *bool) Option { return func(s *settings) { s.verify = on } }
 
-// WithVersion sets the running clover version the per-root required-version gate
-// checks each repository against. Unset (or an unparseable dev build), the gate
-// is inert.
+// WithVersion sets the running clover version the per-root required-version
+// gate checks each repository against. Unset (or an unparseable dev build), the
+// gate is inert.
 func WithVersion(current string) Option {
 	return func(s *settings) { s.current = current }
 }
 
-// WithWorkers sets how many files the scan walk and markers resolve concurrently
-// (library default: NumCPU; the CLI passes its -P flag, default 10).
+// WithWorkers sets how many files the scan walk and markers resolve
+// concurrently (library default: NumCPU; the CLI passes its -P flag, default
+// 10).
 func WithWorkers(n int) Option { return func(s *settings) { s.workers = n } }
 
 // newSettings applies opts over the defaults, clamping the worker count and

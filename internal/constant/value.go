@@ -9,9 +9,9 @@ const (
 	ValueVersion = "version"
 )
 
-// Sha256 sources: how a value=sha256 follower obtains its checksum (sha256-source=).
-// Auto tries them in order; verify cross-checks the provider digest against a
-// published checksums file and fails on a mismatch.
+// Sha256 sources: how a value=sha256 follower obtains its checksum
+// (sha256-source=). Auto tries them in order; verify cross-checks the provider
+// digest against a published checksums file and fails on a mismatch.
 const (
 	Sha256Auto      = "auto"      // digest, then checksums, then download (default)
 	Sha256Digest    = "digest"    // the provider's asset digest, no download
@@ -20,7 +20,8 @@ const (
 	Sha256Verify    = "verify"    // require the digest and checksums file to agree
 )
 
-// DigestSha256 is the algorithm prefix for a sha256 content digest ("sha256:<hex>").
+// DigestSha256 is the algorithm prefix for a sha256 content digest
+// ("sha256:<hex>").
 const DigestSha256 = "sha256:"
 
 // DockerDigestMarker is the separator plus digest prefix for a digest-pinned

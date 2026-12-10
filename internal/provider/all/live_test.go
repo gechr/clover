@@ -27,20 +27,21 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// liveTimeout bounds each probe, so a hanging upstream fails rather than stalls.
+// liveTimeout bounds each probe, so a hanging upstream fails rather than
+// stalls.
 const liveTimeout = 90 * time.Second
 
 // TestLiveDiscover resolves every probed resource against its actual upstream,
 // asserting only that candidates come back and carry parseable versions.
 //
-// It exists because a hermetic fixture proves the parser reads that fixture, not
-// that it reads the upstream. Both are needed: the fixture tests pin behaviour
-// precisely and run everywhere, while this catches the divergence they cannot
-// see - a response shape that changed, or one that was hand-written wrongly in
-// the first place. That is not hypothetical here: the Terraform module listing
-// nests its versions where the provider listing does not, and a fixture copied
-// from the provider shape passed while the live endpoint yielded zero
-// candidates.
+// It exists because a hermetic fixture proves the parser reads that fixture,
+// not that it reads the upstream. Both are needed: the fixture tests pin
+// behaviour precisely and run everywhere, while this catches the divergence
+// they cannot see - a response shape that changed, or one that was hand-written
+// wrongly in the first place. That is not hypothetical here: the Terraform
+// module listing nests its versions where the provider listing does not, and a
+// fixture copied from the provider shape passed while the live endpoint yielded
+// zero candidates.
 //
 // Assertions stay deliberately weak. A specific version would rot, and an
 // ordering claim belongs in the fixture tests; an empty listing is the shape
@@ -82,9 +83,9 @@ func TestLiveDiscover(t *testing.T) {
 						"read is probably the wrong one",
 					p.Name(), len(candidates))
 
-				// First-listed, not newest: only a RecencyOrderer promises an order,
-				// and an unparseable tail is normal (an OCI listing carries latest and
-				// edge beside its versions).
+				// First-listed, not newest: only a RecencyOrderer promises an
+				// order, and an unparseable tail is normal (an OCI listing
+				// carries latest and edge beside its versions).
 				t.Logf("%s/%s: %d candidates, %d parseable, first-listed %q",
 					p.Name(), probe.shape, len(candidates), parseable, candidates[0].Version)
 			})
@@ -131,9 +132,9 @@ func TestLiveCapabilities(t *testing.T) {
 	}
 }
 
-// capabilitySubject is the resource each capability probe resolves against: this
-// project's own repository where the artifact must be stable, and a long-lived
-// third-party one otherwise.
+// capabilitySubject is the resource each capability probe resolves against:
+// this project's own repository where the artifact must be stable, and a
+// long-lived third-party one otherwise.
 var capabilitySubject = map[string]string{
 	constant.ProviderGitea:  "forgejo/forgejo",
 	constant.ProviderGithub: cloverRepository,
@@ -143,8 +144,8 @@ var capabilitySubject = map[string]string{
 // probeDigest resolves an image's manifest digest, the value a digest-pinned
 // FROM carries. Two pinned tags are resolved rather than one: a well-formed
 // digest proves the response parses, but only a differing pair proves the tag
-// reached the registry at all. Both are release tags, never a floating one,
-// so distinct manifests are guaranteed - do not simplify either to latest.
+// reached the registry at all. Both are release tags, never a floating one, so
+// distinct manifests are guaranteed - do not simplify either to latest.
 func probeDigest(ctx context.Context, t *testing.T, p provider.Provider) {
 	t.Helper()
 
@@ -174,8 +175,8 @@ func probeDigest(ctx context.Context, t *testing.T, p provider.Provider) {
 }
 
 // probeCommit peels a tag to its commit, the value a secure action pin carries.
-// As for the digest, two pinned tags prove the tag is honoured and not just that
-// the response parses.
+// As for the digest, two pinned tags prove the tag is honoured and not just
+// that the response parses.
 func probeCommit(ctx context.Context, t *testing.T, p provider.Provider) {
 	t.Helper()
 
@@ -199,10 +200,10 @@ func probeCommit(ctx context.Context, t *testing.T, p provider.Provider) {
 	t.Logf("github: actions/checkout@v4.2.2 -> %s", first)
 }
 
-// probeAssetDownload streams a release asset through the provider's own channel,
-// the path a sha256 follower reads. The subject is this project's repository, so
-// the asset cannot be renamed or withdrawn by anyone else - which is what makes
-// downloading real bytes safe to run unattended.
+// probeAssetDownload streams a release asset through the provider's own
+// channel, the path a sha256 follower reads. The subject is this project's
+// repository, so the asset cannot be renamed or withdrawn by anyone else -
+// which is what makes downloading real bytes safe to run unattended.
 //
 // It asserts the bytes read as a checksums file rather than matching them: the
 // contents change every release, the format does not.
@@ -239,8 +240,8 @@ func probeAssetDownload(ctx context.Context, t *testing.T, p provider.Provider) 
 	t.Logf("github: %s %s %s -> %d bytes", cloverRepository, release, checksumsAsset, len(content))
 }
 
-// probeBranches reads the three endpoints --verify uses to prove a pinned commit
-// came from a trunk rather than an off-trunk branch.
+// probeBranches reads the three endpoints --verify uses to prove a pinned
+// commit came from a trunk rather than an off-trunk branch.
 func probeBranches(ctx context.Context, t *testing.T, p provider.Provider) {
 	t.Helper()
 
@@ -270,8 +271,8 @@ func probeBranches(ctx context.Context, t *testing.T, p provider.Provider) {
 	require.Contains(t, names, branch, "the default branch must appear in the branch listing")
 
 	// A branch tip is by definition reachable from its own branch, which is the
-	// assertion --verify makes of a pinned commit. Using the tip keeps the probe
-	// independent of any particular tag's provenance.
+	// assertion --verify makes of a pinned commit. Using the tip keeps the
+	// probe independent of any particular tag's provenance.
 	tip := branches[slices.Index(names, branch)].Tip
 	reachable, err := checker.Reachable(ctx, resource, branch, tip)
 	require.NoError(t, err)
@@ -318,9 +319,9 @@ const checksumsAsset = "checksums.txt"
 
 // chartRegistry is an OCI chart repository published by the project that owns
 // the charts, on a registry it controls. Deliberately not the Bitnami OCI
-// catalogue: it resolves today, but its classic index is already the deprecation
-// shim this file avoids, and a probe should not sit on a distribution being
-// wound down.
+// catalogue: it resolves today, but its classic index is already the
+// deprecation shim this file avoids, and a probe should not sit on a
+// distribution being wound down.
 const chartRegistry = "oci://ghcr.io/prometheus-community/charts"
 
 // probeChartDigest resolves an OCI chart's manifest digest, the value a

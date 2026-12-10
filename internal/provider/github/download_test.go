@@ -14,8 +14,7 @@ import (
 )
 
 // captureTransport answers every request with a fixed body, recording the
-// request URL
-// and the headers DownloadAsset is expected to set.
+// request URL and the headers DownloadAsset is expected to set.
 func captureTransport(url, auth, accept, cache *string) roundTripFunc {
 	return func(req *http.Request) (*http.Response, error) {
 		*url = req.URL.String()

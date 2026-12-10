@@ -194,8 +194,8 @@ func TestTokenKeyReusedAcrossRepos(t *testing.T) {
 	})
 
 	client := newClient(transport)
-	// The shared challenge advertises a fixed scope, so two distinct repos map to
-	// the same token key: the second reuses the cached token entry.
+	// The shared challenge advertises a fixed scope, so two distinct repos map
+	// to the same token key: the second reuses the cached token entry.
 	repoA := oci.Repo{Host: "registry.example.com", Repository: "team/a"}
 	repoB := oci.Repo{Host: "registry.example.com", Repository: "team/b"}
 

@@ -12,10 +12,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// fixtureProvider serves testdata/index.json for every request. The fixture is a
-// real, verbatim slice of nodejs.org/dist/index.json - currents and four LTS
-// codenames, with the full field set (files, npm, v8, security, ...) the provider
-// ignores - so the tests exercise the actual shape of the data.
+// fixtureProvider serves testdata/index.json for every request. The fixture is
+// a real, verbatim slice of nodejs.org/dist/index.json - currents and four LTS
+// codenames, with the full field set (files, npm, v8, security, ...) the
+// provider ignores - so the tests exercise the actual shape of the data.
 func fixtureProvider(t *testing.T) *node.Provider {
 	t.Helper()
 	body, err := os.ReadFile(filepath.Join("testdata", "index.json"))

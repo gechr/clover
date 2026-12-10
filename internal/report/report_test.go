@@ -45,10 +45,11 @@ func TestRun(t *testing.T) {
 	)
 }
 
-// TestRunReportsWrittenValue confirms a change reports the value actually written
-// to the line (Written) - here a variant stripped to plain - not the raw resolved
-// candidate, so the preview matches the file. It falls back to Resolved when no
-// Written value was recorded (a follower projecting its value verbatim).
+// TestRunReportsWrittenValue confirms a change reports the value actually
+// written to the line (Written) - here a variant stripped to plain - not the
+// raw resolved candidate, so the preview matches the file. It falls back to
+// Resolved when no Written value was recorded (a follower projecting its value
+// verbatim).
 func TestRunReportsWrittenValue(t *testing.T) {
 	written := result("app.txt", 0)
 	written.Current, written.Resolved, written.Written, written.Changed = "1.20.0", "1.31.2-alpine", "1.31.2", true

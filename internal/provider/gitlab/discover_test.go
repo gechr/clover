@@ -38,8 +38,8 @@ func resourceFor(t *testing.T, p *gitlab.Provider, pairs ...directive.KV) provid
 	return res
 }
 
-// newProvider returns a provider whose transport serves the given body for every
-// request, recording the requests it receives.
+// newProvider returns a provider whose transport serves the given body for
+// every request, recording the requests it receives.
 func newProvider(body string, seen *[]*http.Request) *gitlab.Provider {
 	return gitlab.New(gitlab.WithTransport(
 		roundTripFunc(func(req *http.Request) (*http.Response, error) {
@@ -77,8 +77,9 @@ func TestDiscoverTagsRequest(t *testing.T) {
 	require.Equal(t, "desc", seen[0].URL.Query().Get("sort"))
 }
 
-// TestDiscoverTagsQualifierFiltersServerSide covers the qualifier hint: a hinted
-// lookup narrows the tag listing with search=, an unhinted one stays unfiltered.
+// TestDiscoverTagsQualifierFiltersServerSide covers the qualifier hint: a
+// hinted lookup narrows the tag listing with search=, an unhinted one stays
+// unfiltered.
 func TestDiscoverTagsQualifierFiltersServerSide(t *testing.T) {
 	t.Parallel()
 
@@ -151,8 +152,8 @@ func TestDiscoverTagsCandidate(t *testing.T) {
 }
 
 // TestDiscoverTagsNullCreatedAt covers a tag whose created_at is null (a
-// lightweight tag): PublishedAt is the zero time, so cooldown is inert rather than
-// reading the tag as falsely old from the commit date.
+// lightweight tag): PublishedAt is the zero time, so cooldown is inert rather
+// than reading the tag as falsely old from the commit date.
 func TestDiscoverTagsNullCreatedAt(t *testing.T) {
 	t.Parallel()
 

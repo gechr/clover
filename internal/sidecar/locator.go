@@ -40,8 +40,8 @@ func NewLocator(lines []string) *Locator {
 // Locate resolves one entry's target line via its locator. An entry must carry
 // find or jq (neither present is a hard error). jq resolves the line by JSON
 // path - robust against a duplicated version string or reordered keys - and a
-// composing find then refines the region within that line at rewrite time;
-// find alone scans for the single line whose content matches a glob or /regex/.
+// composing find then refines the region within that line at rewrite time; find
+// alone scans for the single line whose content matches a glob or /regex/.
 func (l *Locator) Locate(d directive.Directive) (int, error) {
 	jqExpr, hasJQ := d.Get(constant.DirectiveJQ)
 	find, hasFind := d.Get(constant.DirectiveFind)
@@ -102,8 +102,8 @@ func (l *Locator) locateJQ(expr string) (int, error) {
 }
 
 // jqPath reduces a locator expression to the single concrete path it selects,
-// by wrapping it in path(...) and running it over the decoded document. Zero
-// or many matches are clear errors.
+// by wrapping it in path(...) and running it over the decoded document. Zero or
+// many matches are clear errors.
 func (l *Locator) jqPath(expr string) ([]any, error) {
 	input, err := l.decodedInput()
 	if err != nil {
@@ -141,8 +141,8 @@ func (l *Locator) jqPath(expr string) ([]any, error) {
 	}
 }
 
-// joined is the target's lines rejoined into the byte source the walks
-// descend, so offsets map back to line indices consistently with scan's split.
+// joined is the target's lines rejoined into the byte source the walks descend,
+// so offsets map back to line indices consistently with scan's split.
 func (l *Locator) joined() []byte {
 	if l.source == nil {
 		l.source = []byte(strings.Join(l.lines, "\n"))
@@ -150,8 +150,8 @@ func (l *Locator) joined() []byte {
 	return l.source
 }
 
-// docIndex is the document's byte-offset index, built by a single walk on
-// first use.
+// docIndex is the document's byte-offset index, built by a single walk on first
+// use.
 func (l *Locator) docIndex() (*docIndex, error) {
 	if !l.indexed {
 		l.indexed = true

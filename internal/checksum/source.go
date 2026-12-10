@@ -203,7 +203,8 @@ func (r *Resolver) verify(ctx context.Context, req Request) (string, error) {
 }
 
 // matchAsset picks the single asset matching req.Pattern, ignoring checksum and
-// signature siblings so a pattern does not also match a .sha256 next to its asset.
+// signature siblings so a pattern does not also match a .sha256 next to its
+// asset.
 func matchAsset(req Request) (model.Asset, error) {
 	if req.Pattern == "" {
 		return model.Asset{}, fmt.Errorf(

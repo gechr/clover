@@ -10,13 +10,13 @@ import (
 )
 
 // Task is a node in the follow-edge dependency graph: an optional ID others may
-// follow, the ID it follows (From, empty when independent), and the work to run.
-// Run is provider-agnostic - the pipeline supplies a closure that resolves a
-// producer or a follower - so the scheduler stays a pure graph executor.
+// follow, the ID it follows (From, empty when independent), and the work to
+// run. Run is provider-agnostic - the pipeline supplies a closure that resolves
+// a producer or a follower - so the scheduler stays a pure graph executor.
 //
 // ID and From may be opaque, namespaced keys; Label and FromLabel are their
-// human-readable forms used in skip reasons so an internal key never reaches the
-// user. Each defaults to its key when unset.
+// human-readable forms used in skip reasons so an internal key never reaches
+// the user. Each defaults to its key when unset.
 type Task struct {
 	ID        string
 	From      string
@@ -43,9 +43,9 @@ type Result struct {
 
 // Execute runs tasks honoring their from-edges: a task runs only after the task
 // it follows has succeeded. Independent tasks run first, up to workers at a
-// time; followers run in later waves. A task whose dependency fails, is unknown,
-// or lies on a cycle is skipped rather than aborting the run, so one bad marker
-// never sinks the rest. Results are returned in input order.
+// time; followers run in later waves. A task whose dependency fails, is
+// unknown, or lies on a cycle is skipped rather than aborting the run, so one
+// bad marker never sinks the rest. Results are returned in input order.
 func Execute(ctx context.Context, tasks []Task, workers int) []Result {
 	results := xslices.Map(tasks, func(t Task) Result { return Result{ID: t.ID} })
 	if len(tasks) == 0 {
@@ -142,7 +142,8 @@ func analyze(tasks []Task) ([]int, []string) {
 }
 
 // waves groups the schedulable tasks by depth in the from-chain, so wave n
-// depends only on waves before it. Unschedulable tasks (reason set) are omitted.
+// depends only on waves before it. Unschedulable tasks (reason set) are
+// omitted.
 func waves(parent []int, reason []string) [][]int {
 	var depth func(i int) int
 	depth = func(i int) int {

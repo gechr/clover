@@ -40,6 +40,12 @@ FROM ghcr.io/owner/app:1.4.0
 
 An explicit `registry` always wins, so a repository path that genuinely starts with a dotted segment can still be addressed by setting `registry`.
 
+## Tag dates and cooldown
+
+Docker Hub and public `quay.io` tags are listed through each site's web API, which dates every tag with the time it was assigned to its current image, so [`cooldown`](cooldown.md) applies to them. Re-pushing, moving or restoring a tag resets its date. Other registries are listed through the OCI registry API, which carries no dates, so a marker with a cooldown on one of them is skipped with a warning.
+
+The Quay API is read anonymously, so a private `quay.io` repository falls back to the registry API with your `docker login` credentials. Its tags still resolve, but undated.
+
 ## Pinning a platform's digest
 
 By default a digest pin resolves the multi-arch *index* digest, so the pin works on every architecture that pulls it. Set `platform` to pin one platform's manifest digest instead, the one `docker pull --platform <os/arch>` would resolve.

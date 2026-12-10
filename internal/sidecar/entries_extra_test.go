@@ -17,8 +17,8 @@ func TestEntriesInvalidYAML(t *testing.T) {
 	require.Error(t, err)
 }
 
-// TestEntriesWhitespaceOnly confirms whitespace-only input parses to no node and
-// yields no entries without error.
+// TestEntriesWhitespaceOnly confirms whitespace-only input parses to no node
+// and yields no entries without error.
 func TestEntriesWhitespaceOnly(t *testing.T) {
 	t.Parallel()
 

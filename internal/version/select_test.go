@@ -119,8 +119,8 @@ func TestSelectAssetNoneMatch(t *testing.T) {
 func TestSelectAssetAndsWithExclude(t *testing.T) {
 	t.Parallel()
 
-	// asset and exclude both narrow: 1.4.0 has the asset but is excluded by tag,
-	// so the older 1.2.0 wins.
+	// asset and exclude both narrow: 1.4.0 has the asset but is excluded by
+	// tag, so the older 1.2.0 wins.
 	cands := []cand{
 		{tag: "1.2.0", assets: []string{"app_linux.tar.gz"}},
 		{tag: "1.4.0", assets: []string{"app_linux.tar.gz"}},
@@ -174,7 +174,8 @@ func TestSelectReasonReportsBinding(t *testing.T) {
 	t.Parallel()
 
 	cur, _ := version.Parse("2.0.0")
-	// Both candidates are older than current, so downgrade is the binding reason.
+	// Both candidates are older than current, so downgrade is the binding
+	// reason.
 	_, reason, ok := version.SelectReason(cur, candidates("1.0.0", "1.1.0"), attrsOf)
 	require.False(t, ok)
 	require.Equal(t, version.ReasonDowngrade, reason)
@@ -189,9 +190,9 @@ func TestSelectReasonReportsBinding(t *testing.T) {
 func TestSelectReasonReportsBindingNotMostNumerous(t *testing.T) {
 	t.Parallel()
 
-	// Two tags fail the include filter and only one reaches the prerelease gate.
-	// The binding reason is the furthest a candidate got - prerelease - not the
-	// more numerous include/exclude rejection.
+	// Two tags fail the include filter and only one reaches the prerelease
+	// gate. The binding reason is the furthest a candidate got - prerelease -
+	// not the more numerous include/exclude rejection.
 	keep := version.WithInclude(func(tag string) bool { return strings.HasSuffix(tag, "-ent") })
 	_, reason, ok := version.SelectReason(
 		nil,
@@ -232,8 +233,8 @@ func TestSelectSchemeGuard(t *testing.T) {
 	require.True(t, ok)
 	require.Equal(t, "7.4.9", got.tag, "precision difference is not a scheme mismatch")
 
-	// WithBareMajor declares a single-number line a major pin (a mise
-	// node = "24"), so dotted candidates stay eligible and the newest wins.
+	// WithBareMajor declares a single-number line a major pin (a mise node =
+	// "24"), so dotted candidates stay eligible and the newest wins.
 	cur = mustParse(t, "24")
 	got, ok = version.Select(
 		cur,
@@ -294,8 +295,8 @@ func TestSelectPrereleaseFlag(t *testing.T) {
 	require.True(t, ok)
 	require.Equal(t, "1.2.0", got.tag, "flagged prerelease excluded despite a clean tag")
 
-	// The flag is additive: a structural -rc prerelease is still excluded with no
-	// flag set, so an unflagged rc release does not slip through.
+	// The flag is additive: a structural -rc prerelease is still excluded with
+	// no flag set, so an unflagged rc release does not slip through.
 	cands = []cand{{tag: "1.2.0"}, {tag: "1.3.0-rc1"}}
 	got, ok = version.Select(nil, cands, attrsOf)
 	require.True(t, ok)
@@ -358,8 +359,8 @@ func TestSelectBehindRespectsDowngrade(t *testing.T) {
 	current, err := version.Parse("1.4.0") // already on the newest
 	require.NoError(t, err)
 
-	// behind would step below current, which is a downgrade: refused by default so
-	// a manual bump is never silently reverted.
+	// behind would step below current, which is a downgrade: refused by default
+	// so a manual bump is never silently reverted.
 	_, ok := version.Select(current, cands, attrsOf, version.WithBehind(1))
 	require.False(t, ok, "behind must not downgrade a current pin")
 
@@ -421,10 +422,10 @@ func TestSelectCooldown(t *testing.T) {
 func TestSelectTieBreakPrefersMoreSpecific(t *testing.T) {
 	t.Parallel()
 
-	// v7 and v7.0.0 are semver-equal; the tie-break prefers the more specific tag
-	// (more numeric components), deterministically regardless of input order. The
-	// precise, immutable v7.0.0 outranks a floating v7 that points at the same
-	// commit, so the pin is documented with the exact release.
+	// v7 and v7.0.0 are semver-equal; the tie-break prefers the more specific
+	// tag (more numeric components), deterministically regardless of input
+	// order. The precise, immutable v7.0.0 outranks a floating v7 that points
+	// at the same commit, so the pin is documented with the exact release.
 	got1, ok := version.Select(nil, candidates("v7", "v7.0.0"), attrsOf)
 	require.True(t, ok)
 	require.Equal(t, "v7.0.0", got1.tag)
@@ -438,9 +439,10 @@ func TestSelectTieBreakEqualPrecisionPrefersShorter(t *testing.T) {
 	t.Parallel()
 
 	// 1.2.3+build and 1.2.3 are semver-equal at equal precision (build metadata
-	// does not affect precedence); the tie-break falls back to the shorter (less
-	// decorated) tag, so a plain tag is never out-ranked by an equal-precision
-	// decorated tag sharing its numeric core (e.g. a stripped docker variant).
+	// does not affect precedence); the tie-break falls back to the shorter
+	// (less decorated) tag, so a plain tag is never out-ranked by an
+	// equal-precision decorated tag sharing its numeric core (e.g. a stripped
+	// docker variant).
 	got, ok := version.Select(nil, candidates("1.2.3+build", "1.2.3"), attrsOf)
 	require.True(t, ok)
 	require.Equal(t, "1.2.3", got.tag)

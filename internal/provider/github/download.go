@@ -17,8 +17,8 @@ import (
 // repository's download where the browser URL 404s; anonymously the browser URL
 // is fetched directly. The bearer is attached only when the API URL shares the
 // host's API origin, so a forged asset URL cannot redirect the token, and any
-// redirect off that origin (the CDN, a subdomain, a scheme downgrade) drops
-// the header.
+// redirect off that origin (the CDN, a subdomain, a scheme downgrade) drops the
+// header.
 func (p *Provider) DownloadAsset(
 	ctx context.Context,
 	r provider.Resource,

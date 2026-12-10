@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// claimSkips returns the claim-pass skips among a file's diagnostics, which also
-// carry unrelated shape skips (a bare FROM with no tag).
+// claimSkips returns the claim-pass skips among a file's diagnostics, which
+// also carry unrelated shape skips (a bare FROM with no tag).
 func claimSkips(skips []mode.AnnotateSkip) []string {
 	var reasons []string
 	for _, skip := range skips {
@@ -40,11 +40,11 @@ const pairDockerfile = "FROM alpine\n" +
 const followerComment = "# clover: from=go value=sha256 pattern=go<version>.linux-amd64.tar.gz"
 
 // Two files pairing the same tool both want `id=go`, and the parallel phase
-// proposes each blind to the other. The claim pass settles it in path order: the
-// first file keeps the pair, the second is annotated bare - its version stays
-// tracked - and its follower is dropped with a reason naming the holder. Nothing
-// annotate writes may fail the very next lint, so which file wins must not
-// depend on scheduling.
+// proposes each blind to the other. The claim pass settles it in path order:
+// the first file keeps the pair, the second is annotated bare - its version
+// stays tracked - and its follower is dropped with a reason naming the holder.
+// Nothing annotate writes may fail the very next lint, so which file wins must
+// not depend on scheduling.
 func TestAnnotateClaimsPairIDsInPathOrder(t *testing.T) {
 	root := annotateTree(t, map[string]string{
 		"a/Dockerfile": pairDockerfile,
@@ -94,12 +94,13 @@ func TestAnnotateSeedsClaimsFromWrittenIDs(t *testing.T) {
 		claimSkips(first.Skips))
 }
 
-// An id nobody holds is claimed for the follower's own file rather than dropping
-// the change: the pairing guarantees the producer is in this same file, just
-// already annotated - the shape last week's version-variable feature wrote, so
-// this is the common upgrade path. A bare `@clover` producer re-infers the id at
-// bind, and the hand-written form of this exact follower lints clean; dropping it
-// left the sum line untracked while reporting the file fully annotated.
+// An id nobody holds is claimed for the follower's own file rather than
+// dropping the change: the pairing guarantees the producer is in this same
+// file, just already annotated - the shape last week's version-variable feature
+// wrote, so this is the common upgrade path. A bare `@clover` producer
+// re-infers the id at bind, and the hand-written form of this exact follower
+// lints clean; dropping it left the sum line untracked while reporting the file
+// fully annotated.
 func TestAnnotateClaimsUnheldIDForGovernedBareProducer(t *testing.T) {
 	root := annotateTree(t, map[string]string{
 		"Dockerfile": "FROM alpine\n" +
@@ -116,10 +117,11 @@ func TestAnnotateClaimsUnheldIDForGovernedBareProducer(t *testing.T) {
 	require.Empty(t, claimSkips(summary.Files[0].Skips))
 }
 
-// Two files both in the governed-bare shape contend for the unheld id: the first
-// in path order claims it and keeps its follower, the second drops - at bind the
-// zero-written collision hands the id to the same first-in-path-order publisher,
-// so the kept follower binds in-file and the outcome matches the runtime tier.
+// Two files both in the governed-bare shape contend for the unheld id: the
+// first in path order claims it and keeps its follower, the second drops - at
+// bind the zero-written collision hands the id to the same first-in-path-order
+// publisher, so the kept follower binds in-file and the outcome matches the
+// runtime tier.
 func TestAnnotateUnheldIDClaimIsPathOrdered(t *testing.T) {
 	governedBare := "FROM alpine\n" +
 		"# @clover\n" +

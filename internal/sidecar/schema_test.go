@@ -22,9 +22,9 @@ func TestMain(m *testing.M) {
 
 // TestSchemaCoversEveryDirectiveKey is the drift guard: the sidecar schema's
 // property list must equal the directive vocabulary a sidecar entry may carry -
-// the common keys, every registered provider's keys, and the jq locator. A new or
-// renamed key fails this test until the schema is updated, so the published schema
-// can never silently fall behind the grammar.
+// the common keys, every registered provider's keys, and the jq locator. A new
+// or renamed key fails this test until the schema is updated, so the published
+// schema can never silently fall behind the grammar.
 func TestSchemaCoversEveryDirectiveKey(t *testing.T) {
 	want := map[string]bool{constant.DirectiveJQ: true}
 	for _, key := range directive.CommonKeys() {
@@ -53,8 +53,8 @@ func TestSchemaCoversEveryDirectiveKey(t *testing.T) {
 
 // TestSchemaValidatesWorkedExample confirms the documented Biome sidecar - the
 // worked example in docs/sidecar.md - validates against the schema, and that an
-// unknown key and a locator-less entry are both rejected, so the schema actually
-// enforces what the docs promise.
+// unknown key and a locator-less entry are both rejected, so the schema
+// actually enforces what the docs promise.
 func TestSchemaValidatesWorkedExample(t *testing.T) {
 	schema := compileSchema(t)
 

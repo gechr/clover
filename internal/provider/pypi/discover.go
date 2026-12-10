@@ -23,8 +23,8 @@ const (
 	// host is the web origin for PyPI, used as the Describe label root and the
 	// Linker URL host.
 	host = "pypi.org"
-	// apiPath is the JSON API root: apiPath/<package>/json returns the package's
-	// whole release history in one response.
+	// apiPath is the JSON API root: apiPath/<package>/json returns the
+	// package's whole release history in one response.
 	apiPath = "https://pypi.org/pypi/"
 	// projectPath is the project-page root the Linker builds from.
 	projectPath = "https://pypi.org/project/"
@@ -37,8 +37,8 @@ type listing struct {
 }
 
 // file is the subset of an uploaded file's record the provider reads: the
-// upload time feeds cooldown, the yanked flag drops withdrawn versions, and
-// the filename plus sha256 digest surface as an asset.
+// upload time feeds cooldown, the yanked flag drops withdrawn versions, and the
+// filename plus sha256 digest surface as an asset.
 type file struct {
 	Filename   string            `json:"filename"`
 	URL        string            `json:"url"`
@@ -56,8 +56,8 @@ type digests struct {
 // Discover lists a package's candidate versions, reading the JSON API in one
 // fetch. The API returns the whole release history in a single response, so
 // there is no pagination and nothing is ever left unread - --deep has no work
-// to do here. The map arrives unordered, so candidates are sorted naturally
-// for a deterministic listing.
+// to do here. The map arrives unordered, so candidates are sorted naturally for
+// a deterministic listing.
 func (p *Provider) Discover(ctx context.Context, r provider.Resource) ([]model.Candidate, error) {
 	res, ok := r.(resource)
 	if !ok {
@@ -130,8 +130,8 @@ func (p *Provider) fetch(ctx context.Context, name string) (map[string][]file, e
 // go-version can parse and order: the base padded to three segments with the
 // post number appended as a fourth (1.0.0.1), which sorts after the base
 // release and before its next patch release - distinct from a real 1.0.1, so a
-// post-release can never compare equal to (or admit a constraint meant for)
-// the following release. Everything else is returned unchanged - a dashless
+// post-release can never compare equal to (or admit a constraint meant for) the
+// following release. Everything else is returned unchanged - a dashless
 // prerelease already parses, and a .dev suffix or epoch stays unsupported. The
 // raw spelling is kept as the candidate's Version, so the line is still
 // rewritten to the real PyPI version.
@@ -156,8 +156,8 @@ func alive(files []file) []file {
 }
 
 // candidate builds a model.Candidate from a version, its parse, and its live
-// files. Version is the parsed semver's canonical form, which restores the
-// dash a PEP 440 prerelease omits (0.5.30rc1 -> 0.5.30-rc1) so it orders and
+// files. Version is the parsed semver's canonical form, which restores the dash
+// a PEP 440 prerelease omits (0.5.30rc1 -> 0.5.30-rc1) so it orders and
 // scheme-matches like any other prerelease; the raw PyPI form stays on Ref.
 // PublishedAt is the earliest upload time for cooldown, and each file surfaces
 // as an asset with its sha256 digest, letting a follower source a checksum
