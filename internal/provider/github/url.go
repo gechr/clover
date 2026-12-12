@@ -15,6 +15,7 @@ func (p *Provider) URL(r provider.Resource, c model.Candidate) string {
 	if !ok || c.Ref == "" {
 		return ""
 	}
+	//nolint:gosec // Builds a web link, not a filesystem path.
 	link, err := url.JoinPath("https://"+res.host, res.owner, res.name, "releases", "tag", c.Ref)
 	if err != nil {
 		return ""

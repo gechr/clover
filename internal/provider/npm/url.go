@@ -21,6 +21,7 @@ func (p *Provider) URL(r provider.Resource, c model.Candidate) string {
 	if !ok || ref == "" || res.registry != registryURL {
 		return ""
 	}
+	//nolint:gosec // Builds a web link, not a filesystem path.
 	link, err := url.JoinPath(constant.SchemeHTTPS+"www."+host, "package", res.pkg, "v", ref)
 	if err != nil {
 		return ""

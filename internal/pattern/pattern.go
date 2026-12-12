@@ -77,7 +77,7 @@ var token = regexp.MustCompile(`<[a-z0-9]+(?:\.[a-z0-9]+)*>`)
 type Pattern struct {
 	kind   Kind
 	raw    string
-	glob   glob.Glob      // whole-string matcher (KindGlob)
+	glob   *glob.Pattern  // whole-string matcher (KindGlob)
 	re     *regexp.Regexp // unanchored: /regex/ (KindRegex), else the glob's capture regex
 	tokens Tokens         // capture-group token names in order; nil for KindRegex
 }
