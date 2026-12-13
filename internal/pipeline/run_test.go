@@ -928,6 +928,67 @@ func TestRunPopulatesSha256PlaceholderWhenVersionUnchanged(t *testing.T) {
 	require.Equal(t, "SHA256="+sum, follower.NewLine)
 }
 
+// The sha256 of "" and of "abc", each as the hex sum a checksums file publishes
+// and as the SRI hash a line may hold instead.
+const (
+	emptySRI = "sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU="
+	abcHex   = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+	abcSRI   = "sha256-ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0="
+)
+
+func TestRunWritesSha256FollowerAsSRI(t *testing.T) {
+	provider.Register(
+		fakeProvider{name: "holdfake", candidates: []model.Candidate{candidate(t, "1.2.0")}},
+	)
+
+	dir, hit := sha256FollowerEnv(t, "1.0.0", emptySRI, abcHex)
+
+	files, err := pipeline.Run(context.Background(), []string{dir})
+	require.NoError(t, err)
+
+	follower := sha256Result(t, files)
+	require.NoError(t, follower.Err)
+	require.True(t, *hit)
+	require.True(t, follower.Changed)
+	require.Equal(t, "SHA256="+abcSRI, follower.NewLine, "an SRI line keeps its spelling")
+	require.Equal(t, emptySRI, follower.Current)
+	require.Equal(t, abcSRI, follower.Written, "the report shows the SRI hash written")
+}
+
+func TestRunHoldsSRIWhenVersionUnchanged(t *testing.T) {
+	provider.Register(
+		fakeProvider{name: "holdfake", candidates: []model.Candidate{candidate(t, "1.2.0")}},
+	)
+
+	dir, hit := sha256FollowerEnv(t, "1.2.0", emptySRI, abcHex)
+
+	files, err := pipeline.Run(context.Background(), []string{dir})
+	require.NoError(t, err)
+
+	follower := sha256Result(t, files)
+	require.NoError(t, follower.Err)
+	require.False(t, follower.Changed, "an unchanged version holds its pinned SRI hash")
+	require.Equal(t, "SHA256="+emptySRI, follower.NewLine)
+	require.False(t, *hit)
+}
+
+func TestRunPopulatesSRIPlaceholderWhenVersionUnchanged(t *testing.T) {
+	provider.Register(
+		fakeProvider{name: "holdfake", candidates: []model.Candidate{candidate(t, "1.2.0")}},
+	)
+
+	zeroSRI := "sha256-" + strings.Repeat("A", 43) + "="
+	dir, _ := sha256FollowerEnv(t, "1.2.0", zeroSRI, abcHex)
+
+	files, err := pipeline.Run(context.Background(), []string{dir})
+	require.NoError(t, err)
+
+	follower := sha256Result(t, files)
+	require.NoError(t, follower.Err)
+	require.True(t, follower.Changed, "an all-zero SRI hash is unpinned and populates")
+	require.Equal(t, "SHA256="+abcSRI, follower.NewLine)
+}
+
 func TestRunHoldsSha256AcrossVersionPrefix(t *testing.T) {
 	// The line carries a "v" prefix while the candidate is bare: the hold must
 	// normalize the prefix, or a raw == would treat them as a version change.
@@ -1019,6 +1080,31 @@ func TestRunHoldsCommitWhenVersionUnchanged(t *testing.T) {
 		require.Empty(t, files[1].Results[0].Moved,
 			"a re-pinned commit reports no held move")
 	})
+}
+
+// A commit follower over an SRI line is refused before the hold runs: compared
+// against an SRI hash, every commit would look like a moved tag.
+func TestRunRefusesCommitFollowerOnSRI(t *testing.T) {
+	const moved = "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"
+	provider.Register(fakeProvider{name: "holdcommit", candidates: []model.Candidate{
+		{Version: "2.0.0", Semver: mustSemver(t, "2.0.0"), Commit: moved},
+	}})
+	dir := write(t, map[string]string{
+		"a.txt": "# clover: provider=holdcommit repository=x/y id=app\nlead: 2.0.0\n",
+		"b.txt": "# clover: from=app value=commit\nhash: " + emptySRI + "\n",
+	})
+
+	files, err := pipeline.Run(context.Background(), []string{dir})
+	require.NoError(t, err)
+
+	follower := files[1].Results[0]
+	require.EqualError(
+		t,
+		follower.Err,
+		"the target line holds an SRI hash, which a commit cannot fill",
+	)
+	require.False(t, follower.Changed)
+	require.Empty(t, follower.Moved, "a refused line reports no moved commit")
 }
 
 // A floating producer (track=) is expected to move, so a held follower of it

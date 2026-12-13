@@ -397,7 +397,7 @@ var routes = []route{
 		// claim a follower's own target line. Auto-detection is unaffected
 		// either way, since [Table.Infer] skips routes carrying no inference.
 		when:     conditions{value: constant.ValueCommit},
-		rewriter: NewHash(),
+		rewriter: NewCommitHash(),
 	},
 	{
 		when:     conditions{value: constant.ValueSha256},

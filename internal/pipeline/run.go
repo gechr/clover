@@ -1732,8 +1732,12 @@ func (p *plan) producerFloating(from string) bool {
 
 // unpinnedDigest reports whether s is an empty or all-zero digest - the
 // conventional placeholder for a value not yet pinned, which carries nothing to
-// protect and so always populates.
+// protect and so always populates. An SRI hash is judged by the sum it
+// encodes, so its all-zero spelling (sha256-AAAA…=) is a placeholder too.
 func unpinnedDigest(s string) bool {
+	if sum, ok := match.SRIHex(s); ok {
+		s = sum
+	}
 	return s == "" || strings.Trim(s, "0") == ""
 }
 
