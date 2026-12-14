@@ -16,7 +16,7 @@ version: 2.40.0
 checksum: 17f3c21f3f4c3b0175a9a0ee8f8e42e36f58e2713de81440ea9c0cb94c5a08a8
 ```
 
-A sha256 is written in the spelling the line already uses: a [Subresource Integrity](https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity) hash (`sha256-` followed by base64) stays SRI.
+A sha256 is written in the spelling the line already uses: upper-case hex stays upper-case, and a [Subresource Integrity](https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity) hash (`sha256-` followed by base64) stays SRI.
 
 An all-zero sum in either spelling (`000…` or `sha256-AAA…=`) is a placeholder, so a new pin can start as one and be filled on the next run.
 

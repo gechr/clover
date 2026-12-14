@@ -61,6 +61,30 @@ func TestHashRender(t *testing.T) {
 			resolved: abcHex,
 			want:     "hash: " + abcSRI,
 		},
+		{
+			name:     "upper-case sha256 keeps its case",
+			line:     "SHA256=" + strings.ToUpper(emptyHex),
+			resolved: abcHex,
+			want:     "SHA256=" + strings.ToUpper(abcHex),
+		},
+		{
+			name:     "upper-case commit keeps its case",
+			line:     "rev: " + strings.Repeat("C", 40),
+			resolved: new40,
+			want:     "rev: " + strings.ToUpper(new40),
+		},
+		{
+			name:     "mixed-case hex takes the resolved spelling",
+			line:     "SUM=" + strings.ToUpper(emptyHex[:32]) + emptyHex[32:],
+			resolved: abcHex,
+			want:     "SUM=" + abcHex,
+		},
+		{
+			name:     "all-digit hex takes the resolved spelling",
+			line:     "SUM=" + strings.Repeat("1", 64),
+			resolved: abcHex,
+			want:     "SUM=" + abcHex,
+		},
 	}
 
 	rw := match.NewHash()
@@ -211,6 +235,17 @@ func TestHashLocateRefusesOtherSRIAlgorithms(t *testing.T) {
 			tt.line,
 		)
 	}
+}
+
+func TestHashUpperHexRendered(t *testing.T) {
+	t.Parallel()
+
+	located, err := match.NewHash().Locate("SUM=" + strings.ToUpper(emptyHex))
+	require.NoError(t, err)
+
+	renderer, ok := located.(match.Renderer)
+	require.True(t, ok)
+	require.Equal(t, strings.ToUpper(abcHex), renderer.Rendered(model.Candidate{Version: abcHex}))
 }
 
 func TestHashSRIKeepsAlgorithmCase(t *testing.T) {

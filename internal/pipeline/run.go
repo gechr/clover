@@ -1707,7 +1707,8 @@ func (p *plan) holdFollower(i int, m Marker, line string, located match.Location
 // version (the supply-chain signal worth warning on), but expected for a
 // floating producer (track=), which is exempted. The producer already peeled
 // the tag to its commit during discovery, so the comparison costs no extra
-// fetch.
+// fetch. Hex carries no meaning in its case, so an upper-case pin of the same
+// commit is unchanged.
 func (p *plan) movedCommit(m Marker, current string) string {
 	if m.Value != constant.ValueCommit {
 		return ""
@@ -1716,7 +1717,7 @@ func (p *plan) movedCommit(m Marker, current string) string {
 		return ""
 	}
 	entry, ok := p.registry.Get(m.From)
-	if !ok || entry.New.Commit == "" || entry.New.Commit == current {
+	if !ok || entry.New.Commit == "" || strings.EqualFold(entry.New.Commit, current) {
 		return ""
 	}
 	return entry.New.Commit

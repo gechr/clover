@@ -19,7 +19,8 @@ const (
 // Hash rewrites a follower's commit or sha256 line by swapping the existing
 // hash for the resolved one. It locates by shape (a 40- or 64-char hex run, or
 // a sha256 SRI hash), so it needs no anchor. The resolved value is spliced in
-// the spelling the line already uses: verbatim over hex, re-encoded over SRI.
+// the spelling the line already uses: re-encoded over SRI, upper-cased over
+// upper-case hex, and verbatim otherwise.
 type Hash struct {
 	commit bool // a commit follower, which an SRI hash cannot hold
 }
@@ -126,8 +127,9 @@ func (l hashLocated) Render(line string, candidate model.Candidate) (string, boo
 }
 
 // Rendered reports the hash text written for candidate, so a run reports the
-// SRI spelling it wrote rather than the hex sum it resolved. An unencodable
-// value falls back to the raw version (Render reports the error).
+// spelling it wrote (SRI, upper-case hex) rather than the hex sum it resolved.
+// An unencodable value falls back to the raw version (Render reports the
+// error).
 func (l hashLocated) Rendered(candidate model.Candidate) string {
 	if value, err := l.encode(candidate.Version); err == nil {
 		return value
@@ -135,9 +137,21 @@ func (l hashLocated) Rendered(candidate model.Candidate) string {
 	return candidate.Version
 }
 
+// encode spells value as the current hash is spelled: re-encoded over an SRI
+// hash, upper-cased over upper-case hex, and verbatim otherwise.
 func (l hashLocated) encode(value string) (string, error) {
-	if !l.sri {
+	switch {
+	case l.sri:
+		return toSRI(l.raw, value)
+	case isUpperHex(l.raw):
+		return strings.ToUpper(value), nil
+	default:
 		return value, nil
 	}
-	return toSRI(l.raw, value)
+}
+
+// isUpperHex reports whether hex s is spelled upper-case: it has an A-F letter
+// and no a-f one. All digits carry no case, so they keep the resolved spelling.
+func isUpperHex(s string) bool {
+	return strings.ContainsAny(s, "ABCDEF") && !strings.ContainsAny(s, "abcdef")
 }

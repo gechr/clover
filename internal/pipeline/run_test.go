@@ -989,6 +989,27 @@ func TestRunPopulatesSRIPlaceholderWhenVersionUnchanged(t *testing.T) {
 	require.Equal(t, "SHA256="+abcSRI, follower.NewLine)
 }
 
+// An upper-case sum keeps its case, so --force re-pinning the same sum is a
+// clean no-op rather than a case-only rewrite.
+func TestRunForceKeepsUpperHexSum(t *testing.T) {
+	provider.Register(
+		fakeProvider{name: "holdfake", candidates: []model.Candidate{candidate(t, "1.2.0")}},
+	)
+
+	upper := strings.ToUpper(abcHex)
+	dir, hit := sha256FollowerEnv(t, "1.2.0", upper, abcHex)
+
+	files, err := pipeline.Run(context.Background(), []string{dir}, pipeline.WithForce(new(true)))
+	require.NoError(t, err)
+
+	follower := sha256Result(t, files)
+	require.NoError(t, follower.Err)
+	require.True(t, *hit, "--force fetched the sum")
+	require.False(t, follower.Changed, "the same sum in the line's case is no change")
+	require.Equal(t, "SHA256="+upper, follower.NewLine)
+	require.Equal(t, upper, follower.Written)
+}
+
 func TestRunHoldsSha256AcrossVersionPrefix(t *testing.T) {
 	// The line carries a "v" prefix while the candidate is bare: the hold must
 	// normalize the prefix, or a raw == would treat them as a version change.
@@ -1105,6 +1126,44 @@ func TestRunRefusesCommitFollowerOnSRI(t *testing.T) {
 	)
 	require.False(t, follower.Changed)
 	require.Empty(t, follower.Moved, "a refused line reports no moved commit")
+}
+
+// A held commit pin is compared without regard to case: the same commit spelled
+// upper-case is not a moved tag, while a genuinely different one still is.
+func TestRunHeldUpperCommitMovedIgnoresCase(t *testing.T) {
+	const upstream = "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"
+
+	tests := []struct {
+		name   string
+		pinned string
+		moved  string
+	}{
+		{name: "same commit", pinned: strings.ToUpper(upstream), moved: ""},
+		{name: "different commit", pinned: strings.Repeat("A", 40), moved: upstream},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cand := candidate(t, "2.0.0")
+			cand.Commit = upstream
+			provider.Register(
+				fakeProvider{name: "holdcommit", candidates: []model.Candidate{cand}},
+			)
+			dir := write(t, map[string]string{
+				"a.txt": "# clover: provider=holdcommit repository=x/y id=app\nlead: 2.0.0\n",
+				"b.txt": "# clover: from=app value=commit\nrev: " + tt.pinned + "\n",
+			})
+
+			files, err := pipeline.Run(context.Background(), []string{dir})
+			require.NoError(t, err)
+
+			follower := files[1].Results[0]
+			require.NoError(t, follower.Err)
+			require.False(t, follower.Changed, "an unchanged version holds the pin")
+			require.Equal(t, "rev: "+tt.pinned, follower.NewLine)
+			require.Equal(t, tt.moved, follower.Moved)
+		})
+	}
 }
 
 // A floating producer (track=) is expected to move, so a held follower of it
