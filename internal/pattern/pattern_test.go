@@ -230,3 +230,27 @@ func TestExpand(t *testing.T) {
 	require.True(t, pattern.HasToken("<sha256>"))
 	require.False(t, pattern.HasToken("1.5.0"))
 }
+
+// TestCompileResolved confirms a resolved token matches only its spellings,
+// each taken literally, while an unresolved one still matches any text.
+func TestCompileResolved(t *testing.T) {
+	t.Parallel()
+
+	const raw = "app-<version>-<hex>.tgz"
+	//nolint:exhaustive // only the token under test is resolved.
+	values := pattern.Spellings{pattern.TokenVersion: {"1.*", "a,b"}}
+
+	p, err := pattern.CompileResolved(raw, values)
+	require.NoError(t, err)
+	require.Equal(t, raw, p.String())
+	require.True(t, p.Matches("app-1.*-anything.tgz"))
+	require.True(t, p.Matches("app-a,b-anything.tgz"))
+	require.False(t, p.Matches("app-1.2-anything.tgz"))
+	require.False(t, p.Matches("app-a-anything.tgz"))
+
+	loose, err := pattern.Compile(raw)
+	require.NoError(t, err)
+	require.True(t, loose.Matches("app-1.2-anything.tgz"))
+	require.Equal(t, loose.Regexp().String(), p.Regexp().String())
+	require.Equal(t, loose.Tokens(), p.Tokens())
+}

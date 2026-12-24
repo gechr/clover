@@ -48,6 +48,10 @@ type Tokens []Token
 // TokenMap maps a token to a substitution value, the input to Expand.
 type TokenMap map[Token]string
 
+// Spellings maps a token to the literal texts it may stand for, the input to
+// CompileResolved.
+type Spellings map[Token][]string
+
 // matchRegex maps a token to the regex it matches inside a glob. hex is
 // match-only (no rendered value); the rest can also render. version accepts a
 // prerelease in the dashed form or glued straight onto the core (1.27rc1,
@@ -86,7 +90,19 @@ type Pattern struct {
 // unanchored RE2 regex; every other value is a whole-string glob that may carry
 // <placeholders>. Glob uses no separators, so * spans every character
 // (including /) - a tag filter matches opaque tokens, not filesystem paths.
+//
+// A <token> matches any run of characters in a whole-string match: Compile does
+// not know which value it stands for. [CompileResolved] is for a caller that
+// does.
 func Compile(raw string) (*Pattern, error) {
+	return CompileResolved(raw, nil)
+}
+
+// CompileResolved is [Compile] for a caller that knows what some tokens stand
+// for: in a whole-string match, a glob's <token> found in values matches only
+// one of its spellings, taken literally, while any other token still matches
+// any run of characters. Regexp and a /regex/ pattern are unaffected.
+func CompileResolved(raw string, values Spellings) (*Pattern, error) {
 	if expr, ok := regexlit.Body(raw); ok {
 		re, err := regexp.Compile(expr)
 		if err != nil {
@@ -99,14 +115,30 @@ func Compile(raw string) (*Pattern, error) {
 	if err != nil {
 		return nil, err
 	}
-	// The whole-string matcher reads each <token> as a run of any character, so
-	// a token-bearing glob still filters (app-test/<version> matches
-	// app-test/v1).
-	g, err := glob.Compile(token.ReplaceAllString(raw, "*"))
+	// The whole-string matcher reads each unresolved <token> as a run of any
+	// character, so a token-bearing glob still filters (app-test/<version>
+	// matches app-test/v1).
+	g, err := glob.Compile(token.ReplaceAllStringFunc(raw, func(t string) string {
+		if spellings := values[Token(t[1:len(t)-1])]; len(spellings) > 0 {
+			return alternatives(spellings)
+		}
+		return "*"
+	}))
 	if err != nil {
 		return nil, fmt.Errorf("compile glob pattern %q: %w", raw, err)
 	}
 	return &Pattern{kind: KindGlob, raw: raw, glob: g, re: re, tokens: tokens}, nil
+}
+
+// alternatives renders literal texts as one glob term matching any of them. The
+// comma is escaped by hand: it is special only inside braces, so QuoteMeta
+// leaves it.
+func alternatives(texts []string) string {
+	quoted := make([]string, 0, len(texts))
+	for _, text := range texts {
+		quoted = append(quoted, strings.ReplaceAll(glob.QuoteMeta(text), ",", `\,`))
+	}
+	return "{" + strings.Join(quoted, ",") + "}"
 }
 
 // compileGlob turns a glob into an unanchored capture regex plus the token

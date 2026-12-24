@@ -13,7 +13,6 @@ import (
 
 	"github.com/gechr/clover/internal/constant"
 	"github.com/gechr/clover/internal/model"
-	"github.com/gechr/clover/internal/pattern"
 	xstrings "github.com/gechr/x/strings"
 )
 
@@ -202,9 +201,9 @@ func (r *Resolver) verify(ctx context.Context, req Request) (string, error) {
 	return fromDigest, nil
 }
 
-// matchAsset picks the single asset matching req.Pattern, ignoring checksum and
-// signature siblings so a pattern does not also match a .sha256 next to its
-// asset.
+// matchAsset picks the single asset matching req.Pattern at req.Version,
+// ignoring checksum and signature siblings so a pattern does not also match a
+// .sha256 next to its asset.
 func matchAsset(req Request) (model.Asset, error) {
 	if req.Pattern == "" {
 		return model.Asset{}, fmt.Errorf(
@@ -212,32 +211,10 @@ func matchAsset(req Request) (model.Asset, error) {
 			constant.DirectivePattern,
 		)
 	}
-	p, err := pattern.Compile(req.Pattern)
-	if err != nil {
-		return model.Asset{}, fmt.Errorf("checksum: invalid pattern %q: %w", req.Pattern, err)
-	}
-
-	var matched []model.Asset
-	for _, a := range req.Assets {
-		if isSidecar(a.Name) {
-			continue
-		}
-		if p.Matches(a.Name) {
-			matched = append(matched, a)
-		}
-	}
-	switch len(matched) {
-	case 1:
-		return matched[0], nil
-	case 0:
-		return model.Asset{}, fmt.Errorf("checksum: no asset matched pattern %q", req.Pattern)
-	default:
-		return model.Asset{}, fmt.Errorf(
-			"checksum: pattern %q matched %d assets",
-			req.Pattern,
-			len(matched),
-		)
-	}
+	assets := slices.DeleteFunc(slices.Clone(req.Assets), func(a model.Asset) bool {
+		return isSidecar(a.Name)
+	})
+	return pick(assets, func(a model.Asset) string { return a.Name }, req.Pattern, req.Version)
 }
 
 // siblingChecksum finds a checksum file among assets: a per-asset

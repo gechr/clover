@@ -45,8 +45,8 @@ func NewResolver(client *http.Client) *Resolver {
 }
 
 // Fetch downloads the checksum file at rawURL (with <version> expanded) and
-// returns the sha256 for the asset matching pat. An empty pat is allowed only
-// when the file holds a single entry.
+// returns the sha256 for the asset matching pat, whose <version> is that same
+// version. An empty pat is allowed only when the file holds a single entry.
 func Fetch(ctx context.Context, client *http.Client, rawURL, version, pat string) (string, error) {
 	//nolint:exhaustive // a substitution map supplies only the tokens it has a value for.
 	url := pattern.Expand(rawURL, pattern.TokenMap{pattern.TokenVersion: version})
@@ -54,7 +54,7 @@ func Fetch(ctx context.Context, client *http.Client, rawURL, version, pat string
 	if err != nil {
 		return "", err
 	}
-	return choose(entries, pat)
+	return choose(entries, pat, version)
 }
 
 func (r *Resolver) fetch(ctx context.Context, rawURL, version, pat string) (string, error) {
@@ -64,7 +64,7 @@ func (r *Resolver) fetch(ctx context.Context, rawURL, version, pat string) (stri
 	if err != nil {
 		return "", err
 	}
-	return choose(entries, pat)
+	return choose(entries, pat, version)
 }
 
 func (r *Resolver) fetchEntries(ctx context.Context, url string) ([]entry, error) {
@@ -216,9 +216,9 @@ func parseLine(fields []string) (entry, bool) {
 	return entry{}, false
 }
 
-// choose returns the hash for the entry matching pat, or the sole entry when
-// pat is empty. Anything ambiguous is an error.
-func choose(entries []entry, pat string) (string, error) {
+// choose returns the hash for the entry matching pat at version, or the sole
+// entry when pat is empty. Anything ambiguous is an error.
+func choose(entries []entry, pat, version string) (string, error) {
 	if pat == "" {
 		if len(entries) == 1 {
 			return entries[0].hash, nil
@@ -230,22 +230,9 @@ func choose(entries []entry, pat string) (string, error) {
 		)
 	}
 
-	p, err := pattern.Compile(pat)
+	e, err := pick(entries, func(e entry) string { return e.file }, pat, version)
 	if err != nil {
-		return "", fmt.Errorf("checksum: invalid pattern %q: %w", pat, err)
+		return "", err
 	}
-	var matched []string
-	for _, e := range entries {
-		if p.Matches(e.file) {
-			matched = append(matched, e.hash)
-		}
-	}
-	switch len(matched) {
-	case 1:
-		return matched[0], nil
-	case 0:
-		return "", fmt.Errorf("checksum: no asset matched pattern %q", pat)
-	default:
-		return "", fmt.Errorf("checksum: pattern %q matched %d assets", pat, len(matched))
-	}
+	return e.hash, nil
 }

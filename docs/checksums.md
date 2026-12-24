@@ -37,6 +37,6 @@ A side value is only refreshed when its version actually changed, so a checksum 
 Two keys refine `checksums`/`download`:
 
 - `sha256-url` is the checksum-file URL, templated with `<version>`.
-- `pattern` is an asset filename glob selecting which asset to hash.
+- `pattern` is an asset filename glob selecting which asset to hash. It must match exactly one. `<version>` matches the resolved version, with or without a leading `v`, so `tool_<version>_linux.tar.gz` does not match `tool_extra_1.2.3_linux.tar.gz`. If filenames spell the version differently from the tag, use `*` in its place.
 
 On a private GitHub, GitLab, or Gitea repository, assets and sibling checksum files are read through the authenticated API rather than the public download URL, so `checksums` and `download` work wherever discovery does.
