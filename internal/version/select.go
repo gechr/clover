@@ -2,6 +2,7 @@ package version
 
 import (
 	"cmp"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -188,14 +189,24 @@ func SelectReason[T any](
 		// the pin with the exact release rather than a moving pointer. At equal
 		// precision prefer the shorter (less decorated) tag, so a plain tag is
 		// never out-ranked by a variant of the same version; fall back to a
-		// lexical compare for a deterministic order.
+		// lexical compare for a deterministic order. Tags left equal differ only
+		// in the numbers in their build metadata, where the highest is latest.
+		// Numbers that tie, as +02 and +2 do, fall back to length and text.
 		if c := cmp.Compare(numericArity(y.tag), numericArity(x.tag)); c != 0 {
 			return c
 		}
-		if c := cmp.Compare(len(x.tag), len(y.tag)); c != 0 {
+		xs, ys := maskBuildNumbers(x.tag), maskBuildNumbers(y.tag)
+		if c := cmp.Compare(len(xs), len(ys)); c != 0 {
 			return c
 		}
-		return strings.Compare(y.tag, x.tag)
+		if c := strings.Compare(ys, xs); c != 0 {
+			return c
+		}
+		return cmp.Or(
+			xstrings.CompareNatural(y.tag, x.tag),
+			cmp.Compare(len(x.tag), len(y.tag)),
+			strings.Compare(y.tag, x.tag),
+		)
 	})
 	return kept[q.behind].item, ReasonEligible, true
 }
@@ -256,8 +267,14 @@ func (q *query) eligible(current *Version, a Attrs) Reason {
 
 // matchesExact reports whether a candidate is the pinned version: parsed
 // equality when the pin parses (so 1.21 matches v1.21.0), else raw tag equality
-// ignoring a leading v.
+// ignoring a leading v. Build metadata in the pin names one build, and parsed
+// equality ignores it, so it is compared separately.
 func (q *query) matchesExact(a Attrs) bool {
+	if _, want, ok := strings.Cut(q.exact, "+"); ok {
+		if _, got, _ := strings.Cut(a.Tag, "+"); got != want {
+			return false
+		}
+	}
 	if q.exactVersion != nil {
 		return Compare(a.Semver, q.exactVersion) == 0
 	}
@@ -308,6 +325,19 @@ func numericArity(tag string) int {
 	}
 	return n
 }
+
+// maskBuildNumbers replaces each number in a tag's build metadata with a 0, so
+// tags that differ only in those numbers come out equal: 1.30.0+k3s2 and
+// 1.30.0+k3s10 both give 1.30.0+k0s0. A tag without metadata is unchanged.
+func maskBuildNumbers(tag string) string {
+	core, build, ok := strings.Cut(tag, "+")
+	if !ok {
+		return tag
+	}
+	return core + "+" + buildNumber.ReplaceAllLiteralString(build, "0")
+}
+
+var buildNumber = regexp.MustCompile(`\d+`)
 
 // included reports whether tag matches the include set (OR), or true when no
 // include predicates were given.

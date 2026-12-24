@@ -156,6 +156,42 @@ func TestSelectExactPin(t *testing.T) {
 	require.Equal(t, "v1.21.0", got.tag, "precision differences do not defeat the pin")
 }
 
+func TestSelectExactPinBuildMetadata(t *testing.T) {
+	t.Parallel()
+
+	// Some providers parse only the part before the +, so the pin has to match
+	// on the tag either way.
+	baseOnly := func(c cand) version.Attrs {
+		a := attrsOf(c)
+		base, _, _ := strings.Cut(c.tag, "+")
+		a.Semver, _ = version.Parse(base)
+		return a
+	}
+	cands := candidates("v1.2.3+r2", "v1.2.3+r10", "v1.2.4+r1")
+
+	for name, attrs := range map[string]func(cand) version.Attrs{"full": attrsOf, "base": baseOnly} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			for pin, want := range map[string]string{
+				"1.2.3+r2":  "v1.2.3+r2",
+				"v1.2.3+r2": "v1.2.3+r2",
+				"1.2.3":     "v1.2.3+r10",
+			} {
+				got, ok := version.Select(nil, cands, attrs, version.WithExact(pin))
+				require.True(t, ok, pin)
+				require.Equal(t, want, got.tag, pin)
+			}
+
+			for _, pin := range []string{"1.2.3+r9", "1.2.3+r1", "1.2.4+r2"} {
+				_, reason, ok := version.SelectReason(nil, cands, attrs, version.WithExact(pin))
+				require.False(t, ok, pin)
+				require.Equal(t, version.ReasonExact, reason, pin)
+			}
+		})
+	}
+}
+
 func TestSelectExactPinMissing(t *testing.T) {
 	t.Parallel()
 
@@ -446,4 +482,44 @@ func TestSelectTieBreakEqualPrecisionPrefersShorter(t *testing.T) {
 	got, ok := version.Select(nil, candidates("1.2.3+build", "1.2.3"), attrsOf)
 	require.True(t, ok)
 	require.Equal(t, "1.2.3", got.tag)
+}
+
+func TestSelectTieBreakBuildNumber(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		tags []string
+		want string
+	}{
+		{"padded number", []string{"1.2.3+1.02.2", "1.2.3+1.2.2"}, "1.2.3+1.2.2"},
+		{"padding in different places", []string{"1.2.3+01.2.2", "1.2.3+1.02.2"}, "1.2.3+1.02.2"},
+		{
+			"numbers inside the metadata",
+			[]string{"1.2.3+1.2.9", "1.2.3+1.10.3", "1.2.3+1.10.1"},
+			"1.2.3+1.10.3",
+		},
+		{"number before a flavor", []string{"1.2.3+r9.ent", "1.2.3+r10.ent"}, "1.2.3+r10.ent"},
+		{"highest build number", []string{"v1.2.3+r2", "v1.2.3+r10", "v1.2.3+r1"}, "v1.2.3+r10"},
+		{"version outranks build number", []string{"v1.2.3+r10", "v1.2.4+r1"}, "v1.2.4+r1"},
+		{"flavors prefer the shorter", []string{"1.2.3+ent.hsm", "1.2.3+ent"}, "1.2.3+ent"},
+		{
+			"build number and flavor together",
+			[]string{"1.2.3+r10", "1.2.3+r2", "1.2.3+aa"},
+			"1.2.3+r10",
+		},
+		{"plain outranks a build", []string{"1.2.3+r10", "1.2.3"}, "1.2.3"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			for range tt.tags {
+				tt.tags = append(tt.tags[1:], tt.tags[0]) // every starting order
+				got, ok := version.Select(nil, candidates(tt.tags...), attrsOf)
+				require.True(t, ok)
+				require.Equal(t, tt.want, got.tag)
+			}
+		})
+	}
 }
