@@ -85,10 +85,14 @@ func (p *plan) check(i int) error {
 // provider does not resolve is deferred entirely - without the provider's keys
 // its own keys (repository, chart, …) would look unknown, so the dedicated
 // provider check reports the real fault. A follower carries only common keys,
-// so it still gates.
+// so it still gates, and it may not carry one that selects a version.
 func checkKeys(m Marker) error {
 	var providerKeys []string
-	if !m.IsFollower() {
+	if m.IsFollower() {
+		if err := checkFollowerKeys(m); err != nil {
+			return err
+		}
+	} else {
 		prov, ok := provider.Get(m.Provider)
 		if !ok {
 			return nil // provider does not resolve; the provider check reports it
@@ -99,6 +103,40 @@ func checkKeys(m Marker) error {
 		return m.Directive.CheckKeysSidecar(providerKeys)
 	}
 	return m.Directive.CheckKeys(providerKeys)
+}
+
+// followerConflicts are the keys a from= follower may not carry: each governs
+// which version an upstream lookup selects, and a follower looks nothing up. It
+// takes the version its producer selected, so the key would be silently inert.
+var followerConflicts = []string{
+	constant.RuleConstraint,
+	constant.RuleInclude,
+	constant.RuleExclude,
+	constant.RuleAsset,
+	constant.RuleBehind,
+	constant.RuleCooldown,
+	constant.RulePrerelease,
+	constant.RuleDowngrade,
+	constant.RuleTagPrefix,
+}
+
+// checkFollowerKeys rejects a version-selection key on a follower. Without a
+// from= the marker is more likely a producer missing its provider, so the
+// checks for that report it instead.
+func checkFollowerKeys(m Marker) error {
+	if m.From == "" {
+		return nil
+	}
+	for _, key := range followerConflicts {
+		if m.Directive.Has(key) {
+			return fmt.Errorf(
+				"%q cannot be used with %q - it selects a version, so set it on the producer",
+				key,
+				constant.DirectiveFrom,
+			)
+		}
+	}
+	return nil
 }
 
 // trackConflicts are the keys a track= marker may not also carry: the selection
