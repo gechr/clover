@@ -13,7 +13,8 @@ import (
 // anchor is needed for the v0.1.0 providers, which are weakly anchored - and
 // renders a new version that preserves the original's style: its v-prefix,
 // component precision, and variant suffix, carrying the resolved prerelease
-// through whenever the chosen version has one.
+// through whenever the chosen version has one, and its build metadata when the
+// original has some.
 type Smart struct{}
 
 // NewSmart returns the default smart rewriter. It takes no arguments today but
@@ -91,7 +92,8 @@ func (l smartLocated) Render(line string, candidate model.Candidate) (string, bo
 // stable version that does not exist yet (e.g. 1.27.0 for a chosen 1.27.0-rc2).
 // It keeps the current token's prerelease spelling: a dashless PEP 440 pin
 // (3.15.0b3) stays dashless, so the rendered value remains valid for the tools
-// reading the line.
+// reading the line. Build metadata belongs to one release, so a line that has
+// some takes the resolved version's, and a bare line stays bare.
 func restyle(current Token, resolved string) string {
 	candidate := decompose(resolved)
 
@@ -107,6 +109,10 @@ func restyle(current Token, resolved string) string {
 	if current.Suffix != "" {
 		b.WriteByte(constant.VersionDash)
 		b.WriteString(current.Suffix)
+	}
+	if current.Build != "" && candidate.Build != "" {
+		b.WriteByte('+')
+		b.WriteString(candidate.Build)
 	}
 	return b.String()
 }

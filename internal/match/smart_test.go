@@ -134,6 +134,39 @@ func TestSmartRender(t *testing.T) {
 			wantChanged: true,
 		},
 		{
+			name: "build metadata carried", line: `ver: "1.2.3+ent.hsm"`, resolved: "1.3.0+ent.hsm",
+			wantLine: `ver: "1.3.0+ent.hsm"`, wantChanged: true,
+		},
+		{
+			name:        "build metadata from the resolved version",
+			line:        "ver: v1.2.3+r1",
+			resolved:    "v1.2.3+r2",
+			wantLine:    "ver: v1.2.3+r2",
+			wantChanged: true,
+		},
+		{
+			name:        "build metadata follows a prerelease",
+			line:        "ver: 1.2.3+ent",
+			resolved:    "1.3.0-rc1+ent",
+			wantLine:    "ver: 1.3.0-rc1+ent",
+			wantChanged: true,
+		},
+		{
+			name:        "build metadata not added to a bare line",
+			line:        "ver: 1.2.3",
+			resolved:    "1.3.0+ent",
+			wantLine:    "ver: 1.3.0",
+			wantChanged: true,
+		},
+		{
+			name: "stale build metadata dropped", line: "ver: 1.2.3+build5", resolved: "1.3.0",
+			wantLine: "ver: 1.3.0", wantChanged: true,
+		},
+		{
+			name: "idempotent with build metadata", line: "ver: 1.2.3+ent", resolved: "1.2.3+ent",
+			wantLine: "ver: 1.2.3+ent", wantChanged: false,
+		},
+		{
 			name: "idempotent when unchanged", line: "FROM nginx:1.27.0", resolved: "1.27.0",
 			wantLine: "FROM nginx:1.27.0", wantChanged: false,
 		},

@@ -24,6 +24,8 @@ Any value that is not wrapped in `/` is a glob. Literal text matches itself, `*`
 | `<sha256>`                    | a 64-character digest                | the new `sha256` digest           |
 | `<hex>`                       | any run of hex digits                | match-only, preserved as found    |
 
+`<version>` includes any `+` build metadata it matches, so don't repeat that in `replace`.
+
 `<hex>` is match-only. It lets you span a digest or build hash you don't want to touch, and Clover writes back whatever it captured.
 
 ```dockerfile

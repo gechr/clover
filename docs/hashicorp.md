@@ -14,7 +14,7 @@ terraform_version: 1.9.8
 | `provider`                     | `hashicorp`                                                                                                |
 | `product`                      | The product slug to track (e.g. `terraform`, `vault`, `consul`, `nomad`, `packer`, `boundary`, `sentinel`) |
 | `enterprise`                   | Track enterprise-licensed releases, rendering the bare semver. Defaults to `false`.                        |
-| `build`                        | Track a specific enterprise build flavor by its build-metadata suffix, rendering the full version          |
+| `build`                        | Track a specific enterprise build flavor by its build-metadata suffix, kept on a line that carries one     |
 | [`constraint`](constraints.md) | How far the version may move (`major`/`minor`/`patch`, or a semver range)                                  |
 | [`include`](filtering.md)      | Keep only matching versions                                                                                |
 | [`exclude`](filtering.md)      | Drop matching versions                                                                                     |
@@ -34,7 +34,7 @@ By default Clover tracks a product's open-source releases. HashiCorp also publis
   vault_version: 1.21.8
   ```
 
-- `build=<suffix>` tracks one exact flavor and renders the **full** version, suffix included. The artifact filename embeds this suffix, so this is the form to track when your line pins a real download:
+- `build=<suffix>` tracks one exact flavor and renders the **full** version, suffix included. The artifact filename embeds this suffix, so this is the form to track when your line pins a real download. The line must already carry a suffix, since a bare version stays bare:
 
   ```yaml
   # clover: provider=hashicorp product=vault build=ent.hsm.fips1403 constraint=minor
