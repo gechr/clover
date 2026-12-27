@@ -455,6 +455,77 @@ func TestSelectCooldown(t *testing.T) {
 	require.Equal(t, "1.2.0", got.tag, "fresh 1.3.0 held back by cooldown")
 }
 
+// A version already on the line has been adopted, so the cooldown does not hold
+// it back. Another build or variant of the same version has not been.
+func TestSelectCooldownKeepsCurrent(t *testing.T) {
+	t.Parallel()
+
+	now := time.Date(2026, time.June, 17, 0, 0, 0, 0, time.UTC)
+	old, fresh := now.Add(-10*24*time.Hour), now.Add(-1*time.Hour)
+
+	tests := map[string]struct {
+		current string
+		cands   []cand
+		opts    []version.Option
+		want    string // empty when nothing is eligible
+	}{
+		"fresh current is kept": {
+			current: "1.3.0",
+			cands:   []cand{{tag: "1.2.0", published: old}, {tag: "1.3.0", published: fresh}},
+			want:    "1.3.0",
+		},
+		"fresh current is kept without its v or patch": {
+			current: "1.3",
+			cands:   []cand{{tag: "v1.2.0", published: old}, {tag: "v1.3.0", published: fresh}},
+			want:    "v1.3.0",
+		},
+		"newer fresh version is still held back": {
+			current: "1.3.0",
+			cands:   []cand{{tag: "1.3.0", published: fresh}, {tag: "1.4.0", published: fresh}},
+			want:    "1.3.0",
+		},
+		"fresh current is not downgraded": {
+			current: "1.3.0",
+			cands:   []cand{{tag: "1.2.0", published: old}, {tag: "1.3.0", published: fresh}},
+			opts:    []version.Option{version.WithDowngrade(true)},
+			want:    "1.3.0",
+		},
+		"another fresh build is held back": {
+			current: "1.3.0+r1",
+			cands: []cand{
+				{tag: "1.3.0+r1", published: fresh},
+				{tag: "1.3.0+r2", published: fresh},
+			},
+			want: "1.3.0+r1",
+		},
+		"another fresh qualifier is held back": {
+			current: "1.3.0",
+			cands:   []cand{{tag: "1.3.0-alpine", published: fresh}},
+		},
+	}
+
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			// Drop a variant before parsing, as image providers do.
+			extract := func(c cand) version.Attrs {
+				a := attrsOf(c)
+				base, _ := version.SplitVariant(c.tag)
+				a.Semver = mustParse(t, base)
+				return a
+			}
+			opts := append([]version.Option{
+				version.WithCooldown(3 * 24 * time.Hour), version.WithNow(now),
+			}, tt.opts...)
+
+			got, ok := version.Select(mustParse(t, tt.current), tt.cands, extract, opts...)
+			require.Equal(t, tt.want != "", ok)
+			require.Equal(t, tt.want, got.tag)
+		})
+	}
+}
+
 func TestSelectTieBreakPrefersMoreSpecific(t *testing.T) {
 	t.Parallel()
 

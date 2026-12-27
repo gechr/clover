@@ -2,6 +2,7 @@ package pipeline_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"time"
 
@@ -130,6 +131,54 @@ func TestRunToBypassesCooldownSkip(t *testing.T) {
 			require.False(t, r.Skipped)
 			require.NoError(t, r.Err)
 			require.Equal(t, "1.3.0", r.Resolved)
+		})
+	}
+}
+
+// A line already on a version younger than its cooldown is up to date, not an
+// error, and its followers still resolve.
+func TestRunCooldownKeepsFreshCurrent(t *testing.T) {
+	now := time.Date(2026, 1, 31, 0, 0, 0, 0, time.UTC)
+	sum := strings.Repeat("e", 64)
+
+	older, current := candidate(t, "1.2.0"), candidate(t, "1.3.0")
+	older.PublishedAt = now.AddDate(0, 0, -30)
+	current.PublishedAt = now.AddDate(0, 0, -2)
+	current.Assets = []model.Asset{{Name: "app-1.3.0.tgz", Digest: "sha256:" + sum}}
+	provider.Register(datedProvider{countingProvider{
+		name:       "freshcurrent",
+		candidates: []model.Candidate{current, older},
+		calls:      new(int),
+	}})
+
+	for name, pinned := range map[string]string{
+		"pinned checksum is held":      strings.Repeat("a", 64),
+		"placeholder checksum is set":  strings.Repeat("0", 64),
+		"matching checksum is current": sum,
+	} {
+		t.Run(name, func(t *testing.T) {
+			dir := write(t, map[string]string{
+				"app.sh": "# clover: provider=freshcurrent repository=x/y id=app" +
+					" constraint=minor cooldown=7d\nVERSION=1.3.0\n" +
+					"# clover: from=app value=sha256 pattern=app-<version>.tgz\n" +
+					"SHA256=" + pinned + "\n",
+			})
+			files, err := pipeline.Run(context.Background(), []string{dir}, pipeline.WithNow(now))
+			require.NoError(t, err)
+
+			results := files[0].Results
+			require.Len(t, results, 2)
+			require.NoError(t, results[0].Err)
+			require.False(t, results[0].Changed)
+			require.Equal(t, "VERSION=1.3.0", results[0].NewLine)
+
+			want := pinned
+			if strings.Trim(pinned, "0") == "" {
+				want = sum
+			}
+			require.NoError(t, results[1].Err)
+			require.False(t, results[1].Skipped)
+			require.Equal(t, "SHA256="+want, results[1].NewLine)
 		})
 	}
 }

@@ -254,7 +254,7 @@ func (q *query) eligible(current *Version, a Attrs) Reason {
 		return ReasonNoAsset
 	case !q.prerelease && (a.Prerelease || (isPrerelease(a.Semver) && !q.qualifierExempt(a.Tag))):
 		return ReasonPrerelease
-	case q.tooFresh(a.PublishedAt):
+	case q.tooFresh(a.PublishedAt) && !q.isCurrent(current, a):
 		return ReasonCooldown
 	case !q.constraint.Allowed(a.Semver):
 		return ReasonConstraint
@@ -378,6 +378,17 @@ func (q *query) hasAsset(names []string) bool {
 // cooldown. It is inert without a cooldown, an injected now, or a publish time.
 func (q *query) tooFresh(t time.Time) bool {
 	return TooFresh(q.now, t, q.cooldown)
+}
+
+// isCurrent reports whether a candidate is the version already on the line. The
+// cooldown delays adopting a version, so it does not apply to one adopted
+// already. Another build or variant of the same version orders equal to it but
+// is a different release, so the build metadata and suffix must match too.
+func (q *query) isCurrent(current *Version, a Attrs) bool {
+	return current != nil &&
+		Compare(a.Semver, current) == 0 &&
+		a.Semver.Metadata() == current.Metadata() &&
+		Qualifier(a.Tag) == cmp.Or(q.qualifier, Qualifier(current.Original()))
 }
 
 // TooFresh reports whether something published at published is younger than

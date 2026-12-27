@@ -59,8 +59,9 @@ func WithBehind(n int) Option { return func(q *query) { q.behind = n } }
 func WithConstraint(c *Constraint) Option { return func(q *query) { q.constraint = c } }
 
 // WithCooldown requires a candidate to be at least d old, measured against the
-// time set by [WithNow]. Without an injected now, or for a candidate with no
-// publish time, cooldown does not apply.
+// time set by [WithNow]. Without an injected now, for a candidate with no
+// publish time, or for the version already on the line, cooldown does not
+// apply.
 func WithCooldown(d time.Duration) Option { return func(q *query) { q.cooldown = d } }
 
 // WithDowngrade permits selecting a version older than current.
